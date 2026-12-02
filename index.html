@@ -2997,7 +2997,81 @@ body{background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.7)),url('https://imag
 #voucherManagementSection .vs-mrow b{color:#f3dba5!important}
 #voucherManagementSection .vs-note{font-size:11px;line-height:1.5;padding:8px 0;color:rgba(247,243,236,.65)!important}
 </style>
+<style>
+/* ===== NEW LOOK: landing page + member app ===== */
+body:has(#landing:not(.hidden)){overflow:hidden}
+body:has(#landing:not(.hidden)) #floatingDownloadBar{display:none!important}
+body:has(#dashboardSection:not(.hidden)) :is(.mercedes-header,.hero-section,.footer,.qr-share-section){display:none!important}
 
+/* ---- landing ---- */
+#landing{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;justify-content:flex-end;padding:24px 24px calc(28px + env(safe-area-inset-bottom,0px));background:#0b0b14;color:#f7f3ec;font-family:Inter,Helvetica,Arial,sans-serif;line-height:1.5}
+.lp-bg{position:absolute;inset:0;overflow:hidden}
+.lp-scene{position:absolute;inset:-20%;opacity:0;animation:lpScn 18s infinite}
+.lp-scene:nth-child(1){background:radial-gradient(circle at 30% 30%,#25477a,transparent 60%),radial-gradient(circle at 80% 70%,#6b3d1f,transparent 55%)}
+.lp-scene:nth-child(2){background:radial-gradient(circle at 70% 25%,#7a4a22,transparent 55%),radial-gradient(circle at 20% 80%,#1d2f55,transparent 60%);animation-delay:6s}
+.lp-scene:nth-child(3){background:radial-gradient(circle at 50% 50%,#3b2a5e,transparent 60%),radial-gradient(circle at 90% 20%,#8a5a2b,transparent 50%);animation-delay:12s}
+@keyframes lpScn{0%{opacity:0;transform:scale(1) rotate(0)}10%,30%{opacity:1}40%,100%{opacity:0;transform:scale(1.25) rotate(6deg)}}
+.lp-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s}
+.lp-bg video.on{opacity:1}
+.lp-weave{position:absolute;inset:0;opacity:.07;background:repeating-linear-gradient(45deg,#fff 0 1px,transparent 1px 5px),repeating-linear-gradient(-45deg,#fff 0 1px,transparent 1px 5px)}
+.lp-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,20,.35),rgba(11,11,20,.88))}
+.lp-logo{position:absolute;z-index:2;top:calc(26px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);height:64px;width:auto;border-radius:12px}
+.lp-in{position:relative;z-index:2;max-width:460px;width:100%;margin:0 auto}
+.lp-kick{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:#d4a574;margin-bottom:10px}
+.lp-hero{font:italic 400 clamp(40px,11vw,64px)/1.1 'Playfair Display',serif;background:linear-gradient(90deg,#f3dba5,#d4a574,#fff2cf);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:12px;padding-bottom:4px}
+.lp-lead{color:rgba(247,243,236,.7);margin-bottom:26px}
+.lp-btn{display:block;width:100%;padding:16px;border-radius:50px;font:700 16px Inter,sans-serif;letter-spacing:.5px;text-align:center;cursor:pointer;border:0}
+.lp-btn.gold{background:linear-gradient(135deg,#f3dba5,#c4956a);color:#1a1a2e;box-shadow:0 8px 24px rgba(212,165,116,.35)}
+.lp-btn.ghost{margin-top:12px;border:1.5px solid #d4a574;color:#f3dba5;background:rgba(255,255,255,.06)}
+.lp-links{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.lp-links a{font-size:12px;color:rgba(247,243,236,.65);text-decoration:underline;cursor:pointer}
+
+/* ---- member app ---- */
+#dashboardSection.nv{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;box-shadow:none!important;padding:0 0 110px!important;max-width:560px;margin:0 auto;line-height:1.5}
+.nv-top{display:flex;align-items:center;justify-content:space-between;padding:6px 4px 14px}
+.nv-top img{height:40px;width:auto;border-radius:8px}
+#dashboardSection.nv .nv-av{width:40px;height:40px;padding:0;border:0;border-radius:50%;font:700 16px Inter,sans-serif;background:linear-gradient(135deg,#f3dba5,#c4956a);color:#1a1a2e;cursor:pointer}
+.nv-view{display:none}
+.nv-view.on{display:block;animation:nvIn .35s ease}
+@keyframes nvIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.nv-hi{padding:4px 4px 18px}
+.nv-h{font:italic 400 32px/1.15 'Playfair Display',Georgia,serif;margin-top:4px}
+#dashboardSection.nv .nv-k{display:block;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#d4a574!important}
+#dashboardSection.nv .nv-sub{color:rgba(247,243,236,.62)!important;font-size:13px;margin-top:4px}
+.nv-card{background:rgba(16,16,30,.62);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:18px;margin-bottom:14px}
+.nv-pts{display:flex;align-items:center;gap:18px}
+.nv-ring{position:relative;width:118px;height:118px;flex:none}
+.nv-ring svg{transform:rotate(-90deg)}
+.nv-ringc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+#dashboardSection.nv .nv-ringc b{font:700 26px 'Playfair Display',serif;color:#f3dba5!important}
+#dashboardSection.nv .nv-ringc span{font-size:10px;letter-spacing:2px;color:rgba(247,243,236,.62)!important}
+#dashboardSection.nv .nv-badge{display:inline-block;padding:4px 14px;border-radius:50px;font-size:11px;font-weight:700;letter-spacing:2px;color:#1a1a2e!important;background:linear-gradient(135deg,#fdeeb0,#d9a928)}
+.nv-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.nv-stats>div{background:rgba(16,16,30,.62);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px}
+.nv-stats b{font:700 20px 'Playfair Display',serif;margin-top:4px;display:block}
+.nv-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.nv-tile{width:auto;text-align:left;padding:16px;border-radius:18px;border:1px solid rgba(255,255,255,.14);background:rgba(16,16,30,.62);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#f7f3ec;cursor:pointer;transition:transform .2s,border-color .2s}
+.nv-tile:active{transform:scale(.96)}
+.nv-tile:hover{border-color:#d4a574}
+.nv-tile i{font-style:normal;font-size:26px;display:block;margin-bottom:8px}
+.nv-tile b{display:block;font-size:15px}
+#dashboardSection.nv .nv-tile span{font-size:12px;color:rgba(247,243,236,.6)!important}
+.nv-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.14)}
+.nv-row:last-child{border:0}
+#dashboardSection.nv .nv-row small{display:block;color:rgba(247,243,236,.6)!important}
+#dashboardSection.nv .nv-big{font:700 34px 'Playfair Display',serif;color:#f3dba5!important;margin-top:6px}
+#dashboardSection.nv input[type=range]{padding:0;border:0;margin:14px 0;background:none!important;accent-color:#d4a574}
+.nv-btns{display:flex;gap:10px;margin-top:10px}
+.nv-help{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.nv-help .btn{padding:12px;font-size:13px}
+.nv-view .activity-log{max-height:none}
+
+/* bottom tab bar */
+.nv-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:calc(100% - 28px);max-width:520px;z-index:9000;display:flex;justify-content:space-around;padding:8px;border-radius:30px;background:rgba(14,14,26,.86);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(212,165,116,.4);box-shadow:0 12px 34px rgba(0,0,0,.5)}
+.nv-nav button{flex:1;width:auto;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;border:0;border-radius:22px;background:none;font:500 10px Inter,sans-serif;letter-spacing:1px;color:rgba(247,243,236,.6);cursor:pointer;transition:.25s}
+.nv-nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nv-nav button.on{background:linear-gradient(135deg,#f3dba5,#c4956a);color:#1a1a2e;font-weight:700}
+</style>
     <!-- Add Supabase CDN -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -3042,6 +3116,43 @@ body{background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.7)),url('https://imag
 </script>
 </head>
 <body>
+    <!-- ===== LANDING PAGE ===== -->
+<div id="landing">
+  <div class="lp-bg">
+    <div class="lp-scene"></div><div class="lp-scene"></div><div class="lp-scene"></div>
+    <video id="lpVideo" muted loop playsinline></video>
+    <div class="lp-weave"></div><div class="lp-shade"></div>
+  </div>
+  <img class="lp-logo" src="https://i.postimg.cc/GtNfc8TH/Whats-App-Image-2026-09-02-at-11-24-04.jpg" alt="Jeans Club">
+  <div class="lp-in">
+    <div class="lp-kick">Kampala · Members only</div>
+    <div class="lp-hero">Raised on Denim.</div>
+    <p class="lp-lead">Earn points on every pair. Unlock seven tiers. Never get downgraded.</p>
+    <button class="lp-btn gold" onclick="nvGo('showSignupScreen')">Create account</button>
+    <button class="lp-btn ghost" onclick="nvGo('showLoginScreen')">Login</button>
+    <div class="lp-links">
+      <a onclick="nvGo('showBenefits')">Benefits</a>
+      <a onclick="nvGo('showTiers')">Tiers</a>
+      <a onclick="nvGo('showVouchersInfo')">Vouchers</a>
+      <a onclick="nvGo('showTutorial')">How it works</a>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var L=document.getElementById('landing');
+  // skip the landing page if already logged in, or opened with a link like ?action=login
+  if(localStorage.getItem('jeansClubCurrentMember')||localStorage.getItem('jeansClubIsAdmin')==='true'||new URLSearchParams(location.search).get('action')) L.classList.add('hidden');
+
+  // BACKGROUND VIDEOS: put your own video links here. Empty = animated denim background.
+  var VIDEOS=[]; // example: ['videos/denim1.mp4','videos/denim2.mp4']
+  var v=document.getElementById('lpVideo'),i=0;
+  if(VIDEOS.length){
+    var play=function(){v.src=VIDEOS[i++%VIDEOS.length];v.play().then(function(){v.classList.add('on')}).catch(function(){})};
+    v.loop=VIDEOS.length===1; v.onended=play; play();
+  }
+})();
+</script>
     <!-- Search Modal -->
     <div class="search-modal" id="searchModal">
         <div class="search-container">
@@ -3482,137 +3593,154 @@ body{background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.7)),url('https://imag
                 </ul>
             </div>
         </div>
-                <!-- Dashboard Section -->
-        <div id="dashboardSection" class="card hidden">
-            <div class="nav-buttons">
-                <button class="btn secondary" onclick="logout()">Logout</button>
-                <button class="btn" onclick="refreshData()">Refresh Data</button>
-                <button class="btn" onclick="showTransactionQR()" id="startTransactionBtn">🛍️ Start Shopping</button>
-                <button class="btn" onclick="openMemberScanner()" id="memberScannerBtn">📷 Scan QR</button>
-            </div>
+             <!-- Dashboard Section -->
+<div id="dashboardSection" class="nv hidden">
 
-            <div id="resumeTransactionSection" class="hidden" style="margin-bottom:20px;">
-                <div class="info-card">
-                    <h3>⏳ Pending Transaction</h3>
-                    <p>You have an ongoing transaction that hasn't been completed.</p>
-                    <div style="display:flex;gap:10px;margin-top:10px;">
-                        <button class="btn" onclick="resumeTransaction()">🔄 Resume</button>
-                        <button class="btn secondary" onclick="explicitCancelTransaction()">✖ Cancel</button>
-                    </div>
-                </div>
-            </div>
+  <!-- old ids your existing code still writes to; kept hidden so nothing breaks -->
+  <div style="display:none">
+    <span id="memberJcId"></span><span id="memberName"></span><span id="memberEmail"></span><span id="memberLoginMethod"></span><span id="memberPoints"></span><span id="memberTier"></span><span id="totalSpent"></span><span id="lifetimePoints"></span><span id="memberReferralCode"></span>
+  </div>
 
-            <h2 class="section-title">Member Dashboard</h2>
+  <div class="nv-top">
+    <img src="https://i.postimg.cc/GtNfc8TH/Whats-App-Image-2026-09-02-at-11-24-04.jpg" alt="Jeans Club">
+    <button class="nv-av" id="nvAv" onclick="nvTab('me')">J</button>
+  </div>
 
-            <div class="member-card-container">
-              <div class="jc-flip" id="jcFlip" onclick="flipJcCard()">
-                <div class="jc-c3" id="jcC3">
-                  <div class="jc-card jc-face" id="jcFront">
-                    <img class="jc-logo" src="https://i.postimg.cc/GtNfc8TH/Whats-App-Image-2026-09-02-at-11-24-04.jpg" alt="JC">
-                    <div class="jc-kind">MEMBER</div>
-                    <div class="jc-chip"></div>
-                    <div class="jc-emb jc-num" id="jcNum">-</div>
-                    <div class="jc-emb jc-since"><small>MEMBER<br>SINCE</small><b id="jcSince">MM/YY</b></div>
-                    <div class="jc-emb jc-name" id="jcName">-</div>
-                    <div class="jc-word" id="jcTier">Pearl</div>
-                  </div>
-                  <div class="jc-card jc-face" id="jcBack" style="transform:rotateY(180deg)">
-                    <div class="jc-stripe"></div>
-                    <div class="jc-sig" id="jcSig">-</div>
-                    <div class="jc-sigl">AUTHORIZED SIGNATURE</div>
-                    <div class="jc-qr"><img id="jcQr" alt="QR"></div>
-                    <div class="jc-bk"><b>Raised on Denim</b>Earn 1 pt / 1,000 UGX<br>1 pt = 50 UGX</div>
-                    <div class="jc-fine">JEANS CLUB · KAMPALA</div>
-                  </div>
-                </div>
-              </div>
-              <div class="jc-hint">TAP CARD TO FLIP</div>
-            </div>
+  <!-- HOME -->
+  <div class="nv-view on" id="nv-home">
+    <div class="nv-hi">
+      <span class="nv-k" id="nvTag">Welcome</span>
+      <div class="nv-h" id="nvHi">Welcome</div>
+      <div class="nv-sub" id="nvSub"></div>
+    </div>
 
-            <div class="member-info">
-                <div class="info-card"><h3>JC ID</h3><p id="memberJcId">-</p></div>
-                                <div class="info-card ref-card">
-                    <h3>Referral Code</h3>
-                    <p id="memberReferralCode">-</p>
-                    <button onclick="shareReferral()" class="share-pill">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>
-                        Share code
-                    </button>
-                </div>
-                <div class="info-card"><h3>Name</h3><p id="memberName">-</p></div>
-                <div class="info-card"><h3>Email</h3><p id="memberEmail">-</p></div>
-                <div class="info-card"><h3>Login Method</h3><p id="memberLoginMethod">-</p></div>
-            </div>
+    <div id="resumeTransactionSection" class="nv-card hidden">
+      <span class="nv-k">⏳ Pending transaction</span>
+      <p style="margin:6px 0 12px">You have a sale that was not completed.</p>
+      <div class="nv-btns"><button class="btn" onclick="resumeTransaction()">🔄 Resume</button><button class="btn secondary" onclick="explicitCancelTransaction()">✖ Cancel</button></div>
+    </div>
 
-            <div class="member-info">
-                <div class="info-card"><h3>Current Tier</h3><p id="memberTier">-</p></div>
-                <div class="info-card"><h3>Points Balance</h3><p id="memberPoints">-</p></div>
-                <div class="info-card"><h3>Total Spent</h3><p id="totalSpent">- UGX</p></div>
-                <div class="info-card"><h3>Lifetime Points</h3><p id="lifetimePoints">-</p></div>
-            </div>
+    <div class="nv-card nv-pts">
+      <div class="nv-ring">
+        <svg width="118" height="118" viewBox="0 0 118 118"><circle cx="59" cy="59" r="50" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9"/><circle id="nvArc" cx="59" cy="59" r="50" fill="none" stroke="#d4a574" stroke-width="9" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" style="transition:stroke-dashoffset 1.2s ease"/></svg>
+        <div class="nv-ringc"><b id="nvPts">0</b><span>POINTS</span></div>
+      </div>
+      <div><span class="nv-badge" id="nvTier">PEARL</span><p id="nvNext" style="margin:8px 0 2px"></p><small class="nv-sub">Tiers never go down.</small></div>
+    </div>
 
-            <div class="info-card">
-                <h3>Tier Progress (Based on Lifetime Points)</h3>
-                <div class="progress-bar"><div id="progressFill" class="progress-fill" style="width:0%"></div></div>
-                <p id="tierProgressText">Loading progress...</p>
-            </div>
+    <div class="nv-stats">
+      <div><span class="nv-k">Lifetime</span><b id="nvLife">0</b></div>
+      <div><span class="nv-k">Total spent</span><b id="nvSpent">0 UGX</b></div>
+    </div>
 
-            <div class="info-card">
-                <h3>Points System</h3>
-                <p><strong>Earn:</strong> 1 point for every 1,000 UGX spent</p>
-                <p><strong>Redeem:</strong> 1 point = 50 UGX discount</p>
-                <p><strong>Lifetime Points:</strong> Your tier is based on lifetime points, which never decrease</p>
-            </div>
+    <div class="nv-grid">
+      <button class="nv-tile" id="startTransactionBtn" onclick="showTransactionQR()"><i>🛍️</i><b>Start shopping</b><span>Show QR at the till</span></button>
+      <button class="nv-tile" id="memberScannerBtn" onclick="openMemberScanner()"><i>📷</i><b>Scan QR</b><span>Join a sale</span></button>
+      <button class="nv-tile" onclick="nvTab('rewards')"><i>🎫</i><b>Create voucher</b><span>Min 500 points</span></button>
+      <button class="nv-tile" onclick="shareReferral()"><i>👥</i><b>Refer a friend</b><span>Earn 100 points</span></button>
+    </div>
+  </div>
 
-            <div class="info-card">
-                <h3>Newsletter Preferences</h3>
-                <p>Get exclusive deals, new arrivals, and style tips delivered to your inbox</p>
-                <button class="btn" onclick="toggleNewsletter()" id="newsletterToggle" style="margin-top:10px;">Subscribe to Newsletter</button>
-            </div>
-
-            <div class="info-card">
-                <h3>🎂 Birthday Information</h3>
-                <div id="birthdayDisplay"></div>
-                <button class="btn" onclick="showBirthdayModal()" id="birthdayBtn" style="margin-top:10px;">📅 Add Birthday</button>
-            </div>
-
-            <div class="info-card">
-                <h3>🔔 Notifications</h3>
-                <p>Get notifications for exclusive perks</p>
-                <button class="btn" onclick="togglePushNotifications()" id="notifyToggleBtn" style="margin-top:10px;">🔔 Enable Notifications</button>
-                <div id="notificationStatus" style="margin-top:10px;font-size:12px;"></div>
-            </div>
-
-                        <div class="info-card">
-                <h3>Referral Stats</h3>
-                <p id="referralStats">Loading stats...</p>
-                <button class="share-pill" onclick="shareReferral()">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>
-                    Share referral code
-                </button>
-            </div>
-
-            <div class="info-card">
-                <h3>Create Discount Voucher</h3>
-                <div class="form-group">
-                    <label for="discountPoints">Points to Use (Min: 500)</label>
-<input type="number" id="discountPoints" placeholder="Enter points to redeem" min="500">
-                </div>
-                <button class="btn" onclick="calculateDiscount()">Calculate Discount</button>
-                <div id="discountResult" class="discount-result"></div>
-                <button class="btn" onclick="redeemPoints()" style="margin-top:10px;">Generate Discount Voucher</button>
-            </div>
-
-            <div class="info-card voucher-management-section">
-                <h3>My Discount Vouchers</h3>
-                <div id="vouchersList" class="activity-log"><div class="activity-item">Loading vouchers...</div></div>
-            </div>
-
-            <div class="info-card">
-                <h3>Recent Activity</h3>
-                <div id="activityLog" class="activity-log"><div class="activity-item">Loading activity...</div></div>
-            </div>
+  <!-- CARD -->
+  <div class="nv-view" id="nv-card">
+    <div class="nv-hi"><span class="nv-k">Your card</span><div class="nv-h">Tap to flip</div></div>
+    <div class="member-card-container">
+      <div class="jc-flip" id="jcFlip" onclick="flipJcCard()">
+        <div class="jc-c3" id="jcC3">
+          <div class="jc-card jc-face" id="jcFront">
+            <img class="jc-logo" src="https://i.postimg.cc/GtNfc8TH/Whats-App-Image-2026-09-02-at-11-24-04.jpg" alt="JC">
+            <div class="jc-kind">MEMBER</div>
+            <div class="jc-chip"></div>
+            <div class="jc-emb jc-num" id="jcNum">-</div>
+            <div class="jc-emb jc-since"><small>MEMBER<br>SINCE</small><b id="jcSince">MM/YY</b></div>
+            <div class="jc-emb jc-name" id="jcName">-</div>
+            <div class="jc-word" id="jcTier">Pearl</div>
+          </div>
+          <div class="jc-card jc-face" id="jcBack" style="transform:rotateY(180deg)">
+            <div class="jc-stripe"></div>
+            <div class="jc-sig" id="jcSig">-</div>
+            <div class="jc-sigl">AUTHORIZED SIGNATURE</div>
+            <div class="jc-qr"><img id="jcQr" alt="QR"></div>
+            <div class="jc-bk"><b>Raised on Denim</b>Earn 1 pt / 1,000 UGX<br>1 pt = 50 UGX</div>
+            <div class="jc-fine">JEANS CLUB · KAMPALA</div>
+          </div>
         </div>
+      </div>
+      <div class="jc-hint">TAP CARD TO FLIP</div>
+    </div>
+  </div>
+
+  <!-- REWARDS -->
+  <div class="nv-view" id="nv-rewards">
+    <div class="nv-hi"><span class="nv-k">Rewards</span><div class="nv-h">Points into savings</div></div>
+    <div class="nv-card">
+      <span class="nv-k">Voucher builder</span>
+      <div class="nv-big" id="nvVal">UGX 25,000</div>
+      <div class="nv-sub"><span id="nvVPts">500</span> points · 1 point = 50 UGX</div>
+      <input type="range" id="nvRange" min="500" max="500" step="1" value="500" oninput="nvSync('range')">
+      <input type="number" id="discountPoints" placeholder="Points to use (min 500)" min="500" oninput="nvSync('num')">
+      <p id="nvVNote" class="nv-sub"></p>
+      <div class="nv-btns"><button class="btn secondary" onclick="calculateDiscount()">Calculate</button><button class="btn" onclick="redeemPoints()">Generate voucher</button></div>
+      <div id="discountResult" class="discount-result"></div>
+    </div>
+    <span class="nv-k" style="margin:6px 4px 10px">My vouchers</span>
+    <div id="vouchersList" class="activity-log"><div class="activity-item">Loading vouchers...</div></div>
+  </div>
+
+  <!-- ACTIVITY -->
+  <div class="nv-view" id="nv-act">
+    <div class="nv-hi"><span class="nv-k">History</span><div class="nv-h">Recent activity</div></div>
+    <div class="nv-card"><div id="activityLog" class="activity-log"><div class="activity-item">Loading activity...</div></div></div>
+  </div>
+
+  <!-- ME -->
+  <div class="nv-view" id="nv-me">
+    <div class="nv-hi"><span class="nv-k">Profile</span><div class="nv-h" id="nvName">-</div><div class="nv-sub" id="nvEmail"></div></div>
+    <div class="nv-card">
+      <div class="nv-row"><div>Member ID</div><b id="nvJc">-</b></div>
+      <div class="nv-row"><div>Sign-in method</div><b id="nvMethod">-</b></div>
+      <div class="nv-row"><div>Referral code<small id="referralStats">Loading stats...</small></div><b id="nvRef">-</b></div>
+      <button class="btn" style="margin-top:12px" onclick="shareReferral()">Share my referral code</button>
+    </div>
+    <div class="nv-card">
+      <span class="nv-k">Newsletter</span>
+      <p class="nv-sub" style="margin-bottom:10px">Deals, new arrivals and style tips.</p>
+      <button class="btn" id="newsletterToggle" onclick="toggleNewsletter()">Subscribe to Newsletter</button>
+    </div>
+    <div class="nv-card">
+      <span class="nv-k">🎂 Birthday</span>
+      <div id="birthdayDisplay" style="margin-top:8px"></div>
+      <button class="btn" id="birthdayBtn" onclick="showBirthdayModal()" style="margin-top:10px">📅 Add Birthday</button>
+    </div>
+    <div class="nv-card">
+      <span class="nv-k">🔔 Notifications</span>
+      <p class="nv-sub" style="margin-bottom:10px">Get alerts for exclusive perks.</p>
+      <button class="btn" id="notifyToggleBtn" onclick="togglePushNotifications()">🔔 Enable Notifications</button>
+      <div id="notificationStatus" style="margin-top:10px;font-size:12px"></div>
+    </div>
+    <div class="nv-card">
+      <span class="nv-k">Help &amp; info</span>
+      <div class="nv-help">
+        <button class="btn secondary" onclick="showMembershipInfo()">Membership</button>
+        <button class="btn secondary" onclick="showBenefits()">Benefits</button>
+        <button class="btn secondary" onclick="showTiers()">Tiers</button>
+        <button class="btn secondary" onclick="showVouchersInfo()">Vouchers</button>
+        <button class="btn secondary" onclick="showTutorial()">Tutorial</button>
+        <button class="btn secondary" onclick="showContact()">Contact</button>
+      </div>
+    </div>
+    <div class="nv-btns"><button class="btn secondary" onclick="refreshData()">Refresh data</button><button class="btn secondary" onclick="logout()">Logout</button></div>
+  </div>
+
+  <!-- BOTTOM TAB BAR (replaces the three-dash menu) -->
+  <div class="nv-nav">
+    <button data-t="home" class="on" onclick="nvTab('home')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>HOME</button>
+    <button data-t="card" onclick="nvTab('card')"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>CARD</button>
+    <button data-t="rewards" onclick="nvTab('rewards')"><svg viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3z"/><path d="M13 6v12" stroke-dasharray="2 3"/></svg>REWARDS</button>
+    <button data-t="act" onclick="nvTab('act')"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>ACTIVITY</button>
+    <button data-t="me" onclick="nvTab('me')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>ME</button>
+  </div>
+</div>
 
         <!-- MEMBER TRANSACTION SCREEN (Beautiful Receipt Page) -->
         <div id="memberTransactionScreen" class="card hidden">
@@ -7962,7 +8090,7 @@ refreshDashboard(member) {
                 localStorage.removeItem('jeansClubIsAdmin');
                 localStorage.removeItem('jeansClubSalesperson');
                 
-                showSignupScreen();
+                               showLanding();
                 showToast('Logged out successfully', 'success');
             }
 
@@ -12771,6 +12899,88 @@ function flipJcCard() {
     if (typeof updateMemberCard === 'function' && origCard) { try { origCard(m); } catch (e) {} }
     updateJcCard(m);
   };
+})();
+</script>
+<script>
+/* ===== NEW LOOK: greeting, tabs, ring, landing ===== */
+(function(){
+  const $=id=>document.getElementById(id);
+  const TIERS=[['PEARL',0],['BRONZE',7500],['SILVER',25000],['RUBY',100000],['GOLD',250000],['SAPPHIRE',500000],['PLATINUM',1000000]];
+  let firstName='';
+
+  // landing buttons
+  window.nvGo=function(fn){ $('landing').classList.add('hidden'); window[fn](); };
+  window.showLanding=function(){ hideAllSections(); $('landing').classList.remove('hidden'); window.scrollTo(0,0); };
+
+  // tabs
+  window.nvTab=function(t){
+    document.querySelectorAll('.nv-view').forEach(v=>v.classList.toggle('on',v.id==='nv-'+t));
+    document.querySelectorAll('.nv-nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+    window.scrollTo(0,0);
+  };
+
+  // greeting by time of day
+  function greet(){
+    const h=new Date().getHours();
+    const g=h<5 ?['Late night','Burning the midnight oil,','Even night owls wear denim.']:
+            h<12?['Good morning','Good morning,','Fresh start. Fresh denim.']:
+            h<17?['Good afternoon','Good afternoon,','Your points are working hard today.']:
+            h<21?['Good evening','Good evening,','Time to treat yourself.']:
+                 ['Good night','Winding down,','Your rewards will be here tomorrow.'];
+    $('nvTag').textContent=g[0];
+    $('nvHi').textContent=g[1]+' '+(firstName||'there');
+    $('nvSub').textContent=g[2];
+  }
+  setInterval(()=>{ if(firstName) greet(); },60000);
+
+  // voucher slider <-> number box
+  window.nvSync=function(src){
+    const dp=$('discountPoints'),r=$('nvRange');
+    const v=src==='range'?r.value:dp.value;
+    dp.value=v; if(+v>=+r.min && +v<=+r.max) r.value=v;
+    const p=+v||0;
+    $('nvVal').textContent='UGX '+(p*50).toLocaleString();
+    $('nvVPts').textContent=p;
+  };
+
+  // fill everything from the member record
+  window.nvRefresh=function(m){
+    if(!m) return;
+    const set=(id,v)=>{const e=$(id); if(e) e.textContent=v;};
+    firstName=(m.name||'').trim().split(' ')[0];
+    greet();
+    set('nvAv',(firstName[0]||'J').toUpperCase());
+    const pts=m.points||0, life=m.lifetimePoints||0;
+    set('nvPts',pts.toLocaleString()); set('nvLife',life.toLocaleString());
+    set('nvSpent',(m.totalSpent||0).toLocaleString()+' UGX');
+    set('nvName',m.name||''); set('nvEmail',m.email||''); set('nvJc',m.jcId||''); set('nvRef',m.referralCode||'');
+    set('nvMethod',m.loginMethod==='google'?'Google Sign-In':'Email');
+
+    const t=(m.tier||'PEARL').toUpperCase();
+    set('nvTier',t);
+    if(typeof JC_TIERS!=='undefined' && JC_TIERS[t]) $('nvTier').style.background=JC_TIERS[t][0];
+    let i=TIERS.findIndex(x=>x[0]===t); if(i<0) i=0;
+    const next=TIERS[i+1];
+    const pct=next?Math.min(1,Math.max(0,(life-TIERS[i][1])/(next[1]-TIERS[i][1]))):1;
+    $('nvArc').style.strokeDashoffset=314*(1-pct);
+    set('nvNext',next?(next[1]-life).toLocaleString()+' more lifetime points to '+next[0]:'Top tier reached 👑');
+
+    const nb=$('newsletterToggle');
+    if(nb) nb.textContent=m.newsletterSubscribed?'📧 Unsubscribe from Newsletter':'✉️ Subscribe to Newsletter';
+
+    const r=$('nvRange'), can=pts>=500;
+    r.min=500; r.max=Math.max(pts,500); r.disabled=!can;
+    set('nvVNote',can?'':'You need at least 500 points to create a voucher.');
+    if(can){ if(!$('discountPoints').value) $('discountPoints').value=500; nvSync('num'); }
+  };
+
+  // hook into the existing dashboard update, so it always refreshes
+  const origUpdate=window.safeUpdateDashboard;
+  window.safeUpdateDashboard=function(m){ origUpdate(m); try{ nvRefresh(m); }catch(e){ console.error(e); } };
+
+  // always open the dashboard on the Home tab
+  const origShow=window.showDashboard;
+  window.showDashboard=async function(m){ nvTab('home'); return origShow(m); };
 })();
 </script>
 </body>
