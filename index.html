@@ -3609,7 +3609,7 @@ body:has(#dashboardSection:not(.hidden)) :is(.mercedes-header,.hero-section,.foo
   <!-- HOME -->
   <div class="nv-view on" id="nv-home">
     <div class="nv-hi">
-      <span class="nv-k" id="nvTag">Welcome</span>
+      
       <div class="nv-h" id="nvHi">Welcome</div>
       <div class="nv-sub" id="nvSub"></div>
     </div>
@@ -12927,7 +12927,7 @@ function flipJcCard() {
             h<17?['Good afternoon','Good afternoon,','Your points are working hard today.']:
             h<21?['Good evening','Good evening,','Time to treat yourself.']:
                  ['Good night','Winding down,','Your rewards will be here tomorrow.'];
-    $('nvTag').textContent=g[0];
+    
     $('nvHi').textContent=g[1]+' '+(firstName||'there');
     $('nvSub').textContent=g[2];
   }
