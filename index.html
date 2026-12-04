@@ -3077,6 +3077,13 @@ body:has(#dashboardSection:not(.hidden)) :is(.mercedes-header,.hero-section,.foo
 .social-link.social-instagram{background:linear-gradient(45deg,#f09433,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888)!important;border:0!important}
 .social-link.social-tiktok{background:#000!important;border:1px solid rgba(255,255,255,.25)!important}
 .social-link.social-x{background:#000!important;border:1px solid rgba(255,255,255,.25)!important}
+/* ===== iOS-STYLE SLIDING TAB BAR ===== */
+.nv-nav{padding:6px;max-width:440px;border-radius:32px;background:rgba(18,18,30,.55);-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12);touch-action:none;user-select:none;-webkit-user-select:none}
+.nv-nav button{position:relative;z-index:2;padding:9px 0 7px;gap:3px;border-radius:26px;font:500 10px Inter,sans-serif;letter-spacing:.3px;color:rgba(247,243,236,.55);background:none!important;transition:color .25s;-webkit-tap-highlight-color:transparent}
+.nv-nav button.on,.nv-nav button.hot{background:none!important;color:#f3dba5;font-weight:600}
+.nv-nav svg{width:23px;height:23px;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.nv-nav button.on svg,.nv-nav button.hot svg{transform:translateY(-1px) scale(1.1)}
+.nv-bub{position:absolute;z-index:1;top:6px;bottom:6px;left:0;width:0;border-radius:26px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.05)),rgba(212,165,116,.26);border:1px solid rgba(243,219,165,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 18px rgba(212,165,116,.28);transition:transform .5s cubic-bezier(.34,1.45,.64,1),width .3s ease}
 </style>
     <!-- Add Supabase CDN -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -3738,13 +3745,14 @@ body:has(#dashboardSection:not(.hidden)) :is(.mercedes-header,.hero-section,.foo
     <div class="nv-btns"><button class="btn secondary" onclick="refreshData()">Refresh data</button><button class="btn secondary" onclick="logout()">Logout</button></div>
   </div>
 
-  <!-- BOTTOM TAB BAR (replaces the three-dash menu) -->
-  <div class="nv-nav">
-    <button data-t="home" class="on" onclick="nvTab('home')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>HOME</button>
-    <button data-t="card" onclick="nvTab('card')"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>CARD</button>
-    <button data-t="rewards" onclick="nvTab('rewards')"><svg viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3z"/><path d="M13 6v12" stroke-dasharray="2 3"/></svg>REWARDS</button>
-    <button data-t="act" onclick="nvTab('act')"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>ACTIVITY</button>
-    <button data-t="me" onclick="nvTab('me')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>ME</button>
+   <!-- BOTTOM TAB BAR -->
+  <div class="nv-nav" id="nvNav">
+    <div class="nv-bub"></div>
+    <button data-t="home" class="on" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <button data-t="card" aria-label="Card"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>Card</button>
+    <button data-t="rewards" aria-label="Rewards"><svg viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3z"/><path d="M13 6v12" stroke-dasharray="2 3"/></svg>Rewards</button>
+    <button data-t="act" aria-label="Activity"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Activity</button>
+    <button data-t="me" aria-label="Profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Me</button>
   </div>
 </div>
 
@@ -12940,6 +12948,61 @@ function flipJcCard() {
   // always open the dashboard on the Home tab
   const origShow=window.showDashboard;
   window.showDashboard=async function(m){ nvTab('home'); return origShow(m); };
+})();
+</script>
+<script>
+(function(){
+  const bar=document.getElementById('nvNav'); if(!bar) return;
+  const btns=[...bar.querySelectorAll('button')];
+  const bub=bar.querySelector('.nv-bub');
+  let cur='home',drag=false,hot=null;
+  const btnOf=t=>btns.find(b=>b.dataset.t===t)||btns[0];
+  function place(btn,scale){
+    bub.style.width=btn.offsetWidth+'px';
+    bub.style.transform='translateX('+btn.offsetLeft+'px)'+(scale?' scale('+scale+')':'');
+  }
+  const baseNvTab=window.nvTab;
+  window.nvTab=function(t){
+    const from=cur; baseNvTab(t); cur=t;
+    if(!drag){ bub.style.transition=''; place(btnOf(t)); }
+    if(t==='home' && from!=='home' && window.nvNewGreeting) window.nvNewGreeting();
+  };
+  function nearest(x){
+    const r=bar.getBoundingClientRect(); let best=btns[0],d=1e9;
+    btns.forEach(b=>{ const c=r.left+b.offsetLeft+b.offsetWidth/2, dd=Math.abs(c-x); if(dd<d){d=dd;best=b;} });
+    return best;
+  }
+  function follow(e){
+    const r=bar.getBoundingClientRect(), w=bub.offsetWidth;
+    const min=btns[0].offsetLeft, max=btns[btns.length-1].offsetLeft;
+    const x=Math.max(min,Math.min(max,e.clientX-r.left-w/2));
+    bub.style.transform='translateX('+x+'px) scale(1.12)';
+    const b=nearest(e.clientX);
+    if(b!==hot){ if(hot) hot.classList.remove('hot'); b.classList.add('hot'); hot=b; }
+  }
+  bar.addEventListener('pointerdown',e=>{
+    drag=true; bar.setPointerCapture(e.pointerId);
+    bub.style.transition='transform .12s ease-out,width .3s ease';
+    follow(e);
+  });
+  bar.addEventListener('pointermove',e=>{ if(drag) follow(e); });
+  bar.addEventListener('pointerup',e=>{
+    if(!drag) return; drag=false;
+    const b=nearest(e.clientX);
+    if(hot){ hot.classList.remove('hot'); hot=null; }
+    bub.style.transition='';
+    if(b.dataset.t!==cur && navigator.vibrate) navigator.vibrate(8);
+    window.nvTab(b.dataset.t);
+  });
+  bar.addEventListener('pointercancel',()=>{
+    drag=false; if(hot){ hot.classList.remove('hot'); hot=null; }
+    bub.style.transition=''; place(btnOf(cur));
+  });
+  // keyboard users
+  btns.forEach(b=>b.addEventListener('click',e=>{ if(e.detail===0) window.nvTab(b.dataset.t); }));
+  // the bar is hidden until login, so re-place the bubble whenever it gets a size
+  new ResizeObserver(()=>place(btnOf(cur))).observe(bar);
+  requestAnimationFrame(()=>place(btnOf(cur)));
 })();
 </script>
 </body>
