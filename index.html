@@ -3226,7 +3226,7 @@ body:has(#dashboardSection:not(.hidden)) :is(.mercedes-header,.hero-section,.foo
         <div style="padding: 30px;">
             <div class="form-group">
                 <label for="birthdayInput">Select your birthday:</label>
-                <input type="date" id="birthdayInput" max="2010-12-31" min="1950-01-01" style="width: 100%; padding: 12px; font-size: 16px;">
+                <input type="date" id="birthdayInput" style="width: 100%; padding: 12px; font-size: 16px;">
                 <small style="color: #666; display: block; margin-top: 5px;">We'll send you a special birthday surprise!</small>
             </div>
             
@@ -3465,7 +3465,7 @@ body:has(#dashboardSection:not(.hidden)) :is(.mercedes-header,.hero-section,.foo
             <!-- Add this inside the signupSection card, after the referral code field -->
 <div class="form-group">
     <label for="userBirthday">🎂 Your Birthday (Optional)</label>
-    <input type="date" id="userBirthday" max="2010-12-31" min="1950-01-01">
+    <input type="date" id="userBirthday">
     <small style="color: #666; display: block; margin-top: 5px;">
         We'll send you a special birthday surprise! 
     </small>
@@ -7545,32 +7545,7 @@ async signUpWithEmail(name, email, password, referralCode = null, birthday = nul
             };
         }
         
-        // ===========================================
-        // STEP 2: Birthday validation (optional field)
-        // ===========================================
-        if (birthday) {
-            const birthDate = new Date(birthday);
-            const today = new Date();
-            let age = today.getFullYear() - birthDate.getFullYear();
-            const monthDiff = today.getMonth() - birthDate.getMonth();
-            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-                age--;
-            }
-            
-            if (age < 13) {
-                return { 
-                    success: false, 
-                    message: 'You must be at least 13 years old to join' 
-                };
-            }
-            
-            if (age > 120) {
-                return { 
-                    success: false, 
-                    message: 'Please enter a valid birthday' 
-                };
-            }
-        }
+
         
         // ===========================================
         // STEP 3: Duplicate email check
@@ -10664,7 +10639,7 @@ async function sendJCIdRecoveryEmail(email) {
                     </div>
                     <div class="footer">
                         <p>Jeans Club - Kampala, Uganda</p>
-                        <p>&copy; 2026 Jeans Club. All rights reserved.</p>
+                        <p>&copy; ${new Date().getFullYear()} Jeans Club. All rights reserved.</p>
                     </div>
                 </div>
             </body>
@@ -12287,24 +12262,8 @@ async function saveBirthday() {
         return;
     }
     
-    // Validate age (must be at least 13 years old)
     const birthDate = new Date(birthday);
     const today = new Date();
-    let age = today.getFullYear() - birthDate.getFullYear();
-    const monthDiff = today.getMonth() - birthDate.getMonth();
-    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-        age--;
-    }
-    
-    if (age < 13) {
-        messageDiv.innerHTML = '<div class="error-message">You must be at least 13 years old</div>';
-        return;
-    }
-    
-    if (age > 120) {
-        messageDiv.innerHTML = '<div class="error-message">Please enter a valid birthday</div>';
-        return;
-    }
     
     // Double confirm — this is permanent
     if (!confirm("⚠️ IMPORTANT:\n\nYour birthday can only be set ONCE and CANNOT be changed later.\n\nIs " + birthday + " correct?")) {
