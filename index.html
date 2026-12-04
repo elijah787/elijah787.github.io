@@ -12886,19 +12886,201 @@ function flipJcCard() {
     window.scrollTo(0,0);
   };
 
-  // greeting by time of day
-  function greet(){
-    const h=new Date().getHours();
-    const g=h<5 ?['Late night','Burning the midnight oil,','Even night owls wear denim.']:
-            h<12?['Good morning','Good morning,','Fresh start. Fresh denim.']:
-            h<17?['Good afternoon','Good afternoon,','Your points are working hard today.']:
-            h<21?['Good evening','Good evening,','Time to treat yourself.']:
-                 ['Good night','Winding down,','Your rewards will be here tomorrow.'];
-    
-    $('nvHi').textContent=g[1]+' '+(firstName||'there');
-    $('nvSub').textContent=g[2];
+/* ===========================================================
+   GREETINGS: your original line is first in every list,
+   followed by 25 new ones. Format: [ "opener,", "sub line" ]
+   The member's first name is added after the opener.
+   =========================================================== */
+const GREETS = {
+
+  /* 12am - 5am */
+  late: [
+    ['Burning the midnight oil,', 'Even night owls wear denim.'],
+    ['Still up,', 'The best outfits are planned after midnight.'],
+    ['Hello night owl,', 'Your points never sleep either.'],
+    ['Late night,', 'Dream in denim, shop in daylight.'],
+    ['The city is quiet,', 'Perfect time to check your rewards.'],
+    ['Midnight mode,', 'Good style is worth losing sleep over.'],
+    ['Can\'t sleep,', 'Count your points instead of sheep.'],
+    ['Up past bedtime,', 'We won\'t tell anyone.'],
+    ['Night shift,', 'Your tier is safe while you rest.'],
+    ['Well hello,', 'Nothing good happens after 2am, except rewards.'],
+    ['Hey insomniac,', 'Your next pair is closer than you think.'],
+    ['Quiet hours,', 'A good time to plan your next look.'],
+    ['Stars are out,', 'And so are your points.'],
+    ['Still awake,', 'Your wardrobe is already dreaming.'],
+    ['Late one tonight,', 'Rest well, rise sharp.'],
+    ['Dark outside,', 'Bright rewards inside.'],
+    ['Working late,', 'Treat yourself when the sun is up.'],
+    ['After hours,', 'Members get VIP treatment around the clock.'],
+    ['Hello again,', 'Tomorrow\'s outfit starts tonight.'],
+    ['Moonlight and denim,', 'A classic combination.'],
+    ['Deep in the night,', 'Your points are standing guard.'],
+    ['Early, or late,', 'Either way, you look good.'],
+    ['Night owl,', 'Your style stays awake with you.'],
+    ['Shh, it\'s late,', 'Your rewards are still counting.'],
+    ['Sleepless in Kampala,', 'At least your points are growing.'],
+    ['Almost morning,', 'Fresh denim awaits at sunrise.']
+  ],
+
+  /* 5am - 12pm */
+  morning: [
+    ['Good morning,', 'Fresh start. Fresh denim.'],
+    ['Rise and shine,', 'Today is a great day for denim.'],
+    ['Morning,', 'Your points woke up before you did.'],
+    ['Top of the morning,', 'Step out in style today.'],
+    ['Hello sunshine,', 'Make today your best-dressed day.'],
+    ['A new day,', 'A new chance to earn points.'],
+    ['Good morning,', 'Coffee first, then fashion.'],
+    ['Bright and early,', 'Your tier is looking good.'],
+    ['Welcome to the day,', 'Raised on denim, ready for anything.'],
+    ['Morning,', 'Dress like it\'s going to be a great one.'],
+    ['Up and at it,', 'Let\'s see what your points are up to.'],
+    ['Good morning,', 'Every great outfit starts with great jeans.'],
+    ['Fresh morning,', 'Fresh rewards waiting for you.'],
+    ['Hello there,', 'Today looks like a good day to shop.'],
+    ['Wakey wakey,', 'Your rewards have been waiting.'],
+    ['Morning light,', 'Perfect for trying something new.'],
+    ['Happy morning,', 'Make every pair count.'],
+    ['Look who\'s up,', 'Looking sharp already.'],
+    ['Good morning,', 'The day is yours. So is the style.'],
+    ['Morning, champion,', 'Your points are ready when you are.'],
+    ['Early bird,', 'The best deals go to the early ones.'],
+    ['Hello again,', 'Ready to climb to the next tier?'],
+    ['New morning,', 'Old favourites, new combinations.'],
+    ['Good morning,', 'May your day be as classic as your denim.'],
+    ['Rise up,', 'Great things come to those in great jeans.'],
+    ['Morning vibes,', 'Confidence looks great on you.']
+  ],
+
+  /* 12pm - 5pm */
+  afternoon: [
+    ['Good afternoon,', 'Your points are working hard today.'],
+    ['Afternoon,', 'Halfway through the day, and looking good.'],
+    ['Hello,', 'A perfect time for a quick shopping trip.'],
+    ['Good afternoon,', 'Lunch is over. Style is not.'],
+    ['Midday,', 'Your rewards are glowing in the sun.'],
+    ['Hey there,', 'Treat yourself, you\'ve earned it.'],
+    ['Afternoon,', 'Still time to add a new pair today.'],
+    ['Welcome back,', 'Your tier is holding strong.'],
+    ['Good afternoon,', 'Denim looks best in daylight.'],
+    ['Sunny afternoon,', 'Great weather for great jeans.'],
+    ['Hello again,', 'Check in on your points between meetings.'],
+    ['Afternoon,', 'Keep going. The weekend of style is coming.'],
+    ['Good to see you,', 'Every visit brings you closer to the next tier.'],
+    ['Hey,', 'The afternoon is young, and so is your wardrobe.'],
+    ['Midday check-in,', 'Your rewards are looking healthy.'],
+    ['Good afternoon,', 'Make the second half count.'],
+    ['Afternoon,', 'A little shopping never hurt anyone.'],
+    ['Welcome,', 'Your next voucher might be closer than you think.'],
+    ['Good afternoon,', 'Style never takes a lunch break.'],
+    ['Hello,', 'Stay classic, stay comfortable.'],
+    ['Afternoon sunshine,', 'Time to put those points to work.'],
+    ['There you are,', 'We were just thinking about you.'],
+    ['Good afternoon,', 'Your wardrobe called. It wants more.'],
+    ['Hey friend,', 'Today\'s special: you, in new denim.'],
+    ['Afternoon,', 'Keep your style sharp and your points growing.'],
+    ['Good afternoon,', 'The best part of the day for a style upgrade.']
+  ],
+
+  /* 5pm - 9pm */
+  evening: [
+    ['Good evening,', 'Time to treat yourself.'],
+    ['Evening,', 'You made it through the day. Well done.'],
+    ['Hello,', 'The evening is made for a little luxury.'],
+    ['Good evening,', 'Golden hour looks great on you.'],
+    ['Welcome back,', 'Unwind, and check your rewards.'],
+    ['Evening,', 'Plan tomorrow\'s outfit tonight.'],
+    ['Hey,', 'Dinner plans? Denim is always dressed for it.'],
+    ['Good evening,', 'Your points had a great day.'],
+    ['Sunset hour,', 'The perfect time to treat yourself.'],
+    ['Evening,', 'Raised on denim, relaxed in style.'],
+    ['Hello again,', 'The day is done. Your rewards are not.'],
+    ['Good evening,', 'A little retail therapy, perhaps?'],
+    ['Evening,', 'Every great night starts with great jeans.'],
+    ['Welcome,', 'You\'ve earned a moment for yourself.'],
+    ['Hey there,', 'Tonight, your tier is the star.'],
+    ['Good evening,', 'Check your vouchers before they expire.'],
+    ['Evening glow,', 'Your style is looking golden.'],
+    ['Hello,', 'Time to slow down and enjoy your rewards.'],
+    ['Good evening,', 'The best looks come out at night.'],
+    ['Evening,', 'Dress up, or dress down. Denim does both.'],
+    ['Nice to see you,', 'Your points kept the lights on.'],
+    ['Good evening,', 'A fine hour to climb the tiers.'],
+    ['Hey,', 'End the day with something you love.'],
+    ['Evening,', 'Your next favourite pair is waiting.'],
+    ['Good evening,', 'Relax. Your tier never goes down.'],
+    ['Welcome home,', 'Your rewards kept your seat warm.']
+  ],
+
+  /* 9pm - 12am */
+  night: [
+    ['Winding down,', 'Your rewards will be here tomorrow.'],
+    ['Good night,', 'Sweet dreams, stylish one.'],
+    ['Late evening,', 'Time to rest. Your points will keep growing.'],
+    ['Hello,', 'The day is over. Your style is not.'],
+    ['Evening\'s end,', 'Plan something great for tomorrow.'],
+    ['Good night,', 'Tomorrow is another chance to look good.'],
+    ['Quiet night,', 'A calm moment to check your balance.'],
+    ['Almost bedtime,', 'Your tier is safe and sound.'],
+    ['Welcome back,', 'One last look at your rewards for today.'],
+    ['Night time,', 'Let your denim rest, too.'],
+    ['Hey,', 'You did great today. Get some rest.'],
+    ['Good night,', 'Your points are tucked in.'],
+    ['Late night browsing,', 'We like your taste.'],
+    ['Hello,', 'Nothing beats a slow night and a good wardrobe.'],
+    ['The day is done,', 'But your rewards never clock out.'],
+    ['Evening\'s closing,', 'Save a little energy for tomorrow\'s style.'],
+    ['Good night,', 'Dream of perfect fits.'],
+    ['Settling in,', 'Check your vouchers, then call it a night.'],
+    ['Hello,', 'A calm end to a stylish day.'],
+    ['Night falls,', 'Your points keep shining.'],
+    ['Soft lights,', 'Easy night, easy denim.'],
+    ['Good night,', 'See you in the morning, looking sharp.'],
+    ['Peaceful night,', 'Your membership is always on.'],
+    ['Wrapping up,', 'Another day, another step up the tiers.'],
+    ['Rest easy,', 'Your rewards are in good hands.'],
+    ['Hello,', 'End the day on a high note.']
+  ]
+};
+
+/* ===========================================================
+   REPLACE the old greet() function AND the old
+   setInterval(()=>{ if(firstName) greet(); },60000);
+   inside the "NEW LOOK: greeting, tabs, ring, landing" script
+   with everything below.
+   =========================================================== */
+let greetPick = { key: null, i: 0 };
+
+function greetBucket() {
+  const h = new Date().getHours();
+  return h < 5 ? 'late' : h < 12 ? 'morning' : h < 17 ? 'afternoon' : h < 21 ? 'evening' : 'night';
+}
+
+function greet(forceNew) {
+  const key = greetBucket();
+  const list = GREETS[key];
+
+  // pick a new line when asked, or when the time of day changes
+  if (forceNew || greetPick.key !== key) {
+    let i;
+    do { i = Math.floor(Math.random() * list.length); }
+    while (list.length > 1 && key === greetPick.key && i === greetPick.i);
+    greetPick = { key: key, i: i };
   }
-  setInterval(()=>{ if(firstName) greet(); },60000);
+
+  const g = list[greetPick.i];
+  $('nvHi').textContent = g[0] + ' ' + (firstName || 'there');
+  $('nvSub').textContent = g[1];
+}
+
+// a fresh line every time the member returns to the Home tab
+// (your tab bar code already calls window.nvNewGreeting)
+window.nvNewGreeting = function () { if (firstName) greet(true); };
+
+// keeps the same line, only changes it when the time of day changes
+setInterval(() => { if (firstName) greet(); }, 60000);
+
 
   // voucher slider <-> number box
   window.nvSync=function(src){
