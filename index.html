@@ -3808,7 +3808,7 @@ body.bg-preview #bgStage{z-index:9300}
         <div id="salespersonTransactionScreen" class="card hidden">
             <div class="nav-buttons">
                 <button class="btn secondary" onclick="showAdminPanel()">← Back to Admin</button>
-                <button class="btn" onclick="cancelTransaction()">Cancel Transaction</button>
+                <button class="btn" onclick="explicitCancelTransaction()">Cancel Transaction</button>
             </div>
             
             <div class="salesperson-transaction" id="salespersonTransactionContainer">
@@ -5340,7 +5340,7 @@ function shareReceiptWhatsApp() {
 </button>
                 </div>
                 
-                <button class="btn btn-secondary" style="margin-top: 10px;" onclick="cancelTransaction()">
+                <button class="btn btn-secondary" style="margin-top: 10px;" onclick="explicitCancelTransaction()">
                     ✖ Cancel Transaction
                 </button>
             `;
@@ -13929,6 +13929,113 @@ setInterval(() => { if (firstName) greet(); }, 60000);
     }
   };
 })();
+</script>
+<script>
+/* ===== CANCEL SYNC: both devices show "Transaction cancelled" ===== */
+let cancelling = false;
+
+function subscribeToTransaction(transactionId) {
+    if (transactionSubscription) { try { transactionSubscription.unsubscribe(); } catch (e) {} }
+    if (!window.supabaseDbInstance) return;
+    const { supabase } = window.supabaseDbInstance;
+
+    transactionSubscription = supabase
+        .channel('transaction_' + transactionId)
+        .on('broadcast', { event: 'items_updated' }, (p) => handleTransactionUpdate(p))
+        .on('broadcast', { event: 'voucher_applied' }, (p) => handleTransactionUpdate(p))
+        .on('broadcast', { event: 'voucher_removed' }, (p) => handleTransactionUpdate(p))
+        .on('broadcast', { event: 'member_confirmed' }, (p) => handleMemberConfirmed(p))
+        .on('broadcast', { event: 'sale_completed' }, (p) => handleSaleCompleted(p))
+        .on('broadcast', { event: 'sale_failed' }, (msg) => {
+            handleSaleCompleted({ payload: { ...unwrapBroadcast(msg), success: false } });
+        })
+        .on('broadcast', { event: 'transaction_cancelled' }, (msg) => handleTransactionCancelled(msg))
+        .subscribe();
+}
+
+/* the device that pressed Cancel */
+async function cancelTransaction() {
+    if (isNavigatingToScanner || cancelling) return;
+
+    const t = currentTransaction;
+    if (!t) { goHomeAfterTransaction(); return; }
+
+    cancelling = true;
+    const id = t.id;
+    const by = clubManager.isAdmin ? 'staff' : 'member';
+    clearTimeout(saveTimer); saveTimer = null;
+
+    try {
+        // save the status and tell the other device at the same time
+        await Promise.race([
+            Promise.all([
+                patchTransaction({ status: 'cancelled' }, id),
+                sendOnTransactionChannel(id, 'transaction_cancelled', { cancelledBy: by, transactionId: id })
+            ]),
+            new Promise(r => setTimeout(r, 2500))
+        ]);
+    } catch (e) { console.warn('Cancel sync issue:', e); }
+
+    endTransactionLocally();
+    showTransactionCancelled('You cancelled this transaction.');
+    cancelling = false;
+}
+
+/* the OTHER device receiving the cancel */
+function handleTransactionCancelled(msg) {
+    if (!currentTransaction) return;
+    const p = unwrapBroadcast(msg);
+    endTransactionLocally();
+    const who = p.cancelledBy === 'staff' ? 'The salesperson' :
+                p.cancelledBy === 'member' ? 'The member' : null;
+    showTransactionCancelled(who ? who + ' cancelled this transaction.' : 'This transaction was cancelled.');
+}
+
+function endTransactionLocally() {
+    currentTransaction = null;
+    isInTransactionFlow = false;
+    if (transactionSubscription) {
+        try { transactionSubscription.unsubscribe(); } catch (e) {}
+        transactionSubscription = null;
+    }
+    const resume = document.getElementById('resumeTransactionSection');
+    if (resume) resume.classList.add('hidden');
+}
+
+function goHomeAfterTransaction() {
+    if (clubManager.isAdmin) showAdminPanel();
+    else if (clubManager.currentMember) showDashboard(clubManager.currentMember);
+}
+
+function showTransactionCancelled(message) {
+    const old = document.getElementById('txnCancelledOverlay');
+    if (old) old.remove();
+
+    const o = document.createElement('div');
+    o.id = 'txnCancelledOverlay';
+    o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20001;';
+    o.innerHTML = `
+        <div style="background:#14141f;border:2px solid #dc3545;border-radius:18px;padding:32px 24px;max-width:360px;width:100%;text-align:center;color:#f7f3ec;">
+            <div style="font-size:54px;margin-bottom:10px;">✖</div>
+            <h2 style="color:#ff9aa5;margin:0 0 10px;display:block;text-align:center;">Transaction Cancelled</h2>
+            <p class="txn-cancel-msg" style="margin:0 0 22px;line-height:1.5;"></p>
+            <button class="btn" style="width:100%;">OK</button>
+        </div>`;
+    o.querySelector('.txn-cancel-msg').textContent = message;
+    o.querySelector('button').onclick = () => { o.remove(); goHomeAfterTransaction(); };
+    document.body.appendChild(o);
+}
+
+/* safety net: if a phone was asleep or offline and missed the broadcast,
+   check the database when the app comes back to the foreground */
+document.addEventListener('visibilitychange', async () => {
+    if (document.hidden || !currentTransaction || !window.supabaseDbInstance) return;
+    try {
+        const { data } = await window.supabaseDbInstance.supabase
+            .from('transactions').select('status').eq('id', currentTransaction.id).maybeSingle();
+        if (data && data.status === 'cancelled') handleTransactionCancelled({});
+    } catch (e) {}
+});
 </script>
 </body>
 </html>
