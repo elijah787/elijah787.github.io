@@ -3785,7 +3785,7 @@ body:has(#dashboardSection:not(.hidden)) :is(.mercedes-header,.hero-section,.foo
         <div id="adminSection" class="card hidden">
             <div class="nav-buttons">
                 <button class="btn secondary" onclick="logout()">Logout</button>
-                <button class="btn" onclick="showAdminPanel()">Refresh Members</button>
+                <button class="btn" onclick="showAdminPanel(true)">Refresh Members</button>
                 <button class="btn secondary" onclick="showDeleteMemberSection()">Delete Member</button>
                 <button class="btn" onclick="showVoucherManagementPanel()">Manage Vouchers</button>
             </div>
@@ -4405,7 +4405,7 @@ body:has(#dashboardSection:not(.hidden)) :is(.mercedes-header,.hero-section,.foo
                         viewReceiptFromQR(parsed);
                     }
                     else if (parsed.action === 'confirm_sale') {
-                        processConfirmedSale(parsed);
+                        completeSale(parsed.transactionId);
                     }
                     else {
                         showToast("Invalid QR code format", "error");
@@ -5232,8 +5232,8 @@ function shareReceiptWhatsApp() {
                             ${transaction.items.length === 0 || transaction.memberConfirmed ? 'disabled' : ''}>
                         📱 Send to Member
                     </button>
-                    <button class="btn btn-success" style="flex: 1; background: #28a745;" onclick="openConfirmScanner()">
-    💵 Scan Member Confirmation
+          <button class="btn btn-success" style="flex: 1; background: #28a745;" onclick="completeSale()">
+    ✅ Complete Sale
 </button>
                 </div>
                 
@@ -12656,6 +12656,390 @@ console.log('✅ Email service initialized (direct fetch mode)');
     });
 }
 
+
+let memberSaleChannel = null;
+let memberSaleJcId = null;
+let saveTimer = null;
+let completingSale = false;
+
+/* ---------- MEMBER PHONE: opens the receipt by itself ---------- */
+function startMemberSaleListener(member) {
+    if (!member || !member.jcId || !window.supabaseDbInstance) return;
+    if (memberSaleChannel && memberSaleJcId === member.jcId) return;   // already listening
+
+    const { supabase } = window.supabaseDbInstance;
+    if (memberSaleChannel) { try { memberSaleChannel.unsubscribe(); } catch (e) {} }
+    memberSaleJcId = member.jcId;
+
+    memberSaleChannel = supabase
+        .channel('member_' + member.jcId)
+        .on('broadcast', { event: 'sale_started' }, (msg) => {
+            const p = unwrapBroadcast(msg);
+            if (!p.transactionId) return;
+            if (currentTransaction && currentTransaction.id === p.transactionId) return;
+
+            // close the "Show this QR to the salesperson" popup
+            document.querySelectorAll('body > div').forEach(d => {
+                if (d.style && d.style.position === 'fixed' &&
+                    d.textContent.includes('Waiting for salesperson to scan')) d.remove();
+            });
+
+            isInTransactionFlow = true;
+            viewReceiptFromQR({ transactionId: p.transactionId, memberJcId: member.jcId });
+        })
+        .subscribe();
+}
+
+/* ---------- STAFF PHONE: tells the member's phone a sale started ---------- */
+function notifyMemberSaleStarted(jcId, transactionId) {
+    if (!window.supabaseDbInstance) return;
+    const { supabase } = window.supabaseDbInstance;
+    const ch = supabase.channel('member_' + jcId);
+    ch.subscribe(status => {
+        if (status === 'SUBSCRIBED') {
+            ch.send({ type: 'broadcast', event: 'sale_started', payload: { transactionId } })
+              .then(() => setTimeout(() => supabase.removeChannel(ch), 1500));
+        }
+    });
+}
+
+/* ---------- SENDING MESSAGES (reuses the open connection) ---------- */
+function sendOnTransactionChannel(id, event, payload) {
+    const { supabase } = window.supabaseDbInstance;
+    if (transactionSubscription && currentTransaction && currentTransaction.id === id) {
+        return transactionSubscription.send({ type: 'broadcast', event, payload });
+    }
+    return new Promise(resolve => {
+        const ch = supabase.channel('transaction_' + id);
+        ch.subscribe(status => {
+            if (status === 'SUBSCRIBED') {
+                ch.send({ type: 'broadcast', event, payload }).then(() => {
+                    setTimeout(() => supabase.removeChannel(ch), 1500);
+                    resolve();
+                });
+            }
+        });
+        setTimeout(resolve, 4000);
+    });
+}
+
+function broadcastToMember(data) {
+    if (!currentTransaction || !window.supabaseDbInstance) return;
+    return sendOnTransactionChannel(currentTransaction.id, data.type, data);
+}
+function broadcastToSalesperson(data) {
+    return broadcastToMember(data);
+}
+
+/* ---------- SMALL, SAFE DATABASE UPDATES ---------- */
+async function patchTransaction(fields, id) {
+    id = id || (currentTransaction && currentTransaction.id);
+    if (!id || !window.supabaseDbInstance) return;
+    const { supabase } = window.supabaseDbInstance;
+    const { error } = await supabase
+        .from('transactions')
+        .update({ ...fields, updated_at: new Date().toISOString() })
+        .eq('id', id);
+    if (error) console.error('patchTransaction error:', error);
+}
+
+async function saveItemsOnly(t) {
+    if (!t) return;
+    await patchTransaction({
+        items: JSON.stringify(t.items),
+        subtotal: t.subtotal,
+        applied_voucher: t.appliedVoucher ? JSON.stringify(t.appliedVoucher) : null,
+        final_total: t.finalTotal,
+        member_confirmed: false
+    }, t.id);
+}
+
+/* ---------- STAFF: START A SALE ---------- */
+async function startTransactionWithMember(parsedData) {
+    try {
+        showToast("Starting transaction...", "info");
+
+        const member = await clubManager.db.getMemberByJCId(parsedData.jcId);
+        if (!member) { showToast("Member not found", "error"); return; }
+
+        const sessionId = "sess_" + Date.now() + "_" + Math.random().toString(36).substr(2, 9);
+        const transactionId = "txn_" + Date.now();
+
+        const transaction = {
+            id: transactionId,
+            sessionId: sessionId,
+            memberJcId: member.jcId,
+            memberName: member.name,
+            memberTier: member.tier,
+            salespersonName: clubManager.currentSalesperson || "Salesperson",
+            salespersonDeviceId: "device_" + Date.now(),
+            status: "pending_items",
+            items: [],
+            subtotal: 0,
+            appliedVoucher: null,
+            finalTotal: 0,
+            pointsEarned: 0,
+            memberConfirmed: false,
+            salespersonCompleted: false,
+            memberDeviceId: null,
+            memberJoined: true,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+        };
+
+        // the sale must exist in the database before the member's phone asks for it
+        await saveTransaction(transaction);
+
+        currentTransaction = transaction;
+        subscribeToTransaction(transactionId);
+        showSalespersonTransactionScreen(transaction);
+
+        // member's phone opens the receipt by itself
+        notifyMemberSaleStarted(member.jcId, transactionId);
+
+        // not needed to continue, so we do not wait for it
+        saveTransactionSession({
+            sessionId: sessionId,
+            transactionId: transactionId,
+            memberJcId: member.jcId,
+            memberSessionToken: generateSessionToken(),
+            salespersonSessionToken: generateSessionToken(),
+            memberLastPing: new Date().toISOString(),
+            salespersonLastPing: new Date().toISOString(),
+            createdAt: new Date().toISOString()
+        });
+
+        showToast(`${member.name} joined! Add items to cart.`, "success");
+
+    } catch (error) {
+        console.error("Error starting transaction:", error);
+        showToast("Failed to start transaction", "error");
+    }
+}
+
+/* ---------- STAFF: ADD / REMOVE ITEMS (instant) ---------- */
+function recalcTransaction() {
+    const t = currentTransaction;
+    t.subtotal = t.items.reduce((s, i) => s + (i.price || 0), 0);
+    if (t.appliedVoucher) {
+        t.appliedVoucher.discount = calculateVoucherDiscountAmount(
+            { pointsUsed: t.appliedVoucher.pointsUsed, discountPercentage: t.appliedVoucher.percentage },
+            t.subtotal
+        );
+        t.finalTotal = t.subtotal - t.appliedVoucher.discount;
+    } else {
+        t.finalTotal = t.subtotal;
+    }
+    t.memberConfirmed = false;   // total changed, so the member must confirm again
+}
+
+function pushTransactionChange() {
+    const t = currentTransaction;
+    broadcastToMember({
+        type: 'items_updated',
+        items: t.items,
+        subtotal: t.subtotal,
+        appliedVoucher: t.appliedVoucher,
+        finalTotal: t.finalTotal,
+        memberConfirmed: false
+    });
+    showSalespersonTransactionScreen(t);          // screen updates immediately
+    clearTimeout(saveTimer);                      // saving happens quietly afterwards
+    saveTimer = setTimeout(() => { saveTimer = null; saveItemsOnly(t); }, 400);
+}
+
+function addItem(name, price) {
+    if (!currentTransaction) return;
+    currentTransaction.items.push({
+        id: "item_" + Date.now() + "_" + Math.random().toString(36).substr(2, 5),
+        name: name,
+        price: price,
+        quantity: 1
+    });
+    recalcTransaction();
+    pushTransactionChange();
+}
+
+function removeItem(index) {
+    if (!currentTransaction) return;
+    currentTransaction.items.splice(index, 1);
+    recalcTransaction();
+    pushTransactionChange();
+}
+
+/* ---------- MEMBER: VOUCHER + CONFIRM (small updates only) ---------- */
+async function applyVoucher(voucherCode) {
+    const t = currentTransaction;
+    if (!t) return;
+
+    const voucher = await voucherSystem.getVoucherByCode(voucherCode);
+    if (!voucher || voucher.status !== 'active') {
+        showToast("Voucher not available", "error");
+        return;
+    }
+
+    const discountAmount = calculateVoucherDiscountAmount(voucher, t.subtotal);
+    t.appliedVoucher = {
+        code: voucher.code,
+        percentage: voucher.discountPercentage,
+        discount: discountAmount,
+        pointsUsed: voucher.pointsUsed
+    };
+    t.finalTotal = t.subtotal - discountAmount;
+
+    showMemberTransactionScreen(t);
+    showToast("Voucher applied successfully!", "success");
+
+    await patchTransaction({
+        applied_voucher: JSON.stringify(t.appliedVoucher),
+        final_total: t.finalTotal
+    }, t.id);
+    broadcastToSalesperson({ type: 'voucher_applied', appliedVoucher: t.appliedVoucher, finalTotal: t.finalTotal });
+}
+
+async function removeVoucher() {
+    const t = currentTransaction;
+    if (!t || !t.appliedVoucher) return;
+
+    t.appliedVoucher = null;
+    t.finalTotal = t.subtotal;
+
+    showMemberTransactionScreen(t);
+    showToast("Voucher removed", "info");
+
+    await patchTransaction({ applied_voucher: null, final_total: t.finalTotal }, t.id);
+    broadcastToSalesperson({ type: 'voucher_removed', appliedVoucher: null, finalTotal: t.finalTotal });
+}
+
+async function memberConfirmPayment() {
+    const t = currentTransaction;
+    if (!t) return;
+
+    t.memberConfirmed = true;
+    showMemberTransactionScreen(t);               // instant
+    showToast("Payment confirmed! Staff will complete your sale.", "success");
+
+    // save first, then tell staff, so "Complete Sale" always finds it confirmed
+    await patchTransaction({
+        member_confirmed: true,
+        applied_voucher: t.appliedVoucher ? JSON.stringify(t.appliedVoucher) : null,
+        final_total: t.appliedVoucher ? t.finalTotal : t.subtotal
+    }, t.id);
+    broadcastToSalesperson({ type: 'member_confirmed' });
+}
+
+/* ---------- LIVE UPDATES ARRIVING ---------- */
+function handleTransactionUpdate(msg) {
+    const payload = unwrapBroadcast(msg);
+    if (!currentTransaction) return;
+
+    if (payload.items) currentTransaction.items = payload.items;
+    if (payload.subtotal !== undefined) currentTransaction.subtotal = payload.subtotal;
+    if ('appliedVoucher' in payload) currentTransaction.appliedVoucher = payload.appliedVoucher;
+    if (payload.finalTotal !== undefined) currentTransaction.finalTotal = payload.finalTotal;
+    if (payload.memberConfirmed === false) currentTransaction.memberConfirmed = false;
+
+    if (!document.getElementById('memberTransactionScreen').classList.contains('hidden'))
+        showMemberTransactionScreen(currentTransaction);
+    if (!document.getElementById('salespersonTransactionScreen').classList.contains('hidden'))
+        showSalespersonTransactionScreen(currentTransaction);
+}
+
+function handleMemberConfirmed(payload) {
+    if (!currentTransaction) return;
+    currentTransaction.memberConfirmed = true;
+
+    if (!document.getElementById('salespersonTransactionScreen').classList.contains('hidden')) {
+        showSalespersonTransactionScreen(currentTransaction);
+        showToast('Member confirmed. Tap Complete Sale.', 'success');
+    } else if (!document.getElementById('memberTransactionScreen').classList.contains('hidden')) {
+        showMemberTransactionScreen(currentTransaction);
+    }
+}
+
+/* ---------- STAFF: COMPLETE THE SALE (one database call) ---------- */
+async function completeSale(transactionId) {
+    const id = transactionId || (currentTransaction && currentTransaction.id);
+    if (!id) { showToast('No active sale', 'error'); return; }
+    if (!clubManager.isAdmin) { showToast('Only staff can complete a sale', 'error'); return; }
+    if (completingSale) return;
+    completingSale = true;
+
+    try {
+        // make sure the latest item changes are saved first
+        if (saveTimer) {
+            clearTimeout(saveTimer);
+            saveTimer = null;
+            if (currentTransaction) await saveItemsOnly(currentTransaction);
+        }
+
+        showToast('Completing sale...', 'info');
+        const { supabase } = window.supabaseDbInstance;
+        const { data, error } = await supabase.rpc('complete_sale', {
+            p_txn_id: id,
+            p_staff: clubManager.currentSalesperson || 'Salesperson'
+        });
+
+        if (error || !data || !data.ok) {
+            const msgs = {
+                not_confirmed: 'The member has not confirmed yet.',
+                already_completed: 'This sale was already completed.',
+                cancelled: 'This sale was cancelled.',
+                not_found: 'Sale not found.',
+                empty: 'Add at least one item first.',
+                voucher_invalid: 'The voucher is no longer valid. Ask the member to remove it.',
+                member_not_found: 'Member not found.'
+            };
+            console.error('complete_sale failed:', error || data);
+            showToast((data && msgs[data.error]) || (error && error.message) || 'Could not complete sale', 'error');
+            return;
+        }
+
+        const pts = data.points_earned;
+        showToast(`✅ Sale complete! +${pts} points added!`, 'success');
+
+        // tell the member's phone (short wait so the message is not cut off)
+        await Promise.race([
+            sendOnTransactionChannel(id, 'sale_completed', {
+                success: true, pointsEarned: pts, finalTotal: data.final_total
+            }),
+            new Promise(r => setTimeout(r, 1500))
+        ]);
+
+        // email goes out in the background, no spam popup on the staff phone
+        try {
+            clubManager.emailService.sendEmailToGoogleScript(
+                data.email, 'purchase',
+                { name: data.name, points: data.points, tier: data.tier },
+                { amount: data.final_total, description: 'Store purchase: ' + data.items, pointsEarned: pts },
+                false
+            );
+        } catch (e) { console.warn('Email failed (sale is still complete):', e); }
+
+        if (transactionSubscription) {
+            try { transactionSubscription.unsubscribe(); } catch (e) {}
+            transactionSubscription = null;
+        }
+        currentTransaction = null;
+        isInTransactionFlow = false;
+        showAdminPanel();
+
+    } catch (err) {
+        console.error('completeSale error:', err);
+        showToast('Could not complete sale', 'error');
+    } finally {
+        completingSale = false;
+    }
+}
+
+/* ---------- STAFF PANEL: do not reload every member after each sale ---------- */
+function showAdminPanel(forceReload) {
+    hideAllSections();
+    document.getElementById('adminSection').classList.remove('hidden');
+    const list = document.getElementById('adminContent');
+    if (forceReload === true || !list || !list.children.length) loadAdminMembersList();
+}
+
 </script>
 <div id="floatingDownloadBar" style="position:fixed;bottom:0;left:0;right:0;z-index:9999;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;">
     <img class="dl-logo" src="https://elijah787.github.io/jeans-club-logo.png.jpeg" alt="Jeans Club">
@@ -13125,7 +13509,7 @@ setInterval(() => { if (firstName) greet(); }, 60000);
 
   // hook into the existing dashboard update, so it always refreshes
   const origUpdate=window.safeUpdateDashboard;
-  window.safeUpdateDashboard=function(m){ origUpdate(m); try{ nvRefresh(m); }catch(e){ console.error(e); } };
+  window.safeUpdateDashboard=function(m){ origUpdate(m); try{ nvRefresh(m); }catch(e){ console.error(e); } try{ startMemberSaleListener(m); }catch(e){ console.error(e); } };
 
   // always open the dashboard on the Home tab
   const origShow=window.showDashboard;
