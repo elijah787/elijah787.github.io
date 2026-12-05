@@ -3127,8 +3127,43 @@ body:has(#dashboardSection:not(.hidden)) :is(.mercedes-header,.hero-section,.foo
     });
   });
 </script>
+<style>
+#bgStage,#bgFx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+#bgStage{z-index:-1;background:#0b0b14;overflow:hidden}
+#bgFx{z-index:9600}
+.bg-layer{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.2s ease}
+#bgVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s}
+#bgDim{position:absolute;inset:0;background:#000;opacity:.35}
+body:has(#landing:not(.hidden)) :is(#bgStage,#bgFx)[data-landing="1"],
+body:has(#dashboardSection:not(.hidden)) :is(#bgStage,#bgFx)[data-dash="1"]{display:block}
+body:has(#bgStage[data-landing="1"]):has(#landing:not(.hidden)) #landing{background:transparent}
+body:has(#bgStage[data-landing="1"]):has(#landing:not(.hidden)) .lp-bg{display:none}
+body.bg-preview #bgStage,body.bg-preview #bgFx{display:block!important}
+body.bg-preview #bgStage{z-index:9300}
+
+#backgroundStudioSection :is(input[type=text],input[type=date],input[type=number],select,textarea){background:rgba(255,255,255,.1);color:#f7f3ec;border:1px solid rgba(255,255,255,.28)}
+#backgroundStudioSection select option{color:#111}
+#backgroundStudioSection input[type=checkbox]{width:auto}
+#backgroundStudioSection input[type=range]{padding:0;border:0;background:none;accent-color:#d4a574}
+#backgroundStudioSection .bg-row{display:flex;gap:12px;flex-wrap:wrap}
+#backgroundStudioSection .bg-row>*{flex:1;min-width:140px}
+#backgroundStudioSection .bg-hint{font-size:12px;opacity:.75;margin-top:4px}
+#backgroundStudioSection .bg-chk{display:flex;align-items:center;gap:8px;margin-right:18px;font-weight:400}
+</style>
 </head>
 <body>
+    <div id="bgStage" data-landing="0" data-dash="0">
+  <div class="bg-layer" id="bgA"></div>
+  <div class="bg-layer" id="bgB"></div>
+  <video id="bgVideo" muted playsinline></video>
+  <div id="bgDim"></div>
+</div>
+<canvas id="bgFx" data-landing="0" data-dash="0"></canvas>
+<div id="bgPreviewBar" style="display:none;position:fixed;inset:0;z-index:9700;pointer-events:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#f7f3ec;padding:20px">
+  <div style="font:italic 44px Georgia,serif;color:#f3dba5">Raised on Denim.</div>
+  <div style="font-size:14px;margin-top:6px;opacity:.85">Preview: check that the text is readable</div>
+  <button onclick="bgClosePreview()" style="pointer-events:auto;width:auto;margin-top:24px;padding:12px 28px;border-radius:50px;background:#d4a574;color:#1a1a2e;font-weight:600;border:0">Close preview</button>
+</div>
     <!-- ===== LANDING PAGE ===== -->
 <div id="landing">
   <div class="lp-bg">
@@ -3788,6 +3823,7 @@ body:has(#dashboardSection:not(.hidden)) :is(.mercedes-header,.hero-section,.foo
                 <button class="btn" onclick="showAdminPanel(true)">Refresh Members</button>
                 <button class="btn secondary" onclick="showDeleteMemberSection()">Delete Member</button>
                 <button class="btn" onclick="showVoucherManagementPanel()">Manage Vouchers</button>
+                <button class="btn" onclick="showBackgroundStudio()">Background Studio</button>
             </div>
 
             <h2 class="section-title">Staff Admin Panel</h2>
@@ -3869,7 +3905,74 @@ body:has(#dashboardSection:not(.hidden)) :is(.mercedes-header,.hero-section,.foo
                 </div>
             </div>
         </div>
+<div id="backgroundStudioSection" class="card hidden">
+  <div class="nav-buttons">
+    <button class="btn secondary" onclick="showAdminPanel()">← Back to Admin</button>
+  </div>
+  <h2 class="section-title">Background Studio</h2>
+  <p style="margin-bottom:16px">Controls the background on the landing page and member dashboards.</p>
 
+  <div class="form-group">
+    <label for="bgType">Background type</label>
+    <select id="bgType" onchange="bgTypeChanged()">
+      <option value="off">Default look (no custom background)</option>
+      <option value="photo">Single photo</option>
+      <option value="slide">Slideshow</option>
+      <option value="video">Video loop</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="bgUrls" id="bgUrlsLabel">Links (one per line)</label>
+    <textarea id="bgUrls" rows="5" placeholder="https://i.ibb.co/xxxx/photo1.jpg&#10;https://i.ibb.co/xxxx/photo2.jpg"></textarea>
+    <div class="bg-hint">Use direct links to image files (.jpg .png .webp) or video files (.mp4 .webm). Links to Instagram, YouTube or web pages will not work. Files in your GitHub site can be used with a short path like videos/denim1.mp4</div>
+  </div>
+
+  <div class="form-group" id="bgSecsWrap">
+    <label for="bgSecs">Seconds per slide</label>
+    <input type="number" id="bgSecs" min="2" max="30" value="4">
+  </div>
+
+  <div class="form-group">
+    <label>Darken background: <span id="bgDimV">35</span>%</label>
+    <input type="range" id="bgDimR" min="0" max="85" step="5" value="35" oninput="document.getElementById('bgDimV').textContent=this.value">
+    <div class="bg-hint">Higher keeps the text readable on bright photos.</div>
+  </div>
+
+  <div class="form-group">
+    <label for="bgFxSel">Seasonal effect</label>
+    <select id="bgFxSel">
+      <option value="none">None</option>
+      <option value="snow">Falling snow (Christmas)</option>
+      <option value="confetti">Confetti (New Year, sales)</option>
+      <option value="fire">Fireflies</option>
+      <option value="lanterns">Rising lanterns (Eid)</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label>Effect amount: <span id="bgAmtV">60</span>%</label>
+    <input type="range" id="bgAmt" min="10" max="100" step="5" value="60" oninput="document.getElementById('bgAmtV').textContent=this.value">
+  </div>
+
+  <div class="bg-row form-group">
+    <div><label for="bgFrom">Effect starts (optional)</label><input type="date" id="bgFrom"></div>
+    <div><label for="bgTo">Effect ends (optional)</label><input type="date" id="bgTo"></div>
+  </div>
+  <div class="bg-hint" style="margin:-10px 0 16px">The effect stops by itself after the end date. Leave both empty to keep it on.</div>
+
+  <div class="form-group">
+    <label>Show on</label>
+    <label class="bg-chk" style="display:inline-flex"><input type="checkbox" id="bgOnL" checked> Landing page</label>
+    <label class="bg-chk" style="display:inline-flex"><input type="checkbox" id="bgOnD" checked> Member dashboards</label>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn secondary" onclick="bgPreview()">Preview</button>
+    <button class="btn" onclick="bgSave()">Save and publish</button>
+    <button class="btn secondary" onclick="bgReset()">Reset</button>
+  </div>
+</div>
         <!-- QR Code Section -->
         <div class="card qr-share-section" style="text-align: center; margin-top: 20px;">
             <h3 style="color: #333; margin-bottom: 20px;">Share Jeans Club</h3>
@@ -10745,7 +10848,7 @@ async function sendJCIdRecoveryEmail(email) {
                 'voucherManagementSection', 'membershipInfoPage',
                 'benefitsInfoPage', 'tiersInfoPage', 'vouchersInfoPage',
                 'contactInfoPage', 'memberTransactionScreen', 'salespersonTransactionScreen',
-                'tutorialPage'
+                               'tutorialPage', 'backgroundStudioSection'
             ];
             
             sections.forEach(section => {
@@ -13569,6 +13672,262 @@ setInterval(() => { if (firstName) greet(); }, 60000);
   // the bar is hidden until login, so re-place the bubble whenever it gets a size
   new ResizeObserver(()=>place(btnOf(cur))).observe(bar);
   requestAnimationFrame(()=>place(btnOf(cur)));
+})();
+</script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const CACHE = 'jcBackgroundConfig';
+  const DEFAULT = { type: 'off', urls: [], seconds: 4, dim: 35, fx: 'none', amt: 60, landing: true, dash: true, fxFrom: '', fxTo: '' };
+  const KEYS = Object.keys(DEFAULT).sort();
+  const st = o => JSON.stringify(o, KEYS);
+  const COL = ['#d4a574', '#f3dba5', '#c4506a', '#5a8fe0', '#6fcf97', '#ffffff'];
+
+  const stage = $('bgStage'), layers = [$('bgA'), $('bgB')], vid = $('bgVideo'), dimEl = $('bgDim');
+  const cv = $('bgFx'), cx = cv.getContext('2d');
+  let cfg = Object.assign({}, DEFAULT), saved = Object.assign({}, DEFAULT);
+  let timer = null, idx = 0, front = 0, vidIdx = 0, vidErr = 0, previewing = false, creds = null;
+  let P = [], raf = 0, fxType = 'none';
+
+  const safeUrl = u => {
+    u = String(u || '').trim();
+    if (!u) return '';
+    if (!/^https?:\/\//i.test(u) && /^[a-z][a-z0-9+.-]*:/i.test(u)) return '';
+    return u.replace(/[\s"'()\\]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
+  };
+
+  function fxOn(c) {
+    if (!c.fx || c.fx === 'none') return false;
+    const d = new Date();
+    const t = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    if (c.fxFrom && t < c.fxFrom) return false;
+    if (c.fxTo && t > c.fxTo) return false;
+    return true;
+  }
+
+  /* ---------- apply a config to the page ---------- */
+  function apply(c, force) {
+    cfg = Object.assign({}, DEFAULT, c || {});
+    if (!force) saved = Object.assign({}, cfg);
+
+    clearInterval(timer); timer = null;
+    vid.onended = null; vid.onerror = null; vid.pause(); vid.removeAttribute('src'); vid.load(); vid.style.opacity = 0;
+    layers.forEach(l => { l.style.opacity = 0; });
+
+    const urls = (cfg.urls || []).map(safeUrl).filter(Boolean);
+    const media = cfg.type !== 'off' && urls.length > 0;
+    const fx = fxOn(cfg);
+    const L = force || cfg.landing, D = force || cfg.dash;
+
+    stage.dataset.landing = media && L ? 1 : 0;
+    stage.dataset.dash = media && D ? 1 : 0;
+    cv.dataset.landing = fx && L ? 1 : 0;
+    cv.dataset.dash = fx && D ? 1 : 0;
+    dimEl.style.opacity = (cfg.dim || 0) / 100;
+
+    if (media) { cfg.type === 'video' ? startVideo(urls) : startImages(urls); }
+    initFx(fx);
+  }
+
+  function showImg(u) {
+    const n = layers[1 - front], o = layers[front];
+    n.style.backgroundImage = 'url("' + u + '")';
+    n.style.opacity = 1; o.style.opacity = 0; front = 1 - front;
+  }
+
+  function startImages(urls) {
+    urls.forEach(u => { const i = new Image(); i.src = u; });
+    idx = 0; showImg(urls[0]);
+    if (cfg.type === 'slide' && urls.length > 1) {
+      timer = setInterval(() => { idx = (idx + 1) % urls.length; showImg(urls[idx]); }, Math.max(2, cfg.seconds || 4) * 1000);
+    }
+  }
+
+  function startVideo(urls) {
+    if (navigator.connection && navigator.connection.saveData) return;
+    vidIdx = 0; vidErr = 0; vid.muted = true; vid.loop = urls.length === 1;
+    const play = () => {
+      vid.src = urls[vidIdx]; vid.style.opacity = 1;
+      const p = vid.play(); if (p && p.catch) p.catch(() => {});
+    };
+    vid.onended = () => { vidIdx = (vidIdx + 1) % urls.length; play(); };
+    vid.onerror = () => {
+      if (urls.length > 1 && ++vidErr <= urls.length) { vidIdx = (vidIdx + 1) % urls.length; setTimeout(play, 400); }
+    };
+    play();
+  }
+
+  /* pause the video whenever the background is not on screen */
+  setInterval(() => {
+    if (cfg.type !== 'video' || !vid.getAttribute('src')) return;
+    const visible = stage.offsetWidth > 0;
+    if (visible && vid.paused) { const p = vid.play(); if (p && p.catch) p.catch(() => {}); }
+    if (!visible && !vid.paused) vid.pause();
+  }, 1500);
+
+  /* ---------- seasonal effects ---------- */
+  function size() { cv.width = innerWidth; cv.height = innerHeight; }
+  addEventListener('resize', size);
+
+  function mk(type, W, H) {
+    const r = Math.random;
+    if (type === 'snow') return { x: r() * W, y: r() * H, r: 1 + r() * 2.6, s: .5 + r() * 1.4, d: r() * 6 };
+    if (type === 'confetti') return { x: r() * W, y: r() * H, r: 4 + r() * 5, s: 1 + r() * 1.8, d: r() * 6, a: r() * 6, c: COL[(r() * COL.length) | 0] };
+    if (type === 'fire') return { x: r() * W, y: r() * H, r: 1 + r() * 2.2, s: .15 + r() * .4, d: r() * 6 };
+    return { x: r() * W, y: H + r() * H * .6, r: 7 + r() * 9, s: .3 + r() * .6, d: r() * 6 };
+  }
+
+  function initFx(on) {
+    cancelAnimationFrame(raf); P = [];
+    size(); cx.clearRect(0, 0, cv.width, cv.height);
+    fxType = on ? cfg.fx : 'none';
+    if (!on) return;
+    let n = Math.round((cfg.amt || 60) * (innerWidth < 600 ? 1 : 1.6));
+    if (fxType === 'lanterns') n = Math.round(n / 6) + 3;
+    if (fxType === 'confetti') n = Math.round(n * .8);
+    for (let i = 0; i < n; i++) P.push(mk(fxType, cv.width, cv.height));
+    raf = requestAnimationFrame(loop);
+  }
+
+  function loop(t) {
+    raf = requestAnimationFrame(loop);
+    if (!cv.offsetWidth) return;
+    const W = cv.width, H = cv.height;
+    cx.clearRect(0, 0, W, H);
+    for (const p of P) {
+      if (fxType === 'snow') {
+        p.y += p.s; p.x += Math.sin(t / 900 + p.d) * .5;
+        cx.fillStyle = 'rgba(255,255,255,.85)'; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill();
+        if (p.y > H + 6) { p.y = -6; p.x = Math.random() * W; }
+      } else if (fxType === 'confetti') {
+        p.y += p.s; p.x += Math.sin(t / 500 + p.d);
+        cx.save(); cx.translate(p.x, p.y); cx.rotate(t / 400 + p.a);
+        cx.fillStyle = p.c; cx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); cx.restore();
+        if (p.y > H + 10) { p.y = -10; p.x = Math.random() * W; }
+      } else if (fxType === 'fire') {
+        p.y -= p.s; p.x += Math.sin(t / 700 + p.d) * .5;
+        cx.globalAlpha = .3 + .7 * Math.abs(Math.sin(t / 600 + p.d));
+        cx.fillStyle = '#f3dba5'; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill(); cx.globalAlpha = 1;
+        if (p.y < -6) { p.y = H + 6; p.x = Math.random() * W; }
+      } else {
+        p.y -= p.s; p.x += Math.sin(t / 1200 + p.d) * .4;
+        cx.fillStyle = 'rgba(255,176,70,.9)'; cx.beginPath(); cx.ellipse(p.x, p.y, p.r * .75, p.r, 0, 0, 6.283); cx.fill();
+        cx.fillStyle = 'rgba(255,236,170,.9)'; cx.beginPath(); cx.ellipse(p.x, p.y + p.r * .2, p.r * .35, p.r * .5, 0, 0, 6.283); cx.fill();
+        if (p.y < -p.r * 2) { p.y = H + p.r * 2; p.x = Math.random() * W; }
+      }
+    }
+  }
+
+  /* ---------- load the saved setting ---------- */
+  async function fetchRemote() {
+    if (previewing || !window.supabaseDbInstance) return;
+    try {
+      const { data, error } = await window.supabaseDbInstance.supabase
+        .from('site_settings').select('value').eq('key', 'background').maybeSingle();
+      if (error || !data || !data.value) return;
+      const remote = Object.assign({}, DEFAULT, data.value);
+      localStorage.setItem(CACHE, JSON.stringify(remote));
+      if (st(remote) !== st(saved)) apply(remote);
+    } catch (e) { console.warn('Background load failed', e); }
+  }
+
+  try { const c = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (c) apply(c); } catch (e) {}
+  let tries = 0;
+  const wait = setInterval(() => {
+    if (window.supabaseDbInstance) { clearInterval(wait); fetchRemote(); }
+    else if (++tries > 40) clearInterval(wait);
+  }, 300);
+  setInterval(fetchRemote, 300000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchRemote(); });
+
+  /* ---------- admin Studio ---------- */
+  function fillForm(c) {
+    c = Object.assign({}, DEFAULT, c || {});
+    $('bgType').value = c.type;
+    $('bgUrls').value = (c.urls || []).join('\n');
+    $('bgSecs').value = c.seconds || 4;
+    $('bgDimR').value = c.dim; $('bgDimV').textContent = c.dim;
+    $('bgFxSel').value = c.fx;
+    $('bgAmt').value = c.amt; $('bgAmtV').textContent = c.amt;
+    $('bgFrom').value = c.fxFrom || ''; $('bgTo').value = c.fxTo || '';
+    $('bgOnL').checked = !!c.landing; $('bgOnD').checked = !!c.dash;
+    bgTypeChanged();
+  }
+
+  function readForm() {
+    return {
+      type: $('bgType').value,
+      urls: $('bgUrls').value.split('\n').map(s => s.trim()).filter(Boolean),
+      seconds: +$('bgSecs').value || 4,
+      dim: +$('bgDimR').value,
+      fx: $('bgFxSel').value,
+      amt: +$('bgAmt').value,
+      landing: $('bgOnL').checked,
+      dash: $('bgOnD').checked,
+      fxFrom: $('bgFrom').value,
+      fxTo: $('bgTo').value
+    };
+  }
+
+  window.bgTypeChanged = function () {
+    const t = $('bgType').value;
+    $('bgSecsWrap').classList.toggle('hidden', t !== 'slide');
+    $('bgUrls').disabled = t === 'off';
+    $('bgUrlsLabel').textContent =
+      t === 'photo' ? 'Photo link (one link)' :
+      t === 'slide' ? 'Slide links (one per line)' :
+      t === 'video' ? 'Video links (one per line, played in a loop)' : 'Links';
+  };
+
+  window.showBackgroundStudio = function () {
+    if (!clubManager || !clubManager.isAdmin) { showToast('Staff only', 'error'); return; }
+    hideAllSections();
+    $('backgroundStudioSection').classList.remove('hidden');
+    fillForm(saved);
+    window.scrollTo(0, 0);
+  };
+
+  window.bgPreview = function () {
+    previewing = true;
+    document.body.classList.add('bg-preview');
+    $('bgPreviewBar').style.display = 'flex';
+    apply(readForm(), true);
+  };
+
+  window.bgClosePreview = function () {
+    previewing = false;
+    document.body.classList.remove('bg-preview');
+    $('bgPreviewBar').style.display = 'none';
+    apply(saved);
+  };
+
+  window.bgReset = function () { fillForm(DEFAULT); showToast('Reset. Tap Save and publish to apply.', 'info'); };
+
+  window.bgSave = async function () {
+    const c = readForm();
+    if (c.type !== 'off' && !c.urls.length) { showToast('Add at least one link', 'error'); return; }
+    if (!creds) {
+      const u = prompt('Admin ID:'); if (!u) return;
+      const p = prompt('Admin password:'); if (!p) return;
+      creds = { u: u, p: p };
+    }
+    try {
+      const { data, error } = await window.supabaseDbInstance.supabase
+        .rpc('set_background', { p_user: creds.u, p_password: creds.p, p_config: c });
+      if (error || !data) {
+        creds = null;
+        showToast(error ? 'Save failed: ' + error.message : 'Wrong admin ID or password', 'error');
+        return;
+      }
+      localStorage.setItem(CACHE, JSON.stringify(c));
+      if (previewing) { previewing = false; document.body.classList.remove('bg-preview'); $('bgPreviewBar').style.display = 'none'; }
+      apply(c);
+      showToast('Background saved. Live for everyone.', 'success');
+    } catch (e) {
+      console.error(e);
+      showToast('Could not save background', 'error');
+    }
+  };
 })();
 </script>
 </body>
