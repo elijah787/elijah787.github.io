@@ -13692,6 +13692,8 @@ setInterval(() => { if (firstName) greet(); }, 60000);
   const KEYS = Object.keys(DEFAULT).sort();
   const st = o => JSON.stringify(o, KEYS);
   const COL = ['#d4a574', '#f3dba5', '#c4506a', '#5a8fe0', '#6fcf97', '#ffffff'];
+  const COL_L = ['#b0743a', '#23395d', '#c4506a', '#3f6fc6', '#2f9e66', '#8a5a2b'];   // confetti on the light look
+  const LIGHT = () => document.documentElement.dataset.theme === 'light';
   let jcPaused = false, jcEl = 0, jcN = 0, jcI = 0, jcKind = '', jcGo = null;
 
   const stage = $('bgStage'), layers = [$('bgA'), $('bgB')], vids = [$('bgVidA'), $('bgVidB')], dimEl = $('bgDim');
@@ -13927,7 +13929,7 @@ setInterval(() => { if (firstName) greet(); }, 60000);
   function mk(type, W, H) {
     const r = Math.random;
     if (type === 'snow') return { x: r() * W, y: r() * H, r: 1 + r() * 2.6, s: .5 + r() * 1.4, d: r() * 6 };
-    if (type === 'confetti') return { x: r() * W, y: r() * H, r: 4 + r() * 5, s: 1 + r() * 1.8, d: r() * 6, a: r() * 6, c: COL[(r() * COL.length) | 0] };
+    if (type === 'confetti') return { x: r() * W, y: r() * H, r: 4 + r() * 5, s: 1 + r() * 1.8, d: r() * 6, a: r() * 6, ci: (r() * COL.length) | 0 };
     if (type === 'fire') return { x: r() * W, y: r() * H, r: 1 + r() * 2.2, s: .15 + r() * .4, d: r() * 6 };
     return { x: r() * W, y: H + r() * H * .6, r: 7 + r() * 9, s: .3 + r() * .6, d: r() * 6 };
   }
@@ -13950,17 +13952,17 @@ setInterval(() => { if (firstName) greet(); }, 60000);
     for (const p of P) {
       if (fxType === 'snow') {
         p.y += p.s * slow; p.x += Math.sin(t / 900 + p.d) * .5;
-        cx.fillStyle = 'rgba(255,255,255,.85)'; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill();
+        cx.fillStyle = LIGHT() ? 'rgba(35,57,93,.5)' : 'rgba(255,255,255,.85)'; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill();
         if (p.y > H + 6) { p.y = -6; p.x = Math.random() * W; }
       } else if (fxType === 'confetti') {
         p.y += p.s * slow; p.x += Math.sin(t / 500 + p.d);
         cx.save(); cx.translate(p.x, p.y); cx.rotate(t / 400 + p.a);
-        cx.fillStyle = p.c; cx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); cx.restore();
+        cx.fillStyle = (LIGHT() ? COL_L : COL)[p.ci]; cx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); cx.restore();
         if (p.y > H + 10) { p.y = -10; p.x = Math.random() * W; }
       } else if (fxType === 'fire') {
         p.y -= p.s * slow; p.x += Math.sin(t / 700 + p.d) * .5;
         cx.globalAlpha = .3 + .7 * Math.abs(Math.sin(t / 600 + p.d));
-        cx.fillStyle = '#f3dba5'; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill(); cx.globalAlpha = 1;
+        cx.fillStyle = LIGHT() ? '#c0762b' : '#f3dba5'; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill(); cx.globalAlpha = 1;
         if (p.y < -6) { p.y = H + 6; p.x = Math.random() * W; }
       } else {
         p.y -= p.s * slow; p.x += Math.sin(t / 1200 + p.d) * .4;
@@ -14745,6 +14747,8 @@ html[data-theme=light] #dashboardSection .nv-k{color:#23395d!important}
 /* card flip works on every phone: no 3D flattening from the tilt layer */
 .jc-tilt{transform-style:flat!important}
 .jc-face{backface-visibility:visible!important;-webkit-backface-visibility:visible!important}
+.jc-c3:not([data-turn="1"]) #jcBack{visibility:hidden}
+.jc-c3[data-turn="1"] #jcFront{visibility:hidden}
 
 /* line icons in place of emojis */
 .jc-i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
@@ -14787,30 +14791,60 @@ html[data-theme=light] #vbTicket{color:#f6f1e8!important}
 #nv-me .nv-help .btn{margin:0;height:46px;font-size:13px}
 #nvAv.jc-has-photo{background-size:cover!important;background-position:center!important;color:transparent!important}
 
-/* ---------- Activity: the journey ---------- */
-.jj-head{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
-.jj-stat{border:1px solid var(--line);border-radius:14px;padding:12px 10px;background:var(--glass)}
-.jj-stat b{display:block;font:400 22px 'Playfair Display',Georgia,serif;color:var(--txt)}
-.jj-stat span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
-.jj-goal{margin:0 0 6px;font-size:13px;color:var(--txt2)}
-.jj-bar{height:6px;border-radius:3px;background:var(--glass2);overflow:hidden;margin-bottom:4px}
-.jj-bar i{display:block;height:6px;border-radius:3px;background:var(--jj,#d4a574);width:0;transition:width 1.4s cubic-bezier(.22,.61,.36,1)}
-.jj-map{position:relative;margin-top:10px}
-.jj-map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.jj-route{fill:none;stroke:var(--jj,#d4a574);stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset 2.2s cubic-bezier(.22,.61,.36,1)}
-.jj-ahead{fill:none;stroke:var(--jj,#d4a574);stroke-width:2;stroke-dasharray:2 8;stroke-linecap:round;opacity:.55}
-.jj-node{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:17px;display:flex;align-items:center;justify-content:center;background:var(--jc-bg,#0b0b14);border:2px solid var(--jj,#d4a574);color:var(--jj,#d4a574);opacity:0;transform:scale(.6);transition:opacity .5s ease,transform .5s cubic-bezier(.34,1.56,.64,1)}
-.jj-node .jc-i{width:16px;height:16px}
-.jj-node.now{background:var(--jj,#d4a574);color:var(--jc-bg,#0b0b14)}
-.jj-node.now::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--jj,#d4a574);animation:jjPulse 2s ease-out infinite}
-@keyframes jjPulse{from{opacity:.8;transform:scale(.8)}to{opacity:0;transform:scale(1.6)}}
-.jj-lab{position:absolute;transform:translateY(-50%);opacity:0;transition:opacity .6s ease;font-size:12px;line-height:1.35;color:var(--txt2)}
-.jj-lab b{display:block;font:600 13px Inter,sans-serif;color:var(--txt)}
-.jj-lab em{font-style:normal;color:var(--jj,#d4a574);font-weight:600}
-.jj-lab small{display:block;color:var(--mut);font-size:11px}
-.jj-in .jj-node{opacity:1;transform:none}.jj-in .jj-lab{opacity:1}
-.jj-empty{text-align:center;color:var(--mut);padding:24px 8px;font-size:14px}
-html[data-theme=light] #jcJourney{--jj:#23395d}
+/* ---------- Activity: Strava-style journey ---------- */
+#jcJourney{--rt:#f05a28;--rt2:rgba(240,90,40,.16);display:flex;flex-direction:column;gap:12px}
+.sj-card{background:var(--glass);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+html[data-theme=light] .sj-card{background:#fffdf9}
+.sj-head{display:flex;gap:12px;align-items:center;padding:16px 16px 6px}
+.sj-av{width:44px;height:44px;border-radius:22px;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2a2a3c,#151522);color:#f3dba5;font:400 19px 'Playfair Display',Georgia,serif}
+html[data-theme=light] .sj-av{background:linear-gradient(135deg,#dfe6f2,#c4d0e4);color:#23395d}
+.sj-av img{width:100%;height:100%;object-fit:cover}
+#jcJourney .sj-who b{display:block;font:700 15px Inter,sans-serif;color:var(--txt)!important}
+#jcJourney .sj-who small{display:block;font-size:12px;color:var(--mut)!important}
+#jcJourney .sj-title{padding:4px 16px 12px;font:800 22px/1.2 Inter,sans-serif;letter-spacing:-.01em;color:var(--txt)!important}
+.sj-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 16px 14px}
+.sj-stats div+div{border-left:1px solid var(--line);padding-left:12px}
+#jcJourney .sj-stats span{display:block;font-size:11px;color:var(--mut)!important}
+#jcJourney .sj-stats b{display:block;white-space:nowrap;font:700 18px Inter,sans-serif;color:var(--txt)!important;font-variant-numeric:tabular-nums}
+.sj-map{position:relative;height:210px;background:#e8ece9;border-top:1px solid var(--line)}
+html[data-theme=dark] .sj-map{background:#1a1e26}
+.sj-map svg{position:absolute;inset:0;width:100%;height:100%}
+.sj-road{stroke:#fff;fill:none;stroke-linecap:round}
+html[data-theme=dark] .sj-road{stroke:#2b313d}
+.sj-park{fill:#cfe3c6}html[data-theme=dark] .sj-park{fill:#1f2c22}
+.sj-water{fill:#c7dcef}html[data-theme=dark] .sj-water{fill:#18283a}
+.sj-case{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme=dark] .sj-case{stroke:#0b0b14}
+.sj-route{fill:none;stroke:var(--rt);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;transition:stroke-dashoffset 2.4s cubic-bezier(.22,.61,.36,1)}
+.sj-ahead{fill:none;stroke:var(--rt);stroke-width:2.5;stroke-dasharray:1 7;stroke-linecap:round;opacity:.8}
+.sj-stop{fill:#fff;stroke:var(--rt);stroke-width:2}
+.sj-start{fill:#2fae5f;stroke:#fff;stroke-width:3}
+.sj-me{fill:var(--rt);stroke:#fff;stroke-width:3}
+.sj-pulse{fill:none;stroke:var(--rt);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:sjPulse 2s ease-out infinite}
+@keyframes sjPulse{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(3)}}
+#jcJourney .sj-flag{position:absolute;right:10px;top:10px;padding:6px 10px;border-radius:9px;background:#16141f;color:#fff!important;font:600 11px Inter,sans-serif;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.25);display:flex;align-items:center;gap:6px}
+#jcJourney .sj-flag i{width:8px;height:8px;border-radius:4px;background:var(--rt);display:inline-block}
+.sj-sec{padding:14px 16px}
+#jcJourney .sj-k{font:700 13px Inter,sans-serif;color:var(--txt)!important;margin-bottom:10px;display:flex;justify-content:space-between}
+#jcJourney .sj-k small{font-weight:500;color:var(--mut)!important}
+.sj-chart{width:100%;height:120px;display:block}
+.sj-area{fill:var(--rt2)}.sj-line{fill:none;stroke:var(--rt);stroke-width:2.5;stroke-linejoin:round}
+.sj-axis{font:10px Inter,sans-serif;fill:var(--mut)}
+.sj-split{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.sj-split:first-of-type{border-top:0}
+#jcJourney .sj-split .jc-i{width:20px;height:20px;color:var(--rt)!important}
+#jcJourney .sj-split b{display:block;font:600 13px Inter,sans-serif;color:var(--txt)!important}
+#jcJourney .sj-split small{display:block;font-size:11px;color:var(--mut)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sj-bar{height:5px;border-radius:3px;background:var(--rt);margin-top:5px;transform-origin:left;transform:scaleX(0);transition:transform 1s cubic-bezier(.22,.61,.36,1)}
+.sj-bar.neg{background:var(--mut)}
+#jcJourney .sj-pts{font:700 14px Inter,sans-serif;color:var(--txt)!important;font-variant-numeric:tabular-nums}
+.sj-goal{height:8px;border-radius:4px;background:var(--glass2);overflow:hidden}
+.sj-goal i{display:block;height:8px;background:var(--rt);width:0;transition:width 1.4s cubic-bezier(.22,.61,.36,1)}
+.sj-medals{display:flex;gap:8px;flex-wrap:wrap}
+.sj-medal{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;font:700 10px Inter,sans-serif;letter-spacing:.04em;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+.sj-medal.off{background:var(--glass2)!important;color:var(--mut)!important;box-shadow:inset 0 0 0 1px var(--line)}
+.sj-in .sj-bar{transform:scaleX(1)}
+.sj-empty{padding:30px 16px;text-align:center;color:var(--mut)}
 
 /* ---------- Voucher builder ---------- */
 .vb-ticket{position:relative;margin:6px 0 16px;border-radius:16px;padding:20px 22px;background:linear-gradient(135deg,#f3dba5,#d4a574);color:#1a1408;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.3)}
@@ -14886,7 +14920,7 @@ html[data-theme=light] #nvRange{--vb:#23395d}
     const card = document.createElement('div'); card.className = 'nv-card jp';
     card.innerHTML =
       '<div class="jp-av"><div class="jp-face" id="jpFace"><span id="jpInit">J</span></div>' +
-      (HAS_API ? '<label class="jp-cam" aria-label="Change profile photo">' + icon('camera') + '<input type="file" id="jpFile" accept="image/*" hidden></label>' : '') + '</div>' +
+      '<label class="jp-cam" aria-label="Change profile photo">' + icon('camera') + '<input type="file" id="jpFile" accept="image/*" hidden></label>' + '</div>' +
       '<div class="jp-name" id="jpName"></div><div class="jp-mail" id="jpMail"></div>' +
       '<div class="jp-chips"><span class="jp-chip tier" id="jpTier"></span><button type="button" class="jp-chip" id="jpId" aria-label="Copy your JC ID"></button></div>' +
       '<div class="jp-stats"><div><b id="jpPts">0</b><span>Points</span></div><div><b id="jpLife">0</b><span>Lifetime</span></div><div><b id="jpSince">-</b><span>Member since</span></div></div>' +
@@ -14896,13 +14930,24 @@ html[data-theme=light] #nvRange{--vb:#23395d}
       const m = member(); if (!m) return;
       try { navigator.clipboard.writeText(m.jcId); showToast('JC ID copied', 'success'); } catch (e) {}
     });
-    if (HAS_API) $('jpFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) savePhoto(f); });
+    $('jpFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) savePhoto(f); });
     $('jpRm').addEventListener('click', async () => {
       if (!confirm('Remove your profile photo?')) return;
-      const r = await jcApi('avatar_set', { img: '' });
-      if (r.ok) { setPhoto(''); showToast('Photo removed', 'success'); }
+      let ok = false;
+      if (HAS_API) ok = (await jcApi('avatar_set', { img: '' })).ok;
+      else { const m = member(); try { ok = m && (await cloudFetch('object/avatars', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: [m.jcId] }) })).ok; } catch (e) {} }
+      if (ok) { setPhoto(''); showToast('Photo removed', 'success'); } else showToast('Could not remove the photo', 'error');
     });
   }
+  /* live site: files go to Supabase cloud storage (buckets made by jc-cloud-storage.sql) */
+  const cloud = () => { const d = window.supabaseDbInstance; return d && d.supabaseUrl && d.anonKey ? d : null; };
+  function cloudFetch(path, opts) {
+    const d = cloud(); if (!d) return Promise.reject(new Error('not ready'));
+    opts = opts || {};
+    return fetch(d.supabaseUrl + '/storage/v1/' + path, Object.assign({}, opts, { headers: Object.assign({ apikey: d.anonKey, Authorization: 'Bearer ' + d.anonKey }, opts.headers || {}) }));
+  }
+  const publicUrl = (bucket, path) => { const d = cloud(); return d ? d.supabaseUrl + '/storage/v1/object/public/' + bucket + '/' + path : ''; };
+  window.jcCloudFetch = cloudFetch; window.jcPublicUrl = publicUrl;
   const cacheKey = () => { const m = member(); return m ? 'jcAvatar:' + m.jcId : ''; };
   function setPhoto(src) {
     const face = $('jpFace'), av = $('nvAv');
@@ -14921,12 +14966,18 @@ html[data-theme=light] #nvRange{--vb:#23395d}
   }
   let photoFor = '';
   async function loadPhoto() {
-    const m = member(); if (!HAS_API || !m || photoFor === m.jcId) return;
+    const m = member(); if (!m || photoFor === m.jcId) return;
     photoFor = m.jcId;
     let cached = ''; try { cached = localStorage.getItem(cacheKey()) || ''; } catch (e) {}
     if (cached) setPhoto(cached);
-    const r = await jcApi('avatar_get');
-    if (r.ok) setPhoto(r.avatar || '');
+    if (HAS_API) { const r = await jcApi('avatar_get'); if (r.ok) setPhoto(r.avatar || ''); return; }
+    for (let i = 0; i < 20 && !cloud(); i++) await new Promise(r => setTimeout(r, 300));
+    if (!cloud()) return;
+    let v = ''; try { v = localStorage.getItem('jcAvatarV:' + m.jcId) || ''; } catch (e) {}
+    const url = publicUrl('avatars', m.jcId) + '?v=' + (v || Math.floor(Date.now() / 3.6e6));
+    const probe = new Image();
+    probe.onload = () => setPhoto(url); probe.onerror = () => setPhoto('');
+    probe.src = url;
   }
   async function savePhoto(file) {
     if (!/^image\//.test(file.type)) { showToast('Please choose a photo', 'error'); return; }
@@ -14941,9 +14992,17 @@ html[data-theme=light] #nvRange{--vb:#23395d}
       let data = c.toDataURL('image/webp', 0.82);
       if (!/^data:image\/webp/.test(data)) data = c.toDataURL('image/jpeg', 0.84);
       showToast('Saving your photo...', 'info');
-      const r = await jcApi('avatar_set', { img: data });
-      if (!r.ok) { showToast(r.error === 'network' ? 'No connection. Try again in a moment.' : 'Could not save the photo', 'error'); return; }
-      setPhoto(data); showToast('Profile photo saved', 'success');
+      if (HAS_API) {
+        const r = await jcApi('avatar_set', { img: data });
+        if (!r.ok) { showToast(r.error === 'network' ? 'No connection. Try again in a moment.' : 'Could not save the photo', 'error'); return; }
+        setPhoto(data); showToast('Profile photo saved', 'success'); return;
+      }
+      const m = member(); if (!m) return;
+      const blob = await (await fetch(data)).blob();
+      const res = await cloudFetch('object/avatars/' + m.jcId, { method: 'POST', headers: { 'Content-Type': blob.type, 'x-upsert': 'true', 'cache-control': 'max-age=60' }, body: blob });
+      if (!res.ok) { showToast('Could not save the photo. Please try again.', 'error'); return; }
+      const v = String(Date.now()); try { localStorage.setItem('jcAvatarV:' + m.jcId, v); } catch (e) {}
+      setPhoto(publicUrl('avatars', m.jcId) + '?v=' + v); showToast('Profile photo saved', 'success');
     } catch (e) { showToast('Could not read that photo', 'error'); }
   }
   function fillProfile(m) {
@@ -14980,71 +15039,125 @@ html[data-theme=light] #nvRange{--vb:#23395d}
     if (/join|signup|sign up|welcome|account/.test(s)) return ['flag', 'Joined'];
     return ['note', 'Update'];
   };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const short = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'k' : n.toLocaleString();
   function drawJourney() {
     const m = member(); if (!journey || !m) return;
     const life = m.lifetimePoints || 0;
     let k = 0; while (k < TIERS.length - 1 && life >= TIERS[k + 1][1]) k++;
     const next = TIERS[k + 1], cur = TIERS[k];
-    const pct = next ? Math.max(0, Math.min(100, (life - cur[1]) / (next[1] - cur[1]) * 100)) : 100;
-    const items = (m.activityLog || []).slice(0, 14);
+    const items = (m.activityLog || []).slice(0, 20);
+    const buys = items.filter(a => kindOf(a)[0] === 'bag').length;
     journey.textContent = '';
-    const head = document.createElement('div'); head.className = 'jj-head';
-    [[life.toLocaleString(), 'Lifetime pts'], [(m.points || 0).toLocaleString(), 'To spend'], [String(items.length), 'Stops']].forEach(([v, l]) => {
-      const d = document.createElement('div'); d.className = 'jj-stat'; d.innerHTML = '<b></b><span></span>';
-      d.querySelector('b').textContent = v; d.querySelector('span').textContent = l; head.appendChild(d);
-    });
-    journey.appendChild(head);
-    const goal = document.createElement('div'); goal.className = 'nv-card';
-    goal.innerHTML = '<p class="jj-goal"></p><div class="jj-bar"><i></i></div>';
-    goal.querySelector('.jj-goal').textContent = next ? (next[1] - life).toLocaleString() + ' points to ' + nice(next[0]) + '. Your tier never goes down.' : 'Platinum. You have reached the top.';
-    journey.appendChild(goal);
-    setTimeout(() => { const b = goal.querySelector('i'); if (b) b.style.width = pct + '%'; }, 60);
 
-    const card = document.createElement('div'); card.className = 'nv-card';
-    if (!items.length) { card.innerHTML = '<div class="jj-empty">Your journey starts with your first purchase.</div>'; journey.appendChild(card); return; }
-    const map = document.createElement('div'); map.className = 'jj-map';
-    const W = 320, STEP = 78, TOP = 50;
-    const pts = [{ now: true }].concat(items);
-    const H = TOP + (pts.length - 1) * STEP + 40;
-    map.style.height = H + 'px';
-    const xs = i => (i % 2 === 0 ? 0.09 : 0.25);
-    const coords = pts.map((p, i) => [xs(i) * W, TOP + i * STEP]);
-    let d = 'M' + coords[0][0] + ' ' + coords[0][1];
-    for (let i = 1; i < coords.length; i++) {
-      const [x0, y0] = coords[i - 1], [x1, y1] = coords[i];
-      d += ' C' + x0 + ' ' + (y0 + STEP * 0.55) + ' ' + x1 + ' ' + (y1 - STEP * 0.55) + ' ' + x1 + ' ' + y1;
-    }
-    const ahead = 'M' + coords[0][0] + ' ' + coords[0][1] + ' C' + coords[0][0] + ' ' + (coords[0][1] - 26) + ' ' + (W * 0.2) + ' ' + (coords[0][1] - 40) + ' ' + (W * 0.3) + ' ' + (coords[0][1] - 44);
-    map.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><path class="jj-ahead" d="' + ahead + '"/><path class="jj-route" d="' + d + '"/></svg>';
-    pts.forEach((p, i) => {
-      const [x, y] = coords[i], left = x < W / 2;
-      const n = document.createElement('div'); n.className = 'jj-node' + (p.now ? ' now' : '');
-      n.style.left = (x / W * 100) + '%'; n.style.top = y + 'px'; n.style.transitionDelay = (0.25 + i * 0.12) + 's';
-      const lab = document.createElement('div'); lab.className = 'jj-lab';
-      lab.style.top = y + 'px'; lab.style.transitionDelay = (0.35 + i * 0.12) + 's';
-      lab.style.left = '38%'; lab.style.width = '62%';
-      if (p.now) {
-        n.innerHTML = icon('user');
-        lab.innerHTML = '<b>You are here</b><small></small>';
-        lab.querySelector('small').textContent = nice(m.tier) + (next ? ' · ' + nice(next[0]) + ' ahead' : '');
-      } else {
-        const [ic, title] = kindOf(p);
-        n.innerHTML = icon(ic);
-        const dt = new Date(p.timestamp || p.date || '');
-        lab.innerHTML = '<b></b><span></span><small></small>';
-        lab.querySelector('b').textContent = title;
-        lab.querySelector('span').textContent = String(p.description || '').replace(/^(Purchase|Voucher[a-z ]*):\s*/i, '');
-        if (p.points) { const e = document.createElement('em'); e.textContent = (p.points > 0 ? ' +' : ' \u2212') + Math.abs(p.points).toLocaleString() + ' pts'; lab.querySelector('span').appendChild(e); }
-        lab.querySelector('small').textContent = isNaN(dt) ? '' : dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-      }
-      map.append(n, lab);
+    /* the activity post: who, title, stats, map */
+    const post = el('div', 'sj-card');
+    const head = el('div', 'sj-head'), av = el('div', 'sj-av'), who = el('div', 'sj-who');
+    const face = document.querySelector('#jpFace img');
+    if (face) { const im = new Image(); im.src = face.src; im.alt = ''; av.appendChild(im); } else av.textContent = ((m.name || 'J').trim()[0] || 'J').toUpperCase();
+    const since = new Date(m.joinDate || m.createdAt || m.created_at || m.memberSince || '');
+    who.append(el('b', '', m.name || 'Member'), el('small', '', (isNaN(since) ? '' : 'Member since ' + since.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) + ' · ') + 'Kampala'));
+    head.append(av, who); post.appendChild(head);
+    post.appendChild(el('div', 'sj-title', nice(m.tier) + ' journey'));
+    const stats = el('div', 'sj-stats');
+    [['Lifetime', short(life) + ' pts'], ['Purchases', String(buys)], ['Spent', short(m.totalSpent || 0) + ' UGX']].forEach(([l, v]) => {
+      const d = el('div'); d.append(el('span', '', l), el('b', '', v)); stats.appendChild(d);
     });
-    card.appendChild(map); journey.appendChild(card);
+    post.appendChild(stats);
+
+    const map = el('div', 'sj-map');
+    const W = 340, H = 210, n = Math.max(2, Math.min(items.length, 12)) + 1;
+    let seed = 0; for (const ch of String(m.jcId || 'JC')) seed = (seed * 31 + ch.charCodeAt(0)) % 997;
+    const P = [];
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1);
+      P.push([26 + t * (W - 96), H * 0.55 + Math.sin(i * 1.25 + seed) * H * 0.24 + Math.cos(i * 0.55 + seed / 7) * H * 0.08]);
+    }
+    let d = 'M' + P[0][0].toFixed(1) + ' ' + P[0][1].toFixed(1);
+    for (let i = 0; i < P.length - 1; i++) {
+      const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2;
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += ' C' + c1.map(v => v.toFixed(1)).join(' ') + ' ' + c2.map(v => v.toFixed(1)).join(' ') + ' ' + p2.map(v => v.toFixed(1)).join(' ');
+    }
+    const end = P[P.length - 1], goal = [W - 26, Math.max(30, Math.min(H - 30, end[1] - 40))];
+    const roads = [];
+    for (let x = 18; x < W; x += 46) roads.push('<path class="sj-road" stroke-width="' + (x % 3 ? 3 : 6) + '" d="M' + x + ' 0 L' + (x + 24) + ' ' + H + '"/>');
+    for (let y = 22; y < H; y += 40) roads.push('<path class="sj-road" stroke-width="' + (y % 3 ? 3 : 5) + '" d="M0 ' + y + ' L' + W + ' ' + (y - 14) + '"/>');
+    map.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<path class="sj-water" d="M0 ' + (H - 34) + ' C80 ' + (H - 60) + ' 150 ' + (H - 10) + ' 230 ' + (H - 30) + ' S' + W + ' ' + (H - 50) + ' ' + W + ' ' + (H - 40) + ' L' + W + ' ' + H + ' L0 ' + H + 'Z"/>' +
+      '<ellipse class="sj-park" cx="' + (60 + seed % 120) + '" cy="40" rx="46" ry="26"/><ellipse class="sj-park" cx="' + (W - 70) + '" cy="' + (H - 70) + '" rx="34" ry="22"/>' +
+      roads.join('') +
+      '<path class="sj-ahead" d="M' + end.join(' ') + ' Q' + ((end[0] + goal[0]) / 2) + ' ' + (Math.min(end[1], goal[1]) - 20) + ' ' + goal.join(' ') + '"/>' +
+      '<path class="sj-case" d="' + d + '"/><path class="sj-route" d="' + d + '"/>' +
+      P.slice(1, -1).map(p => '<circle class="sj-stop" r="3.5" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '"/>').join('') +
+      '<circle class="sj-start" r="6" cx="' + P[0][0].toFixed(1) + '" cy="' + P[0][1].toFixed(1) + '"/>' +
+      '<circle class="sj-pulse" r="7" cx="' + end[0].toFixed(1) + '" cy="' + end[1].toFixed(1) + '"/><circle class="sj-me" r="7" cx="' + end[0].toFixed(1) + '" cy="' + end[1].toFixed(1) + '"/>' +
+      '</svg>';
+    const flag = el('div', 'sj-flag'); flag.appendChild(el('i'));
+    flag.appendChild(document.createTextNode(next ? 'Next: ' + nice(next[0]) + ' · ' + short(next[1] - life) + ' to go' : 'Top tier reached'));
+    map.appendChild(flag);
+    post.appendChild(map);
+    journey.appendChild(post);
+
+    if (!items.length) { const e = el('div', 'sj-card'); e.appendChild(el('div', 'sj-empty', 'Your route starts with your first purchase.')); journey.appendChild(e); return; }
+
+    /* points over time, like an elevation chart */
+    const chartCard = el('div', 'sj-card'), sec = el('div', 'sj-sec');
+    const kk = el('div', 'sj-k'); kk.append(el('span', '', 'Lifetime points'), el('small', '', 'last ' + items.length + ' stops'));
+    sec.appendChild(kk);
+    const series = []; let v = life;            // newest first, walking back in time
+    for (const a of items) { series.push({ v, t: a.timestamp }); if (a.points > 0) v = Math.max(0, v - a.points); }
+    series.reverse();                            // oldest first, for the chart
+    if (series.length < 2) series.unshift({ v: Math.max(0, v), t: series[0] && series[0].t });
+    const CW = 320, CH = 120, lo = Math.min(...series.map(x => x.v)), hi = Math.max(...series.map(x => x.v)), span = Math.max(1, hi - lo);
+    const pt = (x, i) => [(i / (series.length - 1)) * (CW - 8) + 4, CH - 22 - ((x.v - lo) / span) * (CH - 40)];
+    const line = series.map((x, i) => pt(x, i).map(n2 => n2.toFixed(1)).join(' ')).join(' L');
+    const d0 = new Date(series[0].t || ''), d1 = new Date(series[series.length - 1].t || '');
+    const fmt = dt => isNaN(dt) ? '' : dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    sec.insertAdjacentHTML('beforeend', '<svg class="sj-chart" viewBox="0 0 ' + CW + ' ' + CH + '" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path class="sj-area" d="M' + line + ' L' + (CW - 4) + ' ' + (CH - 22) + ' L4 ' + (CH - 22) + 'Z"/><path class="sj-line" d="M' + line + '"/></svg>');
+    const ax = el('div'); ax.style.cssText = 'display:flex;justify-content:space-between;font-size:11px;margin-top:2px';
+    ax.append(el('small', 'sj-axis-l', fmt(d0) + ' · ' + short(lo)), el('small', 'sj-axis-r', fmt(d1) + ' · ' + short(hi)));
+    sec.appendChild(ax);
+    chartCard.appendChild(sec); journey.appendChild(chartCard);
+
+    /* splits: every stop as a row */
+    const splits = el('div', 'sj-card'), ss = el('div', 'sj-sec');
+    const sk = el('div', 'sj-k'); sk.append(el('span', '', 'Stops'), el('small', '', 'points'));
+    ss.appendChild(sk);
+    const most = Math.max(1, ...items.map(a => Math.abs(a.points || 0)));
+    items.forEach((a, i) => {
+      const [ic, title] = kindOf(a);
+      const row = el('div', 'sj-split');
+      const ico = el('div'); ico.innerHTML = icon(ic);
+      const mid = el('div'); const dt = new Date(a.timestamp || a.date || '');
+      mid.append(el('b', '', title), el('small', '', (isNaN(dt) ? '' : fmt(dt) + ' · ') + String(a.description || '').replace(/^(Purchase|Voucher[a-z ]*):\s*/i, '')));
+      const bar = el('div', 'sj-bar' + ((a.points || 0) < 0 ? ' neg' : '')); bar.style.width = Math.max(4, Math.abs(a.points || 0) / most * 100) + '%'; bar.style.transitionDelay = (0.3 + i * 0.06) + 's';
+      mid.appendChild(bar);
+      const pts = el('div', 'sj-pts', a.points ? (a.points > 0 ? '+' : '−') + Math.abs(a.points).toLocaleString() : '–');
+      row.append(ico, mid, pts); ss.appendChild(row);
+    });
+    splits.appendChild(ss); journey.appendChild(splits);
+
+    /* next tier and medals */
+    const g = el('div', 'sj-card'), gs = el('div', 'sj-sec');
+    const gk = el('div', 'sj-k'); gk.append(el('span', '', next ? 'Next: ' + nice(next[0]) : 'Platinum'), el('small', '', next ? (next[1] - life).toLocaleString() + ' to go' : 'top tier'));
+    const bar = el('div', 'sj-goal'); const fill = el('i'); bar.appendChild(fill);
+    const medals = el('div', 'sj-medals'); medals.style.marginTop = '14px';
+    TIERS.forEach(([t, need]) => {
+      const md = el('div', 'sj-medal' + (life >= need ? '' : ' off'), t.slice(0, 2));
+      if (life >= need) { const look = tierLook(t); md.style.background = look[0]; md.style.color = look[1]; }
+      md.title = nice(t) + (life >= need ? ' reached' : ' at ' + need.toLocaleString());
+      md.setAttribute('aria-label', md.title); medals.appendChild(md);
+    });
+    gs.append(gk, bar, medals); g.appendChild(gs); journey.appendChild(g);
+    const pct = next ? Math.max(0, Math.min(100, (life - cur[1]) / (next[1] - cur[1]) * 100)) : 100;
+
     requestAnimationFrame(() => {
-      const route = map.querySelector('.jj-route'); if (!route) return;
-      let len = 1200; try { len = route.getTotalLength() * 1.4; } catch (e) {}
+      const route = map.querySelector('.sj-route');
+      let len = 900; try { len = route.getTotalLength() + 10; } catch (e) {}
       route.style.strokeDasharray = len; route.style.strokeDashoffset = len;
-      requestAnimationFrame(() => requestAnimationFrame(() => { route.style.strokeDashoffset = 0; map.classList.add('jj-in'); }));
+      requestAnimationFrame(() => requestAnimationFrame(() => { route.style.strokeDashoffset = 0; journey.classList.add('sj-in'); fill.style.width = pct + '%'; }));
     });
   }
   if (actLog) new MutationObserver(() => { if ($('nv-act') && $('nv-act').classList.contains('on')) drawJourney(); }).observe(actLog, { childList: true });
@@ -15112,6 +15225,54 @@ html[data-theme=light] #nvRange{--vb:#23395d}
     window.nvRefresh = function (m) { const r = r0.apply(this, arguments); try { fillProfile(m); vbSync(); if ($('nv-act') && $('nv-act').classList.contains('on')) drawJourney(); } catch (e) {} return r; };
   }
   setTimeout(() => { const m = member(); if (m) { fillProfile(m); vbSync(); } }, 800);
+
+  /* ================= Background Studio uploads (live site, cloud storage) ================= */
+  const urls = $('bgUrls');
+  if (!HAS_API && urls && !$('jcUpBox')) {
+    const box = document.createElement('div'); box.id = 'jcUpBox'; box.className = 'form-group';
+    box.innerHTML = '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+      '<label class="btn secondary" style="display:inline-flex;align-items:center;justify-content:center;width:auto;margin:0;cursor:pointer">Upload from this device' +
+      '<input type="file" id="jcUpFile" accept="video/mp4,video/webm,image/jpeg,image/png,image/webp" multiple hidden></label>' +
+      '<button type="button" class="btn secondary" id="jcUpLibBtn" style="width:auto;margin:0">My uploads</button></div>' +
+      '<p id="jcUpSt" aria-live="polite" style="margin:8px 0 0;font-size:13px"></p><div id="jcUpLib"></div>';
+    urls.closest('.form-group').insertAdjacentElement('beforebegin', box);
+    const st = $('jcUpSt');
+    const addLink = u => { const lines = urls.value.split('\n').map(x => x.trim()).filter(Boolean); if (!lines.includes(u)) lines.push(u); urls.value = lines.join('\n'); urls.dispatchEvent(new Event('input')); };
+    $('jcUpFile').addEventListener('change', async e => {
+      const files = Array.from(e.target.files || []); e.target.value = '';
+      for (const f of files) {
+        if (!/^(video\/(mp4|webm)|image\/(jpeg|png|webp))$/.test(f.type)) { st.textContent = f.name + ': use MP4, WebM, JPG, PNG or WebP.'; continue; }
+        if (f.size > 30 * 1024 * 1024) { st.textContent = f.name + ' is over 30 MB. Please use a shorter or smaller file.'; continue; }
+        const ext = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[f.type];
+        const base = f.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'file';
+        const path = 'bg/' + Date.now() + '-' + base + '.' + ext;
+        st.textContent = 'Uploading ' + f.name + ' (' + (f.size / 1048576).toFixed(1) + ' MB)... keep this screen open.';
+        try {
+          const r = await cloudFetch('object/backgrounds/' + path, { method: 'POST', headers: { 'Content-Type': f.type, 'x-upsert': 'false', 'cache-control': 'max-age=31536000' }, body: f });
+          if (!r.ok) { const j = await r.json().catch(() => ({})); st.textContent = 'Upload failed: ' + (j.message || j.error || r.status); continue; }
+          addLink(publicUrl('backgrounds', path));
+          st.textContent = f.name + ' uploaded and added to the links. Press Save to show it.';
+        } catch (err) { st.textContent = 'Upload failed: no connection.'; }
+      }
+    });
+    $('jcUpLibBtn').addEventListener('click', async () => {
+      const lib = $('jcUpLib'); lib.textContent = 'Loading...';
+      try {
+        const r = await cloudFetch('object/list/backgrounds', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix: 'bg/', limit: 100, offset: 0, sortBy: { column: 'created_at', order: 'desc' } }) });
+        const list = r.ok ? await r.json() : [];
+        lib.textContent = '';
+        if (!list.length) { lib.textContent = 'No uploads yet.'; return; }
+        list.filter(x => x.name && x.id).forEach(x => {
+          const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)';
+          const name = document.createElement('span'); name.style.cssText = 'font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+          name.textContent = x.name.replace(/^\d+-/, '') + (x.metadata && x.metadata.size ? '  ·  ' + (x.metadata.size / 1048576).toFixed(1) + ' MB' : '');
+          const use = document.createElement('button'); use.type = 'button'; use.className = 'btn secondary'; use.style.cssText = 'width:auto;margin:0;height:38px;padding:0 14px';
+          use.textContent = 'Use'; use.onclick = () => { addLink(publicUrl('backgrounds', 'bg/' + x.name)); showToast('Added to the links. Press Save.', 'success'); };
+          row.append(name, use); lib.appendChild(row);
+        });
+      } catch (e) { lib.textContent = 'Could not load your uploads.'; }
+    });
+  }
 
   /* ================= staff: the member's phone is off ================= */
   if (HAS_API) window.completeSaleWithoutPhone = async function () {
