@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#0b0b14" id="jcThemeColor">
+    <style>:root{color-scheme:dark}html[data-theme=light]{color-scheme:light dark}html[data-theme=light] body{color-scheme:light}</style>
+    <script>(function(){try{var t=localStorage.getItem('jcTheme')||'system',a=localStorage.getItem('jeansClubIsAdmin')==='true';var d=a||t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){document.documentElement.dataset.theme='dark'}})();</script>
     <title>Jeans Club - Raised on Denim</title>
     <style>
         /* All your existing CSS remains exactly the same */
@@ -3107,7 +3111,7 @@ body:has(#dashboardSection:not(.hidden)) :is(.mercedes-header,.hero-section,.foo
         }
       },
       welcomeNotification: {
-        title: "👖 JEANS CLUB",
+        title: "JEANS CLUB",
         message: "Thanks for subscribing! You'll get denim deals and dark humor!",
         url: "https://elijah787.github.io/"
       }
@@ -3128,41 +3132,92 @@ body:has(#dashboardSection:not(.hidden)) :is(.mercedes-header,.hero-section,.foo
   });
 </script>
 <style>
+/* ===== BACKGROUND STUDIO v2 =====
+   The background now sits INSIDE the landing page (between the denim animation and the buttons)
+   and BEHIND everything on the member dashboard. Nothing underneath can show through any more,
+   effects never cover buttons or pop-ups, and nothing appears until the first frame is ready. */
 #bgStage,#bgFx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none}
 #bgStage{z-index:-1;background:#0b0b14;overflow:hidden}
-#bgFx{z-index:9600}
+#bgFx{z-index:-1;transition:opacity .6s ease}
+#bgStage.on,#bgFx.on{display:block}
+#landing>#bgStage,#landing>#bgFx{z-index:1}
 .bg-layer{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.2s ease}
-#bgVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s}
-#bgDim{position:absolute;inset:0;background:#000;opacity:.35}
-body:has(#landing:not(.hidden)) :is(#bgStage,#bgFx)[data-landing="1"],
-body:has(#dashboardSection:not(.hidden)) :is(#bgStage,#bgFx)[data-dash="1"]{display:block}
-body:has(#bgStage[data-landing="1"]):has(#landing:not(.hidden)) #landing{background:transparent}
-body:has(#bgStage[data-landing="1"]):has(#landing:not(.hidden)) .lp-bg{display:none}
-body.bg-preview #bgStage,body.bg-preview #bgFx{display:block!important}
-body.bg-preview #bgStage{z-index:9300}
-
-#backgroundStudioSection :is(input[type=text],input[type=date],input[type=number],select,textarea){background:rgba(255,255,255,.1);color:#f7f3ec;border:1px solid rgba(255,255,255,.28)}
+.bg-layer.kb{animation:bgKb 26s ease-in-out infinite alternate}
+@keyframes bgKb{from{transform:scale(1)}to{transform:scale(1.08) translate(-1%,-1%)}}
+.bg-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.1s ease}
+#bgDim{position:absolute;inset:0;background:#000;opacity:.35;transition:opacity .8s ease}
+#bgShade{position:absolute;inset:0;display:none;background:linear-gradient(180deg,rgba(11,11,20,.25) 0%,rgba(11,11,20,0) 30%,rgba(11,11,20,.55) 62%,rgba(11,11,20,.92) 100%)}
+#landing>#bgStage #bgShade{display:block}
+/* dashboard styles */
+#bgStage[data-mode=calm] :is(.bg-vid,.bg-layer){inset:0 auto auto 0;width:25%;height:25%;transform:scale(4.04);transform-origin:0 0;filter:blur(3px) saturate(.85);animation:none}
+#bgStage[data-mode=band]{height:50vh;bottom:auto;background:transparent;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
+#bgFx.rest{opacity:.3}
+/* calm mode already blurs the picture, so the dashboard cards skip their own (costly) blur */
+body.bg-media[data-bg-screen=dash]:has(#bgStage[data-mode=calm]) #dashboardSection *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* previews from the Studio */
+body.bg-pv-dash #bgStage{z-index:9300}
+body.bg-pv-dash #bgFx{z-index:9350}
+#bgPvBar{display:none;position:fixed;inset:0;z-index:9700;pointer-events:none;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 0;font-family:Inter,Helvetica,Arial,sans-serif;color:#f7f3ec}
+#bgPvMock{pointer-events:auto;width:100%;max-width:420px;flex:1;overflow-y:auto;padding-top:24px}
+#bgPvMock .pv-h{font:italic 400 34px/1.1 'Playfair Display',Georgia,serif;color:#f3dba5;margin-bottom:16px}
+#bgPvMock .pv-card{background:rgba(14,14,24,.62);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px;margin-bottom:12px;font-size:14px;color:rgba(247,243,236,.8)}
+#bgPvMock .pv-card b{display:block;font:400 24px 'Playfair Display',Georgia,serif;color:#f3dba5;margin-top:6px}
+#bgPvMock .pv-big{display:flex;gap:16px;align-items:center}
+#bgPvMock .pv-ring{width:96px;height:96px;flex:none;border-radius:50%;border:6px solid rgba(212,165,116,.8);display:grid;place-items:center;text-align:center;font:400 22px/1 'Playfair Display',serif;color:#fff}
+#bgPvMock .pv-ring small{display:block;font:500 10px Inter,sans-serif;letter-spacing:2px;opacity:.7}
+#bgPvMock .pv-tier{display:inline-block;padding:4px 16px;border-radius:40px;background:linear-gradient(135deg,#fdeeb0,#d9a928);color:#1a1a2e;font-weight:700;font-size:12px;letter-spacing:2px}
+#bgPvMock .pv-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#bgPvMock .pv-grid .pv-card{margin:0;min-height:96px}
+#bgPvMock .pv-tip{font-size:13px;opacity:.75;margin:14px 0 320px}
+body.bg-preview #floatingDownloadBar{display:none!important}
+#bgPvBar .pv-close{pointer-events:auto;width:auto;margin:0 0 6px;flex:none;padding:13px 30px;border-radius:50px;background:#d4a574;color:#1a1a2e;font:700 15px Inter,sans-serif;border:0;box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer}
+/* studio form */
+#backgroundStudioSection :is(input[type=text],input[type=url],input[type=date],input[type=number],select,textarea){background:rgba(255,255,255,.1);color:#f7f3ec;border:1px solid rgba(255,255,255,.28)}
 #backgroundStudioSection select option{color:#111}
 #backgroundStudioSection input[type=checkbox]{width:auto}
 #backgroundStudioSection input[type=range]{padding:0;border:0;background:none;accent-color:#d4a574}
 #backgroundStudioSection .bg-row{display:flex;gap:12px;flex-wrap:wrap}
 #backgroundStudioSection .bg-row>*{flex:1;min-width:140px}
-#backgroundStudioSection .bg-hint{font-size:12px;opacity:.75;margin-top:4px}
+#backgroundStudioSection .bg-hint{font-size:12px;opacity:.75;margin-top:4px;line-height:1.45}
 #backgroundStudioSection .bg-chk{display:flex;align-items:center;gap:8px;margin-right:18px;font-weight:400}
+#backgroundStudioSection .bg-h{font:600 12px Inter,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#d4a574!important;margin:26px 0 12px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12)}
+#bgCheck{margin:-6px 0 18px;font-size:13px;line-height:1.45}
+#bgCheck .ck{display:flex;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);margin-top:6px;word-break:break-all}
+#bgCheck .ck i{font-style:normal;font-weight:700;flex:none}
+#bgCheck .ck.ok i{color:#7ee2a8!important}#bgCheck .ck.bad i{color:#ff8a8a!important}#bgCheck .ck.warn i{color:#f3dba5!important}
+#bgCheck .ck small{display:block;opacity:.8}
+.bg-styles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.bg-styles label{display:block;cursor:pointer;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);font-weight:400;margin:0}
+.bg-styles input{position:absolute;opacity:0}
+.bg-styles label:has(input:checked){border-color:#d4a574;background:rgba(212,165,116,.16)}
+.bg-styles b{display:block;color:#f3dba5!important;margin-bottom:3px}
+.bg-styles span{font-size:12px;opacity:.8}
+@media (prefers-reduced-motion:reduce){.bg-layer.kb{animation:none}}
 </style>
 </head>
 <body>
-    <div id="bgStage" data-landing="0" data-dash="0">
+<div id="bgStage">
   <div class="bg-layer" id="bgA"></div>
   <div class="bg-layer" id="bgB"></div>
-  <video id="bgVideo" muted playsinline></video>
+  <video class="bg-vid" id="bgVidA" muted playsinline preload="auto" disablepictureinpicture></video>
+  <video class="bg-vid" id="bgVidB" muted playsinline preload="auto" disablepictureinpicture></video>
   <div id="bgDim"></div>
+  <div id="bgShade"></div>
 </div>
-<canvas id="bgFx" data-landing="0" data-dash="0"></canvas>
-<div id="bgPreviewBar" style="display:none;position:fixed;inset:0;z-index:9700;pointer-events:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#f7f3ec;padding:20px">
-  <div style="font:italic 44px Georgia,serif;color:#f3dba5">Raised on Denim.</div>
-  <div style="font-size:14px;margin-top:6px;opacity:.85">Preview: check that the text is readable</div>
-  <button onclick="bgClosePreview()" style="pointer-events:auto;width:auto;margin-top:24px;padding:12px 28px;border-radius:50px;background:#d4a574;color:#1a1a2e;font-weight:600;border:0">Close preview</button>
+<canvas id="bgFx"></canvas>
+<div id="bgPvBar">
+  <button class="pv-close" onclick="bgClosePreview()">Close preview</button>
+  <div id="bgPvMock">
+    <div class="pv-h">Welcome</div>
+    <div class="pv-card pv-big"><div class="pv-ring">1,250<small>POINTS</small></div><div><span class="pv-tier">GOLD</span><p style="margin-top:8px">Tiers never go down.</p></div></div>
+    <div class="pv-grid">
+      <div class="pv-card">Lifetime<b>4,800</b></div>
+      <div class="pv-card">Total spent<b>1.2M UGX</b></div>
+      <div class="pv-card">Start shopping<br><small>Show QR at the till</small></div>
+      <div class="pv-card">Scan QR<br><small>Join a sale</small></div>
+    </div>
+    <p class="pv-tip">Sample member dashboard. Scroll or tap here: if "Calm down while members use the app" is on, the video slows and darkens, then comes back after a few seconds.</p>
+  </div>
 </div>
     <!-- ===== LANDING PAGE ===== -->
 <div id="landing">
@@ -3240,13 +3295,13 @@ body.bg-preview #bgStage{z-index:9300}
                         ▶ Start Scanner
                     </button>
                     <button class="camera-btn stop" id="stopScannerBtn" disabled>
-                        ⏹ Stop Scanner
+                        Stop Scanner
                     </button>
                     <button class="camera-btn switch" id="switchCameraBtn">
-                        🔄 Switch Camera
+                        Switch Camera
                     </button>
                     <button class="camera-btn close" onclick="closeCameraScanner()">
-                        ✖ Close
+                        Close
                     </button>
                 </div>
             </div>
@@ -3261,7 +3316,7 @@ body.bg-preview #bgStage{z-index:9300}
 <div class="camera-scanner-modal" id="birthdayModal" style="display: none;">
     <div class="camera-container" style="max-width: 500px;">
         <div class="scanner-header">
-            <h2>🎂 Your Birthday</h2>
+            <h2>Your Birthday</h2>
             <p>Help us celebrate your special day!</p>
         </div>
         
@@ -3276,10 +3331,10 @@ body.bg-preview #bgStage{z-index:9300}
             
             <div class="camera-buttons" style="margin-top: 20px;">
                 <button class="camera-btn start" onclick="saveBirthday()" style="background: #28a745;">
-                    💾 Save Birthday
+                    Save Birthday
                 </button>
                 <button class="camera-btn close" onclick="closeBirthdayModal()">
-                    ✖ Cancel
+                    Cancel
                 </button>
             </div>
         </div>
@@ -3309,7 +3364,7 @@ body.bg-preview #bgStage{z-index:9300}
                 <li class="nav-item"><a href="#benefits" class="nav-link" onclick="showBenefits()">Benefits</a></li>
                 <li class="nav-item"><a href="#tiers" class="nav-link" onclick="showTiers()">Tiers</a></li>
                 <li class="nav-item"><a href="#vouchers" class="nav-link" onclick="showVouchersInfo()">Vouchers</a></li>
-                <li class="nav-item"><a href="#tutorial" class="nav-link" onclick="showTutorial()">📚 Tutorial</a></li>
+                <li class="nav-item"><a href="#tutorial" class="nav-link" onclick="showTutorial()">Tutorial</a></li>
                 <li class="nav-item"><a href="#contact" class="nav-link" onclick="showContact()">Contact</a></li>
             </ul>
         </nav>
@@ -3333,9 +3388,9 @@ body.bg-preview #bgStage{z-index:9300}
                 <p>Shop denim, earn points, unlock tiers and get discounts. No fees, no catch.</p>
             </div>
             <div class="pg-grid">
-                <div class="pg-tile"><em class="pg-ico">💰</em><h3>Earn</h3><p><em>1 point</em> for every 1,000 UGX you spend.</p></div>
-                <div class="pg-tile"><em class="pg-ico">🎫</em><h3>Redeem</h3><p><em>1 point = 50 UGX</em> off, as a QR voucher.</p></div>
-                <div class="pg-tile"><em class="pg-ico">👑</em><h3>Level up</h3><p>7 tiers. Your tier <em>never goes down</em>.</p></div>
+                <div class="pg-tile"><em class="pg-ico"><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="coin"></svg></em><h3>Earn</h3><p><em>1 point</em> for every 1,000 UGX you spend.</p></div>
+                <div class="pg-tile"><em class="pg-ico"><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="ticket"></svg></em><h3>Redeem</h3><p><em>1 point = 50 UGX</em> off, as a QR voucher.</p></div>
+                <div class="pg-tile"><em class="pg-ico"><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="crown"></svg></em><h3>Level up</h3><p>7 tiers. Your tier <em>never goes down</em>.</p></div>
             </div>
             <h2 class="pg-h">How to join</h2>
             <ol class="pg-steps">
@@ -3359,12 +3414,12 @@ body.bg-preview #bgStage{z-index:9300}
                 <p>Simple rewards that add up every time you shop.</p>
             </div>
             <div class="pg-grid">
-                <div class="pg-tile"><em class="pg-ico">💰</em><h3>Points on every purchase</h3><p>1 point per 1,000 UGX. Points never expire.</p></div>
-                <div class="pg-tile"><em class="pg-ico">🎫</em><h3>Discount vouchers</h3><p>Turn points into vouchers worth 50 UGX each.</p></div>
-                <div class="pg-tile"><em class="pg-ico">🎂</em><h3>Birthday gift</h3><p><em>100 bonus points</em> on your birthday.</p></div>
-                <div class="pg-tile"><em class="pg-ico">👥</em><h3>Refer friends</h3><p><em>100 points</em> for you when a friend joins and shops. They start with 20.</p></div>
-                <div class="pg-tile"><em class="pg-ico">⚡</em><h3>Fast QR checkout</h3><p>Scan, confirm, done. No cards to carry.</p></div>
-                <div class="pg-tile"><em class="pg-ico">🔔</em><h3>Offers first</h3><p>Notifications and newsletter for deals and new arrivals.</p></div>
+                <div class="pg-tile"><em class="pg-ico"><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="coin"></svg></em><h3>Points on every purchase</h3><p>1 point per 1,000 UGX. Points never expire.</p></div>
+                <div class="pg-tile"><em class="pg-ico"><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="ticket"></svg></em><h3>Discount vouchers</h3><p>Turn points into vouchers worth 50 UGX each.</p></div>
+                <div class="pg-tile"><em class="pg-ico"><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="gift"></svg></em><h3>Birthday gift</h3><p><em>100 bonus points</em> on your birthday.</p></div>
+                <div class="pg-tile"><em class="pg-ico"><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="users"></svg></em><h3>Refer friends</h3><p><em>100 points</em> for you when a friend joins and shops. They start with 20.</p></div>
+                <div class="pg-tile"><em class="pg-ico"><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="bolt"></svg></em><h3>Fast QR checkout</h3><p>Scan, confirm, done. No cards to carry.</p></div>
+                <div class="pg-tile"><em class="pg-ico"><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="bell"></svg></em><h3>Offers first</h3><p>Notifications and newsletter for deals and new arrivals.</p></div>
             </div>
             <div class="pg-cta"><button class="btn" onclick="showDashboardSection()">Go to my dashboard</button></div>
         </div>
@@ -3400,10 +3455,10 @@ body.bg-preview #bgStage{z-index:9300}
                 <p>Create a voucher from your points and show its QR code at the till.</p>
             </div>
             <div class="pg-grid">
-                <div class="pg-tile"><em class="pg-ico">💸</em><h3>50 UGX</h3><p>value of each point</p></div>
-                <div class="pg-tile"><em class="pg-ico">🔢</em><h3>500 points</h3><p>minimum per voucher</p></div>
-                <div class="pg-tile"><em class="pg-ico">⏰</em><h3>30 days</h3><p>validity after creation</p></div>
-                <div class="pg-tile"><em class="pg-ico">☝️</em><h3>1 per sale</h3><p>one voucher per transaction</p></div>
+                <div class="pg-tile"><em class="pg-ico"><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="cash"></svg></em><h3>50 UGX</h3><p>value of each point</p></div>
+                <div class="pg-tile"><em class="pg-ico"><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="hash"></svg></em><h3>500 points</h3><p>minimum per voucher</p></div>
+                <div class="pg-tile"><em class="pg-ico"><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="clock"></svg></em><h3>30 days</h3><p>validity after creation</p></div>
+                <div class="pg-tile"><em class="pg-ico"><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="one"></svg></em><h3>1 per sale</h3><p>one voucher per transaction</p></div>
             </div>
             <h2 class="pg-h">How it works</h2>
             <ol class="pg-steps">
@@ -3428,7 +3483,7 @@ body.bg-preview #bgStage{z-index:9300}
             </div>
             <div class="pg-cols">
                 <div>
-                    <h2 class="pg-h">👤 Members</h2>
+                    <h2 class="pg-h">Members</h2>
                     <ol class="pg-steps">
                         <li><span><b>Sign up</b> and get your JC ID.</span></li>
                         <li><span>Tap <b>Start Shopping</b> and show the QR to the salesperson.</span></li>
@@ -3438,7 +3493,7 @@ body.bg-preview #bgStage{z-index:9300}
                     </ol>
                 </div>
                 <div>
-                    <h2 class="pg-h">👔 Staff</h2>
+                    <h2 class="pg-h">Staff</h2>
                     <ol class="pg-steps">
                         <li><span><b>Staff Login</b> from the login page.</span></li>
                         <li><span><b>Scan Member QR</b> to start a sale.</span></li>
@@ -3470,11 +3525,11 @@ body.bg-preview #bgStage{z-index:9300}
                 <p>Questions about points, vouchers or your account? We reply fast.</p>
             </div>
             <div class="pg-grid">
-                <div class="pg-tile"><em class="pg-ico">📞</em><h3>Call</h3><p><a href="tel:+256772558913">+256 772558913</a></p></div>
-                <div class="pg-tile"><em class="pg-ico">💬</em><h3>WhatsApp</h3><p><a href="https://wa.me/256772558913" target="_blank">Chat with us</a></p></div>
-                <div class="pg-tile"><em class="pg-ico">✉️</em><h3>Email</h3><p><a href="mailto:oliviakamukama@gmail.com">oliviakamukama@gmail.com</a></p></div>
-                <div class="pg-tile"><em class="pg-ico">⏰</em><h3>Hours</h3><p>Mon to Sat, 8 AM to 9 PM<br>Sunday closed</p></div>
-                <div class="pg-tile"><em class="pg-ico">📍</em><h3>Visit</h3><p>Kampala, Uganda</p></div>
+                <div class="pg-tile"><em class="pg-ico"><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="phone"></svg></em><h3>Call</h3><p><a href="tel:+256772558913">+256 772558913</a></p></div>
+                <div class="pg-tile"><em class="pg-ico"><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="chat"></svg></em><h3>WhatsApp</h3><p><a href="https://wa.me/256772558913" target="_blank">Chat with us</a></p></div>
+                <div class="pg-tile"><em class="pg-ico"><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="mail"></svg></em><h3>Email</h3><p><a href="mailto:oliviakamukama@gmail.com">oliviakamukama@gmail.com</a></p></div>
+                <div class="pg-tile"><em class="pg-ico"><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="clock"></svg></em><h3>Hours</h3><p>Mon to Sat, 8 AM to 9 PM<br>Sunday closed</p></div>
+                <div class="pg-tile"><em class="pg-ico"><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="pin"></svg></em><h3>Visit</h3><p>Kampala, Uganda</p></div>
             </div>
                         <div class="social-links" style="justify-content:center;margin:26px 0 6px;">
                 <a href="https://www.tiktok.com/@jeansclubug?_r=1&_t=ZM-91wJ0p98EMG" target="_blank" class="social-link social-tiktok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg> TikTok</a>
@@ -3506,7 +3561,7 @@ body.bg-preview #bgStage{z-index:9300}
             </div>
             <!-- Add this inside the signupSection card, after the referral code field -->
 <div class="form-group">
-    <label for="userBirthday">🎂 Your Birthday (Optional)</label>
+    <label for="userBirthday">Your Birthday (Optional)</label>
     <input type="date" id="userBirthday">
     <small style="color: #666; display: block; margin-top: 5px;">
         We'll send you a special birthday surprise! 
@@ -3663,9 +3718,9 @@ body.bg-preview #bgStage{z-index:9300}
     </div>
 
     <div id="resumeTransactionSection" class="nv-card hidden">
-      <span class="nv-k">⏳ Pending transaction</span>
+      <span class="nv-k">Pending transaction</span>
       <p style="margin:6px 0 12px">You have a sale that was not completed.</p>
-      <div class="nv-btns"><button class="btn" onclick="resumeTransaction()">🔄 Resume</button><button class="btn secondary" onclick="explicitCancelTransaction()">✖ Cancel</button></div>
+      <div class="nv-btns"><button class="btn" onclick="resumeTransaction()">Resume</button><button class="btn secondary" onclick="explicitCancelTransaction()">Cancel</button></div>
     </div>
 
     <div class="nv-card nv-pts">
@@ -3682,10 +3737,10 @@ body.bg-preview #bgStage{z-index:9300}
     </div>
 
     <div class="nv-grid">
-      <button class="nv-tile" id="startTransactionBtn" onclick="showTransactionQR()"><i>🛍️</i><b>Start shopping</b><span>Show QR at the till</span></button>
-      <button class="nv-tile" id="memberScannerBtn" onclick="openMemberScanner()"><i>📷</i><b>Scan QR</b><span>Join a sale</span></button>
-      <button class="nv-tile" onclick="nvTab('rewards')"><i>🎫</i><b>Create voucher</b><span>Min 500 points</span></button>
-      <button class="nv-tile" onclick="shareReferral()"><i>👥</i><b>Refer a friend</b><span>Earn 100 points</span></button>
+      <button class="nv-tile" id="startTransactionBtn" onclick="showTransactionQR()"><i><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="bag"></svg></i><b>Start shopping</b><span>Show QR at the till</span></button>
+      <button class="nv-tile" id="memberScannerBtn" onclick="openMemberScanner()"><i><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="camera"></svg></i><b>Scan QR</b><span>Join a sale</span></button>
+      <button class="nv-tile" onclick="nvTab('rewards')"><i><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="ticket"></svg></i><b>Create voucher</b><span>Min 500 points</span></button>
+      <button class="nv-tile" onclick="shareReferral()"><i><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="users"></svg></i><b>Refer a friend</b><span>Earn 100 points</span></button>
     </div>
   </div>
 
@@ -3756,14 +3811,14 @@ body.bg-preview #bgStage{z-index:9300}
       <button class="btn" id="newsletterToggle" onclick="toggleNewsletter()">Subscribe to Newsletter</button>
     </div>
     <div class="nv-card">
-      <span class="nv-k">🎂 Birthday</span>
+      <span class="nv-k">Birthday</span>
       <div id="birthdayDisplay" style="margin-top:8px"></div>
-      <button class="btn" id="birthdayBtn" onclick="showBirthdayModal()" style="margin-top:10px">📅 Add Birthday</button>
+      <button class="btn" id="birthdayBtn" onclick="showBirthdayModal()" style="margin-top:10px">Add Birthday</button>
     </div>
     <div class="nv-card">
-      <span class="nv-k">🔔 Notifications</span>
+      <span class="nv-k">Notifications</span>
       <p class="nv-sub" style="margin-bottom:10px">Get alerts for exclusive perks.</p>
-      <button class="btn" id="notifyToggleBtn" onclick="togglePushNotifications()">🔔 Enable Notifications</button>
+      <button class="btn" id="notifyToggleBtn" onclick="togglePushNotifications()">Enable Notifications</button>
       <div id="notificationStatus" style="margin-top:10px;font-size:12px"></div>
     </div>
     <div class="nv-card">
@@ -3794,9 +3849,9 @@ body.bg-preview #bgStage{z-index:9300}
         <!-- MEMBER TRANSACTION SCREEN (Beautiful Receipt Page) -->
         <div id="memberTransactionScreen" class="card hidden">
             <div class="nav-buttons">
-                <!-- 🔥 FIXED: Use goBackFromTransaction instead of cancelTransaction -->
+                <!-- FIXED: Use goBackFromTransaction instead of cancelTransaction -->
                 <button class="btn secondary" onclick="goBackFromTransaction()">← Back to Dashboard</button>
-                <button class="btn" onclick="explicitCancelTransaction()" style="background: #dc3545;">✖ Cancel Transaction</button>
+                <button class="btn" onclick="explicitCancelTransaction()" style="background: #dc3545;">Cancel Transaction</button>
             </div>
             
             <div class="member-transaction-screen" id="memberTransactionContainer">
@@ -3830,10 +3885,10 @@ body.bg-preview #bgStage{z-index:9300}
             
             <!-- Start Transaction Button -->
             <div class="info-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
-                <h3 style="color: white;">🛍️ Start New Transaction</h3>
+                <h3 style="color: white;">Start New Transaction</h3>
                 <p>Scan member QR code to begin a new purchase</p>
                 <button class="quick-scan-btn" onclick="openCameraScanner()" style="background: white; color: #667eea;">
-                    📷 Scan Member QR Code
+                    Scan Member QR Code
                 </button>
             </div>
 
@@ -3841,11 +3896,11 @@ body.bg-preview #bgStage{z-index:9300}
 
             <!-- VOUCHER SCANNING SECTION -->
             <div class="scan-voucher-section">
-                <h3>📱 Scan & Redeem Voucher</h3>
+                <h3>Scan & Redeem Voucher</h3>
                 
                 <div style="text-align: center; margin-bottom: 20px;">
                     <button class="quick-scan-btn" onclick="openVoucherScanner()">
-                        📷 Scan Voucher QR
+                        Scan Voucher QR
                     </button>
                     <p style="color: #666; font-size: 14px; margin-top: 10px;">OR enter code manually below</p>
                 </div>
@@ -3910,7 +3965,7 @@ body.bg-preview #bgStage{z-index:9300}
     <button class="btn secondary" onclick="showAdminPanel()">← Back to Admin</button>
   </div>
   <h2 class="section-title">Background Studio</h2>
-  <p style="margin-bottom:16px">Controls the background on the landing page and member dashboards.</p>
+  <p style="margin-bottom:16px">Controls the background on the landing page and member dashboards. Links are checked before anything goes live, so a bad link can no longer break the pages.</p>
 
   <div class="form-group">
     <label for="bgType">Background type</label>
@@ -3924,8 +3979,16 @@ body.bg-preview #bgStage{z-index:9300}
 
   <div class="form-group">
     <label for="bgUrls" id="bgUrlsLabel">Links (one per line)</label>
-    <textarea id="bgUrls" rows="5" placeholder="https://i.ibb.co/xxxx/photo1.jpg&#10;https://i.ibb.co/xxxx/photo2.jpg"></textarea>
-    <div class="bg-hint">Use direct links to image files (.jpg .png .webp) or video files (.mp4 .webm). Links to Instagram, YouTube or web pages will not work. Files in your GitHub site can be used with a short path like videos/denim1.mp4</div>
+    <textarea id="bgUrls" rows="4" placeholder="videos/denim1.mp4&#10;videos/denim2.mp4"></textarea>
+    <div class="bg-hint">Best: put the files in your GitHub site and use a short path like videos/denim1.mp4. Direct .mp4 / .webm / .jpg / .png / .webp links also work. YouTube, Instagram and TikTok links are pages, not files, and are refused. Dropbox and GitHub links are converted for you.</div>
+  </div>
+
+  <div class="form-group" id="bgVidExtra">
+    <label for="bgMobile">Lighter video for phones (optional, one per line)</label>
+    <textarea id="bgMobile" rows="2" placeholder="videos/denim1-phone.mp4"></textarea>
+    <label for="bgPoster" style="margin-top:12px">Still image (optional)</label>
+    <input type="text" id="bgPoster" placeholder="images/denim-still.jpg">
+    <div class="bg-hint">The still shows instantly while the video loads, and replaces the video for people on data saver or with reduced motion turned on. Aim for videos of 10 to 20 seconds, 720p, no sound, under 8 MB.</div>
   </div>
 
   <div class="form-group" id="bgSecsWrap">
@@ -3933,14 +3996,46 @@ body.bg-preview #bgStage{z-index:9300}
     <input type="number" id="bgSecs" min="2" max="30" value="4">
   </div>
 
+  <div class="nav-buttons" style="margin-top:-4px">
+    <button class="btn secondary" onclick="bgCheckLinks()">Check links</button>
+  </div>
+  <div id="bgCheck"></div>
+
+  <div class="bg-h">Landing page</div>
   <div class="form-group">
-    <label>Darken background: <span id="bgDimV">35</span>%</label>
+    <label><input type="checkbox" id="bgOnL" checked style="margin-right:8px">Show on the landing page</label>
+  </div>
+  <div class="form-group">
+    <label>Darken: <span id="bgDimV">35</span>%</label>
     <input type="range" id="bgDimR" min="0" max="85" step="5" value="35" oninput="document.getElementById('bgDimV').textContent=this.value">
-    <div class="bg-hint">Higher keeps the text readable on bright photos.</div>
+    <div class="bg-hint">The bottom of the landing page always fades to dark so the buttons stay readable.</div>
   </div>
 
+  <div class="bg-h">Member dashboard</div>
   <div class="form-group">
-    <label for="bgFxSel">Seasonal effect</label>
+    <label><input type="checkbox" id="bgOnD" checked style="margin-right:8px">Show on member dashboards</label>
+  </div>
+  <div class="form-group">
+    <label>Style</label>
+    <div class="bg-styles">
+      <label><input type="radio" name="bgDS" value="calm" checked><b>Calm</b><span>Soft focus behind the cards. Best for reading.</span></label>
+      <label><input type="radio" name="bgDS" value="band"><b>Top band</b><span>Moves only behind the welcome area, fades out below.</span></label>
+      <label><input type="radio" name="bgDS" value="full"><b>Full</b><span>Sharp, edge to edge. Most dramatic.</span></label>
+      <label><input type="radio" name="bgDS" value="still"><b>Still</b><span>A paused frame. Lightest on phones.</span></label>
+    </div>
+  </div>
+  <div class="form-group">
+    <label>Darken: <span id="bgDimDV">55</span>%</label>
+    <input type="range" id="bgDimD" min="0" max="85" step="5" value="55" oninput="document.getElementById('bgDimDV').textContent=this.value">
+  </div>
+  <div class="form-group">
+    <label><input type="checkbox" id="bgRest" checked style="margin-right:8px">Calm down while members use the app</label>
+    <div class="bg-hint">When a member scrolls, taps or types, the video slows and darkens; it returns 6 seconds after they stop.</div>
+  </div>
+
+  <div class="bg-h">Seasonal effect</div>
+  <div class="form-group">
+    <label for="bgFxSel">Effect</label>
     <select id="bgFxSel">
       <option value="none">None</option>
       <option value="snow">Falling snow (Christmas)</option>
@@ -3948,27 +4043,21 @@ body.bg-preview #bgStage{z-index:9300}
       <option value="fire">Fireflies</option>
       <option value="lanterns">Rising lanterns (Eid)</option>
     </select>
+    <div class="bg-hint">Effects now drift behind the cards and buttons instead of over them.</div>
   </div>
-
   <div class="form-group">
     <label>Effect amount: <span id="bgAmtV">60</span>%</label>
     <input type="range" id="bgAmt" min="10" max="100" step="5" value="60" oninput="document.getElementById('bgAmtV').textContent=this.value">
   </div>
-
   <div class="bg-row form-group">
     <div><label for="bgFrom">Effect starts (optional)</label><input type="date" id="bgFrom"></div>
     <div><label for="bgTo">Effect ends (optional)</label><input type="date" id="bgTo"></div>
   </div>
   <div class="bg-hint" style="margin:-10px 0 16px">The effect stops by itself after the end date. Leave both empty to keep it on.</div>
 
-  <div class="form-group">
-    <label>Show on</label>
-    <label class="bg-chk" style="display:inline-flex"><input type="checkbox" id="bgOnL" checked> Landing page</label>
-    <label class="bg-chk" style="display:inline-flex"><input type="checkbox" id="bgOnD" checked> Member dashboards</label>
-  </div>
-
   <div class="nav-buttons">
-    <button class="btn secondary" onclick="bgPreview()">Preview</button>
+    <button class="btn secondary" onclick="bgPreview('landing')">Preview landing</button>
+    <button class="btn secondary" onclick="bgPreview('dash')">Preview dashboard</button>
     <button class="btn" onclick="bgSave()">Save and publish</button>
     <button class="btn secondary" onclick="bgReset()">Reset</button>
   </div>
@@ -4135,7 +4224,7 @@ body.bg-preview #bgStage{z-index:9300}
     .creation-step.completed .step-dot { background: #28a745 !important; color: white !important; }
     </style>
     
-    <!-- ⬆️⬆️⬆️ END OF ACCOUNT CREATION OVERLAY HTML ⬆️⬆️⬆️ -->
+    <!-- END OF ACCOUNT CREATION OVERLAY HTML -->
 
     <!-- Footer -->
     <footer class="footer">
@@ -4168,7 +4257,7 @@ body.bg-preview #bgStage{z-index:9300}
                 <p>Email: oliviakamukama@gmail.com</p>
                 <p>Phone: +256 772558913</p>
                 <p>Hours: Mon-Saturday 7AM-9PM</p>
-                <p>📍 Kampala, Uganda</p>
+                <p>Kampala, Uganda</p>
             </div>
         </div>
         
@@ -4579,7 +4668,7 @@ body.bg-preview #bgStage{z-index:9300}
                 type: "MEMBER_LOGIN",
                 jcId: clubManager.currentMember.jcId,
                 name: clubManager.currentMember.name,
-                autoJoin: true,  // ✅ NEW: Tell salesperson to auto-join
+                autoJoin: true,  // NEW: Tell salesperson to auto-join
                 timestamp: Date.now()
             };
             
@@ -4610,7 +4699,7 @@ body.bg-preview #bgStage{z-index:9300}
                          style="width: 250px; height: 250px; border: 2px solid #ddd; border-radius: 10px; padding: 10px; margin: 20px 0;">
                     <p style="color: #333; margin-bottom: 10px;"><strong>${clubManager.currentMember.name}</strong></p>
                     <p style="color: #666; margin-bottom: 20px;">JC ID: ${clubManager.currentMember.jcId}</p>
-                    <p style="color: #28a745; margin-bottom: 20px;">⏳ Waiting for salesperson to scan...</p>
+                    <p style="color: #28a745; margin-bottom: 20px;">Waiting for salesperson to scan...</p>
                     <button onclick="this.parentElement.parentElement.remove()" 
                             class="btn" style="padding: 10px 20px;">
                         Close
@@ -4655,7 +4744,7 @@ body.bg-preview #bgStage{z-index:9300}
                     <p style="color: #666; margin-bottom: 20px;">Ask member to scan this QR code to view their receipt and apply vouchers</p>
                     <img src="${qrCodeUrl}" alt="Receipt QR Code" 
                          style="width: 250px; height: 250px; border: 2px solid #28a745; border-radius: 10px; padding: 10px; margin: 20px 0;">
-                    <p style="color: #28a745; font-weight: bold; margin-bottom: 10px;" id="receiptStatus">⏳ Waiting for member to scan...</p>
+                    <p style="color: #28a745; font-weight: bold; margin-bottom: 10px;" id="receiptStatus">Waiting for member to scan...</p>
                     <p style="color: #666; font-size: 14px; margin-bottom: 20px;">Total: ${transaction.subtotal.toLocaleString()} UGX</p>
                     <button onclick="this.parentElement.parentElement.remove()" 
                             class="btn" style="padding: 10px 20px;">
@@ -4682,7 +4771,7 @@ body.bg-preview #bgStage{z-index:9300}
                     
                     const statusEl = document.getElementById('receiptStatus');
                     if (statusEl) {
-                        statusEl.innerHTML = '✅ Member viewed receipt!';
+                        statusEl.innerHTML = 'Member viewed receipt!';
                         statusEl.style.color = '#28a745';
                     }
                     
@@ -4699,7 +4788,7 @@ body.bg-preview #bgStage{z-index:9300}
                 viewChannel.unsubscribe();
                 const statusEl = document.getElementById('receiptStatus');
                 if (statusEl) {
-                    statusEl.innerHTML = '⏰ Timeout - please try again';
+                    statusEl.innerHTML = 'Timeout - please try again';
                     statusEl.style.color = '#dc3545';
                 }
             }, 300000);
@@ -5080,7 +5169,7 @@ function handleSaleCompleted(msg) {
     const pointsEarned = payload.pointsEarned ?? fallbackPts;
 
     if (payload.success !== false) {
-        showToast(`✅ Purchase complete! +${pointsEarned} points added!`, 'success');
+        showToast(`Purchase complete! +${pointsEarned} points added!`, 'success');
 
         if (clubManager?.currentMember) {
             clubManager.db.getMemberByJCId(clubManager.currentMember.jcId).then(fresh => {
@@ -5212,17 +5301,17 @@ const rowsHtml = grouped.map(i => `
 
     ${confirmed ? `
         <div class="jc-step">
-            <h3>✅ Payment confirmed</h3>
+            <h3>Payment confirmed</h3>
             <p>Show this QR to the salesperson to complete your purchase</p>
             <img src="${confirmQR}" alt="Confirmation QR">
         </div>
         <div class="jc-acts">
-            <button onclick="shareReceiptWhatsApp()">💬 Share receipt</button>
-            <button onclick="window.print()">🖨️ Save / Print</button>
+            <button onclick="shareReceiptWhatsApp()">Share receipt</button>
+            <button onclick="window.print()">Save / Print</button>
         </div>
     ` : `
         <div class="jc-vs">
-            <h3>🎫 Your vouchers</h3>
+            <h3>Your vouchers</h3>
             ${vouchersHtml}
         </div>
         <button class="jc-cf" onclick="memberConfirmPayment()" ${(transaction.items || []).length === 0 ? 'disabled' : ''}>
@@ -5236,7 +5325,7 @@ function shareReceiptWhatsApp() {
     if (!t) return;
     const total = t.appliedVoucher ? t.finalTotal : t.subtotal;
     const lines = (t.items || []).map(i => `• ${i.name} - ${i.price.toLocaleString()} UGX`).join('\n');
-    const text = `👖 JEANS CLUB - Receipt\n${new Date().toLocaleString()}\nMember: ${t.memberName} (${t.memberJcId})\n\n${lines}\n\n` +
+    const text = `JEANS CLUB - Receipt\n${new Date().toLocaleString()}\nMember: ${t.memberName} (${t.memberJcId})\n\n${lines}\n\n` +
         `Subtotal: ${t.subtotal.toLocaleString()} UGX\n` +
         (t.appliedVoucher ? `Voucher ${t.appliedVoucher.code}: -${t.appliedVoucher.discount.toLocaleString()} UGX\n` : '') +
         `TOTAL: ${total.toLocaleString()} UGX\nPoints earned: +${Math.floor(total / 1000)}\n\nRaised on Denim`;
@@ -5256,7 +5345,7 @@ function shareReceiptWhatsApp() {
                         <span class="cart-item-name">${item.name}</span>
                         <span class="cart-item-price">${item.price.toLocaleString()} UGX</span>
                     </div>
-                    <button class="remove-item-btn" onclick="removeItem(${index})">✖</button>
+                    <button class="remove-item-btn" onclick="removeItem(${index})"></button>
                 </div>
             `).join('');
             
@@ -5264,7 +5353,7 @@ function shareReceiptWhatsApp() {
                 <div style="text-align: center; margin-bottom: 20px;">
                     <img src="https://elijah787.github.io/jeans-club-logo.png.jpeg" alt="Jeans Club"  alt="Jeans Club" style="height: 40px;">
                 </div>
-                <h2>🧾 Processing Sale</h2>
+                <h2>Processing Sale</h2>
                 
                 <div class="member-info-bar">
                     <div>
@@ -5277,12 +5366,12 @@ function shareReceiptWhatsApp() {
                 <div class="item-entry-section">
                     <h3>Add Items</h3>
                     <div class="quick-items-grid">
-                        <button class="quick-item-btn" onclick="addItem('Jeans - Classic', 65000)">👖 Jeans 65k</button>
-                        <button class="quick-item-btn" onclick="addItem('Jeans - Slim', 75000)">👖 Slim 75k</button>
-                        <button class="quick-item-btn" onclick="addItem('Jeans - Premium', 120000)">👑 Premium 120k</button>
-                        <button class="quick-item-btn" onclick="addItem('T-Shirt', 35000)">👕 T-Shirt 35k</button>
-                        <button class="quick-item-btn" onclick="addItem('Jacket', 150000)">🧥 Jacket 150k</button>
-                        <button class="quick-item-btn" onclick="addItem('Belt', 25000)">👖 Belt 25k</button>
+                        <button class="quick-item-btn" onclick="addItem('Jeans - Classic', 65000)">Jeans 65k</button>
+                        <button class="quick-item-btn" onclick="addItem('Jeans - Slim', 75000)">Slim 75k</button>
+                        <button class="quick-item-btn" onclick="addItem('Jeans - Premium', 120000)">Premium 120k</button>
+                        <button class="quick-item-btn" onclick="addItem('T-Shirt', 35000)">T-Shirt 35k</button>
+                        <button class="quick-item-btn" onclick="addItem('Jacket', 150000)">Jacket 150k</button>
+                        <button class="quick-item-btn" onclick="addItem('Belt', 25000)">Belt 25k</button>
                     </div>
                     
                     <div style="margin-top: 15px;">
@@ -5304,7 +5393,7 @@ function shareReceiptWhatsApp() {
                     </div>
                     ${transaction.appliedVoucher ? `
                         <div class="total-row discount">
-                            <span>🎫 Voucher Applied:</span>
+                            <span>Voucher Applied:</span>
                             <span>-${transaction.appliedVoucher.discount.toLocaleString()} UGX</span>
                             <span class="voucher-status-badge">${transaction.appliedVoucher.code}</span>
                         </div>
@@ -5322,7 +5411,7 @@ function shareReceiptWhatsApp() {
                     </div>
                     <div class="timeline-step ${transaction.memberConfirmed ? 'completed' : (transaction.items.length > 0 ? 'active' : '')}">
                         <span class="timeline-dot"></span>
-                        <span>${transaction.memberConfirmed ? '✅ Member confirmed' : '⏳ Waiting for member confirmation'}</span>
+                        <span>${transaction.memberConfirmed ? 'Member confirmed' : 'Waiting for member confirmation'}</span>
                     </div>
                     <div class="timeline-step ${transaction.salespersonCompleted ? 'completed' : ''}">
                         <span class="timeline-dot"></span>
@@ -5333,15 +5422,15 @@ function shareReceiptWhatsApp() {
                 <div style="display: flex; gap: 10px; margin-top: 20px;">
                     <button class="btn" style="flex: 1;" onclick="sendToMemberForConfirmation()" 
                             ${transaction.items.length === 0 || transaction.memberConfirmed ? 'disabled' : ''}>
-                        📱 Send to Member
+                        Send to Member
                     </button>
           <button class="btn btn-success" style="flex: 1; background: #28a745;" onclick="completeSale()">
-    ✅ Complete Sale
+    Complete Sale
 </button>
                 </div>
                 
                 <button class="btn btn-secondary" style="margin-top: 10px;" onclick="explicitCancelTransaction()">
-                    ✖ Cancel Transaction
+                    Cancel Transaction
                 </button>
             `;
         }
@@ -5545,7 +5634,7 @@ function shareReceiptWhatsApp() {
                 <div style="background: white; padding: 30px; border-radius: 15px; text-align: center; max-width: 90%;">
                     <img src="https://i.ibb.co.com/Rp9F4xBC/jeans-club.jpg" alt="Jeans Club" style="height: 50px; margin-bottom: 20px;">
                     <h3 style="margin-top: 0; color: #333;">Show this QR to the salesperson</h3>
-                    <p style="color: #28a745; margin-bottom: 20px;">✅ Payment confirmed!</p>
+                    <p style="color: #28a745; margin-bottom: 20px;">Payment confirmed!</p>
                     <img src="${qrCodeUrl}" alt="Confirmation QR Code" 
                          style="width: 250px; height: 250px; border: 2px solid #28a745; border-radius: 10px; padding: 10px; margin: 20px 0;">
                     <p style="color: #333; margin-bottom: 10px;"><strong>Total: ${(transaction.appliedVoucher ? transaction.finalTotal : transaction.subtotal).toLocaleString()} UGX</strong></p>
@@ -5644,7 +5733,7 @@ async function processConfirmedSale(parsedData) {
                 console.log('✅ Broadcast sent to member');
             }
             
-            showToast(`✅ Sale complete! +${Math.floor(finalTotal / 1000)} points added!`, 'success');
+            showToast(`Sale complete! +${Math.floor(finalTotal / 1000)} points added!`, 'success');
             
             // Clear transaction and go back
             currentTransaction = null;
@@ -7797,7 +7886,7 @@ async signUpWithEmail(name, email, password, referralCode = null, birthday = nul
                     month: 'long', 
                     day: 'numeric'
                 });
-                sendPushNotification('🎂 Birthday Added!', 
+                sendPushNotification('Birthday Added!', 
                     `Thanks for sharing your birthday! We'll have something special waiting for you on ${formattedBirthday}!`);
             }
         } catch (notifErr) {
@@ -7807,14 +7896,14 @@ async signUpWithEmail(name, email, password, referralCode = null, birthday = nul
         // Welcome push notification (with dark humor)
         try {
             const darkWelcomeMessages = [
-                `💀 Welcome ${name}! You've just joined the exclusive club of people who spend too much on denim. We're your people.`,
-                `🔮 ${name}, your future includes: 1) Jeans 2) Happiness 3) Questioning your life choices. Welcome!`,
-                `🤡 ${name}, another clown joins the circus! Just kidding. But seriously, welcome to the broke-but-stylish club.`,
-                `⚰️ ${name}, your savings just filed a restraining order. Welcome to Jeans Club!`,
-                `🎪 ${name}, you've joined the greatest show on earth! Starring: Your wallet. Co-starring: Your impulse control (RIP).`
+                `Welcome ${name}! You've just joined the exclusive club of people who spend too much on denim. We're your people.`,
+                `${name}, your future includes: 1) Jeans 2) Happiness 3) Questioning your life choices. Welcome!`,
+                `${name}, another clown joins the circus! Just kidding. But seriously, welcome to the broke-but-stylish club.`,
+                `${name}, your savings just filed a restraining order. Welcome to Jeans Club!`,
+                `${name}, you've joined the greatest show on earth! Starring: Your wallet. Co-starring: Your impulse control (RIP).`
             ];
             const randomMsg = darkWelcomeMessages[Math.floor(Math.random() * darkWelcomeMessages.length)];
-            sendPushNotification('👖 Welcome to Jeans Club!', randomMsg);
+            sendPushNotification('Welcome to Jeans Club!', randomMsg);
         } catch (notifErr) {
             console.warn('⚠️ Welcome notification failed (non-critical):', notifErr.message);
         }
@@ -8686,26 +8775,26 @@ async function fetchUndeliveredNotifications() {
 
 const darkHumorMessages = [
     // RANDOM DAILY DARK HUMOR
-    { title: "💀 Existential Crisis Alert", body: "Your jeans will outlive you. Make sure they're stylish ones." },
-    { title: "🔮 Your Future", body: "I see jeans in your future. And debt. Mostly debt." },
-    { title: "⚰️ Breaking News", body: "Local person spends money they don't have on jeans they don't need. More at 11." },
-    { title: "👻 Spooky Fact", body: "Your money isn't gone... it's just... fashionably late. Forever." },
-    { title: "🤡 Clown Update", body: "You're one step closer to looking like a million bucks. Too bad you spent it all on jeans." },
-    { title: "📉 Financial Advice", body: "They say money can't buy happiness. But it can buy jeans, which is basically the same thing." },
-    { title: "🍷 Poor Decisions", body: "Remember: Every great love story starts with a bad decision. And these jeans are BEAUTIFUL." },
-    { title: "🎪 Circus Alert", body: "Your financial literacy left the chat. But your drip? IMMACULATE." },
-    { title: "🪦 Epitaph", body: "Here lies your savings. Cause of death: 'But they were on sale!'" },
-    { title: "📢 Public Service Announcement", body: "Warning: Excessive denim consumption may lead to happiness, confidence, and bankruptcy." },
-    { title: "🕰️ Time Machine", body: "In 10 years, you won't remember the price. You'll just remember how COOL you looked." },
-    { title: "🎭 Therapy Session", body: "Therapist: 'Why do you need more jeans?' You: 'You wouldn't understand.'" },
-    { title: "📊 Stock Market", body: "The only thing going up faster than your style is your credit card balance." },
-    { title: "🎰 Gambling", body: "Buying jeans is just gambling with extra steps. Will they fit? Will I regret it? WHO CARES!" },
-    { title: "🔥 Hot Take", body: "Money can be earned again. Limited edition jeans cannot. You made the right choice." },
-    { title: "🎯 Life Goals", body: "Some people save for retirement. You save for denim. We support you." },
-    { title: "💀 Death & Taxes", body: "Two things are certain: Death, taxes, and you buying more jeans." },
-    { title: "🔄 Vicious Cycle", body: "Buy jeans → Feel broke → Buy more jeans to feel better → Repeat." },
-    { title: "🎪 Welcome to the Circus", body: "You're the star attraction! Starring: Your wallet. Supporting actor: Your impulse control (very small role)." },
-    { title: "📉 Financial Forecast", body: "Cloudy with a chance of... MORE JEANS! Your points are waiting." }
+    { title: "Existential Crisis Alert", body: "Your jeans will outlive you. Make sure they're stylish ones." },
+    { title: "Your Future", body: "I see jeans in your future. And debt. Mostly debt." },
+    { title: "Breaking News", body: "Local person spends money they don't have on jeans they don't need. More at 11." },
+    { title: "Spooky Fact", body: "Your money isn't gone... it's just... fashionably late. Forever." },
+    { title: "Clown Update", body: "You're one step closer to looking like a million bucks. Too bad you spent it all on jeans." },
+    { title: "Financial Advice", body: "They say money can't buy happiness. But it can buy jeans, which is basically the same thing." },
+    { title: "Poor Decisions", body: "Remember: Every great love story starts with a bad decision. And these jeans are BEAUTIFUL." },
+    { title: "Circus Alert", body: "Your financial literacy left the chat. But your drip? IMMACULATE." },
+    { title: "Epitaph", body: "Here lies your savings. Cause of death: 'But they were on sale!'" },
+    { title: "Public Service Announcement", body: "Warning: Excessive denim consumption may lead to happiness, confidence, and bankruptcy." },
+    { title: "Time Machine", body: "In 10 years, you won't remember the price. You'll just remember how COOL you looked." },
+    { title: "Therapy Session", body: "Therapist: 'Why do you need more jeans?' You: 'You wouldn't understand.'" },
+    { title: "Stock Market", body: "The only thing going up faster than your style is your credit card balance." },
+    { title: "Gambling", body: "Buying jeans is just gambling with extra steps. Will they fit? Will I regret it? WHO CARES!" },
+    { title: "Hot Take", body: "Money can be earned again. Limited edition jeans cannot. You made the right choice." },
+    { title: "Life Goals", body: "Some people save for retirement. You save for denim. We support you." },
+    { title: "Death & Taxes", body: "Two things are certain: Death, taxes, and you buying more jeans." },
+    { title: "Vicious Cycle", body: "Buy jeans → Feel broke → Buy more jeans to feel better → Repeat." },
+    { title: "Welcome to the Circus", body: "You're the star attraction! Starring: Your wallet. Supporting actor: Your impulse control (very small role)." },
+    { title: "Financial Forecast", body: "Cloudy with a chance of... MORE JEANS! Your points are waiting." }
 ];
 
 // Send a random dark humor notification to a member
@@ -8755,21 +8844,21 @@ async function triggerScheduledNotifications() {
                 const daysInactive = Math.floor((Date.now() - new Date(lastPurchase)) / (1000 * 60 * 60 * 24));
                 
                 const darkInactiveMessages = [
-                    `⏰ ${member.name}, ${daysInactive} days... Your jeans are planning a funeral. For your style. Come back!`,
-                    `👻 ${member.name}, your style is so dead, even ghosts are judging you. ${daysInactive} days. ${member.points} points waiting.`,
-                    `🪦 ${member.name}, RIP your fashion sense (${daysInactive} days ago). Revive it with ${member.points} points!`,
-                    `🤡 ${member.name}, the circus misses its main clown! ${daysInactive} days without shopping? Unacceptable.`,
-                    `💀 ${member.name}, we were about to send a search party. ${daysInactive} days is too long. Your ${member.points} points are lonely!`,
-                    `🔮 ${member.name}, I see jeans in your future... but only if you come back NOW. ${daysInactive} days wasted!`,
-                    `📉 ${member.name}, your style index is at an all-time low. ${daysInactive} days. ${member.points} points can fix this.`,
-                    `🎪 ${member.name}, the circus is leaving without you! ${daysInactive} days. Come back before we sell your seat.`,
-                    `⚰️ ${member.name}, we thought you died. ${daysInactive} days? Your ${member.points} points are still alive though.`,
-                    `🍷 ${member.name}, we've been drinking wine and crying about your absence. ${daysInactive} days. Come back!`
+                    `${member.name}, ${daysInactive} days... Your jeans are planning a funeral. For your style. Come back!`,
+                    `${member.name}, your style is so dead, even ghosts are judging you. ${daysInactive} days. ${member.points} points waiting.`,
+                    `${member.name}, RIP your fashion sense (${daysInactive} days ago). Revive it with ${member.points} points!`,
+                    `${member.name}, the circus misses its main clown! ${daysInactive} days without shopping? Unacceptable.`,
+                    `${member.name}, we were about to send a search party. ${daysInactive} days is too long. Your ${member.points} points are lonely!`,
+                    `${member.name}, I see jeans in your future... but only if you come back NOW. ${daysInactive} days wasted!`,
+                    `${member.name}, your style index is at an all-time low. ${daysInactive} days. ${member.points} points can fix this.`,
+                    `${member.name}, the circus is leaving without you! ${daysInactive} days. Come back before we sell your seat.`,
+                    `${member.name}, we thought you died. ${daysInactive} days? Your ${member.points} points are still alive though.`,
+                    `${member.name}, we've been drinking wine and crying about your absence. ${daysInactive} days. Come back!`
                 ];
                 const randomMsg = darkInactiveMessages[Math.floor(Math.random() * darkInactiveMessages.length)];
                 
                 // Store notification for delivery when user comes online
-                sendPushNotification('👖 Missing You!', randomMsg);
+                sendPushNotification('Missing You!', randomMsg);
             }
         }
         
@@ -8967,7 +9056,7 @@ class PushNotificationManager {
         const btn = document.getElementById('notifyToggleBtn');
         if (btn) {
             btn.disabled = true;
-            btn.textContent = '⏳ Processing...';
+            btn.textContent = 'Processing...';
         }
         
         try {
@@ -8982,7 +9071,7 @@ class PushNotificationManager {
                 showToast('Please allow notifications in browser settings', 'error');
                 if (btn) {
                     btn.disabled = false;
-                    btn.textContent = '🔔 Enable Notifications';
+                    btn.textContent = 'Enable Notifications';
                 }
                 return false;
             }
@@ -9008,13 +9097,13 @@ class PushNotificationManager {
             
             // Update button
             if (btn) {
-                btn.textContent = '🔕 Notifications On';
+                btn.textContent = 'Notifications On';
                 btn.style.background = '#28a745';
             }
             
             // Send welcome notification (only once)
             setTimeout(() => {
-                this.sendNotification('✅ Notifications Enabled!', 
+                this.sendNotification('Notifications Enabled!', 
                     'You will now receive updates about your points, vouchers, and exclusive deals!');
             }, 1000);
             
@@ -9025,7 +9114,7 @@ class PushNotificationManager {
             console.error('Subscribe error:', error);
             showToast('Failed to enable notifications: ' + error.message, 'error');
             if (btn) {
-                btn.textContent = '🔔 Enable Notifications';
+                btn.textContent = 'Enable Notifications';
                 btn.style.background = '';
             }
             return false;
@@ -9042,7 +9131,7 @@ class PushNotificationManager {
         const btn = document.getElementById('notifyToggleBtn');
         if (btn) {
             btn.disabled = true;
-            btn.textContent = '⏳ Processing...';
+            btn.textContent = 'Processing...';
         }
         
         try {
@@ -9054,7 +9143,7 @@ class PushNotificationManager {
             await this.updateDatabaseStatus(false);
             
             if (btn) {
-                btn.textContent = '🔔 Enable Notifications';
+                btn.textContent = 'Enable Notifications';
                 btn.style.background = '';
             }
             
@@ -9165,13 +9254,13 @@ async function updateNotificationButton() {
     if (!btn) return;
     
     if (!pushManager) {
-        btn.textContent = '🔔 Enable Notifications';
+        btn.textContent = 'Enable Notifications';
         btn.disabled = false;
         return;
     }
     
     btn.disabled = true;
-    btn.textContent = '⏳ Checking...';
+    btn.textContent = 'Checking...';
     
     try {
         let isSubscribed = false;
@@ -9185,10 +9274,10 @@ async function updateNotificationButton() {
         }
         
         if (isSubscribed) {
-            btn.textContent = '🔕 Notifications On';
+            btn.textContent = 'Notifications On';
             btn.style.background = '#28a745';
         } else {
-            btn.textContent = '🔔 Enable Notifications';
+            btn.textContent = 'Enable Notifications';
             btn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
         }
         
@@ -9196,7 +9285,7 @@ async function updateNotificationButton() {
         
     } catch (error) {
         console.error('Error updating button:', error);
-        btn.textContent = '🔔 Enable Notifications';
+        btn.textContent = 'Enable Notifications';
         btn.style.background = '';
     } finally {
         btn.disabled = false;
@@ -9296,7 +9385,7 @@ async function enablePushNotifications() {
         // Update button
         const btn = document.getElementById('notifyToggleBtn');
         if (btn) {
-            btn.textContent = '🔕 Notifications On';
+            btn.textContent = 'Notifications On';
             btn.style.background = '#28a745';
         }
     } else {
@@ -9315,7 +9404,7 @@ async function checkEnabledMembers() {
         const hasEnabled = member.push_enabled === true;
         if (hasEnabled) enabledCount++;
         
-        const status = hasEnabled ? '✅ ENABLED' : '❌ NOT ENABLED';
+        const status = hasEnabled ? 'ENABLED' : 'NOT ENABLED';
         console.log(`${status} | ${member.name} (${member.jcId})`);
     }
     
@@ -9357,10 +9446,10 @@ function enableNotificationsSimple() {
                     localStorage.setItem('pushEnabled', 'true');
                     const btn = document.getElementById('notifyToggleBtn');
                     if (btn) {
-                        btn.textContent = '🔕 Notifications On';
+                        btn.textContent = 'Notifications On';
                         btn.style.background = '#28a745';
                     }
-                    showToast('✅ Notifications enabled!', 'success');
+                    showToast('Notifications enabled!', 'success');
                 }).catch(error => {
                     console.error('Subscribe error:', error);
                     showToast('Please check browser notification settings', 'error');
@@ -9382,7 +9471,7 @@ function showMobileSettingsGuide() {
     let instructions = '';
     if (isIOS) {
         instructions = `
-            <h4>📱 iPhone/iPad Instructions:</h4>
+            <h4>iPhone/iPad Instructions:</h4>
             <ol>
                 <li>Open <strong>Settings</strong> app</li>
                 <li>Scroll down and tap <strong>Safari</strong></li>
@@ -9395,7 +9484,7 @@ function showMobileSettingsGuide() {
         `;
     } else if (isAndroid) {
         instructions = `
-            <h4>🤖 Android Instructions:</h4>
+            <h4>Android Instructions:</h4>
             <ol>
                 <li>Open <strong>Chrome</strong> browser</li>
                 <li>Tap the <strong>3 dots</strong> menu</li>
@@ -9425,7 +9514,7 @@ function showMobileSettingsGuide() {
     
     modal.innerHTML = `
         <div style="background: white; padding: 25px; border-radius: 15px; max-width: 90%; margin: 20px;">
-            <h3 style="margin-top: 0; color: #333;">⚠️ Notifications Blocked</h3>
+            <h3 style="margin-top: 0; color: #333;">Notifications Blocked</h3>
             <p style="color: #666;">Your browser is blocking notifications. Follow these steps to enable:</p>
             <div style="background: #f5f5f5; padding: 15px; border-radius: 10px; margin: 15px 0; text-align: left;">
                 ${instructions}
@@ -9473,17 +9562,17 @@ function requestNotificationDirect() {
                     localStorage.setItem('pushEnabled', 'true');
                     const btn = document.getElementById('notifyToggleBtn');
                     if (btn) {
-                        btn.textContent = '🔕 Notifications On';
+                        btn.textContent = 'Notifications On';
                         btn.style.background = '#28a745';
                     }
-                    alert('✅ Notifications enabled! You will now receive updates.');
+                    alert('Notifications enabled! You will now receive updates.');
                 }).catch(err => {
                     console.error('Subscribe error:', err);
                     alert('Error enabling notifications. Please try again.');
                 });
             });
         } else if (permission === 'denied') {
-            alert('⚠️ You blocked notifications. Please go to browser settings and allow notifications for this site, then refresh and try again.');
+            alert('You blocked notifications. Please go to browser settings and allow notifications for this site, then refresh and try again.');
         } else {
             alert('Please click "Allow" in the popup to enable notifications.');
         }
@@ -9523,10 +9612,10 @@ function subscribeToPushNotifications() {
             localStorage.setItem('pushEnabled', 'true');
             const btn = document.getElementById('notifyToggleBtn');
             if (btn) {
-                btn.textContent = '🔕 Notifications On';
+                btn.textContent = 'Notifications On';
                 btn.style.background = '#28a745';
             }
-            showToast('✅ Notifications enabled!', 'success');
+            showToast('Notifications enabled!', 'success');
         }).catch(error => {
             console.error('Subscription error:', error);
             showToast('Failed to enable notifications', 'error');
@@ -9552,17 +9641,17 @@ function showMobileNotificationGuide() {
     
     modal.innerHTML = `
         <div style="background: white; padding: 25px; border-radius: 15px; max-width: 90%; text-align: center;">
-            <h3 style="margin-top: 0; color: #333;">🔔 Enable Notifications</h3>
+            <h3 style="margin-top: 0; color: #333;">Enable Notifications</h3>
             <p style="color: #666; line-height: 1.5;">To receive notifications on your phone:</p>
             <div style="background: #f5f5f5; padding: 15px; border-radius: 10px; margin: 15px 0; text-align: left;">
-                <p><strong>📱 For iPhone/iPad:</strong></p>
+                <p><strong>For iPhone/iPad:</strong></p>
                 <ol style="margin: 5px 0 15px 20px; color: #555;">
                     <li>Tap the <strong>"AA"</strong> icon in address bar</li>
                     <li>Tap <strong>"Website Settings"</strong></li>
                     <li>Set <strong>"Notifications"</strong> to <strong>Allow</strong></li>
                     <li>Refresh this page</li>
                 </ol>
-                <p><strong>🤖 For Android:</strong></p>
+                <p><strong>For Android:</strong></p>
                 <ol style="margin: 5px 0 0 20px; color: #555;">
                     <li>Tap the <strong>lock icon</strong> in address bar</li>
                     <li>Tap <strong>"Permissions"</strong></li>
@@ -9600,7 +9689,7 @@ async function initPushNotifications() {
     // Update button if exists
     const btn = document.getElementById('notifyToggleBtn');
     if (btn && pushManager.isSubscribed) {
-      btn.textContent = '🔕 Notifications On';
+      btn.textContent = 'Notifications On';
       btn.style.background = '#28a745';
     }
   }
@@ -9626,7 +9715,7 @@ async function togglePushNotifications() {
     
     const btn = document.getElementById('notifyToggleBtn');
     btn.disabled = true;
-    btn.textContent = '⏳ Processing...';
+    btn.textContent = 'Processing...';
     
     try {
         // ✅ DIRECT ACCESS - NO .get() NEEDED (v16 way)
@@ -9636,7 +9725,7 @@ async function togglePushNotifications() {
         if (isSubscribed) {
             // UNSUBSCRIBE - Turn OFF
             await OneSignal.User.PushSubscription.optOut();
-            btn.textContent = '🔔 Enable Notifications';
+            btn.textContent = 'Enable Notifications';
             btn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
             showToast('Notifications disabled', 'info');
             
@@ -9670,9 +9759,9 @@ async function togglePushNotifications() {
                     jcId: clubManager.currentMember.jcId
                 });
                 
-                btn.textContent = '🔕 Notifications On';
+                btn.textContent = 'Notifications On';
                 btn.style.background = '#28a745';
-                showToast('✅ Notifications enabled!', 'success');
+                showToast('Notifications enabled!', 'success');
                 
                 // Update database
                 if (clubManager?.currentMember) {
@@ -9690,7 +9779,7 @@ async function togglePushNotifications() {
                     );
                 }
             } else {
-                btn.textContent = '🔔 Enable Notifications';
+                btn.textContent = 'Enable Notifications';
                 btn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
                 showToast('Please allow notifications in browser settings', 'error');
             }
@@ -9707,7 +9796,7 @@ async function updateNotificationButton() {
     if (!btn) return;
     
     if (!window.OneSignal) {
-        btn.textContent = '⏳ Loading...';
+        btn.textContent = 'Loading...';
         btn.disabled = true;
         return;
     }
@@ -9718,16 +9807,16 @@ async function updateNotificationButton() {
         const isSubscribed = subscription && subscription._e === true;
         
         if (isSubscribed) {
-            btn.textContent = '🔕 Notifications On';
+            btn.textContent = 'Notifications On';
             btn.style.background = '#28a745';
         } else {
-            btn.textContent = '🔔 Enable Notifications';
+            btn.textContent = 'Enable Notifications';
             btn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
         }
         btn.disabled = false;
     } catch (error) {
         console.error('Error checking subscription:', error);
-        btn.textContent = '🔔 Enable Notifications';
+        btn.textContent = 'Enable Notifications';
         btn.disabled = false;
     }
 }
@@ -10219,7 +10308,7 @@ async function addToPushSubscriptions(memberJcId, playerId = null, status = 'act
             .update({ push_enabled: status === 'active' })
             .eq('jc_id', memberJcId);
         
-        showToast(`✅ ${memberJcId} added to push subscriptions`, 'success');
+        showToast(`${memberJcId} added to push subscriptions`, 'success');
         return true;
         
     } catch (error) {
@@ -10296,7 +10385,7 @@ async function removeFromPushSubscriptions(memberJcId) {
         .update({ push_enabled: false })
         .eq('jc_id', memberJcId);
     
-    showToast(`✅ ${memberJcId} removed`, 'success');
+    showToast(`${memberJcId} removed`, 'success');
     return true;
 }
 
@@ -10430,7 +10519,7 @@ function showEmailSpamReminder(email, emailType) {
     document.head.appendChild(style);
 
     const heading = document.createElement('h2');
-    heading.textContent = '⚠️ IMPORTANT EMAIL REMINDER';
+    heading.textContent = 'IMPORTANT EMAIL REMINDER';
 
     heading.style.cssText = `
         color: #D6A84B;
@@ -10491,11 +10580,11 @@ function showEmailSpamReminder(email, emailType) {
     `;
 
     list.innerHTML = `
-        <div>📥 <strong>Inbox</strong></div>
+        <div><strong>Inbox</strong></div>
         <div style="color:#FFD36A; font-weight:900; font-size:16px;">
-            ⚠️ SPAM / JUNK FOLDER — CHECK THIS!
+            SPAM / JUNK FOLDER — CHECK THIS!
         </div>
-        <div>📨 <strong>Promotions / Updates</strong></div>
+        <div><strong>Promotions / Updates</strong></div>
     `;
 
     checklist.appendChild(checklistTitle);
@@ -10671,7 +10760,7 @@ async function recoverJCId() {
         
         resultDiv.innerHTML = `
             <div class="success-message">
-                <strong>✅ Request Received!</strong><br>
+                <strong>Request Received!</strong><br>
                 Please check your email at <strong>${email}</strong> for your JC ID.<br>
                 <small>(Check your spam folder if you don't see it in 2-3 minutes)</small>
             </div>
@@ -10683,7 +10772,7 @@ async function recoverJCId() {
         console.error('JC ID recovery error:', error);
         resultDiv.innerHTML = `
             <div class="error-message">
-                <strong>❌ Error</strong><br>
+                <strong>Error</strong><br>
                 Failed to process request. Please try again or contact support.
             </div>
         `;
@@ -10743,7 +10832,7 @@ async function sendJCIdRecoveryEmail(email) {
                         </div>
                         
                         <div style="text-align: center; margin: 30px 0;">
-                            <a href="https://elijah787.github.io/jeans-club" class="btn">🔓 GO TO LOGIN</a>
+                            <a href="https://elijah787.github.io/jeans-club" class="btn">GO TO LOGIN</a>
                         </div>
                         
                         <p style="color: #666; font-size: 14px;">If you didn't request this, you can safely ignore this email.</p>
@@ -10761,7 +10850,7 @@ async function sendJCIdRecoveryEmail(email) {
         const params = new URLSearchParams({
             action: 'sendEmail',
             email: email,
-            subject: '🔑 JC ID Recovery Request',
+            subject: 'JC ID Recovery Request',
             message: emailContent,
             html: 'true'
         });
@@ -11095,7 +11184,7 @@ async function updateMemberVouchers(jcId) {
                     <div style="display: flex; gap: 10px; margin-top: 10px;">
                         <button onclick="showVoucherQR('${voucher.code}')" 
                                 class="btn secondary" style="padding: 5px 10px; font-size: 12px; flex: 1;">
-                            🔍 Show QR
+                            Show QR
                         </button>
                     </div>
                     ` : ''}
@@ -11321,7 +11410,7 @@ async function updateMemberVouchers(jcId) {
                 if (stepNum < stepNumber) {
                     step.classList.remove('active');
                     step.classList.add('completed');
-                    dot.textContent = '✓';
+                    dot.textContent = '';
                 } else if (stepNum === stepNumber) {
                     step.classList.add('active');
                     dot.textContent = stepNum;
@@ -11351,14 +11440,14 @@ async function updateMemberVouchers(jcId) {
         function showAccountCreationSuccess(member) {
             document.getElementById('creationSpinner').style.display = 'none';
             document.getElementById('creationIcon').style.display = 'block';
-            document.getElementById('creationIcon').textContent = '✅';
+            document.getElementById('creationIcon').textContent = '';
             document.getElementById('creationTitle').textContent = 'Account Created!';
             document.getElementById('creationTitle').style.color = '#28a745';
             
             document.querySelectorAll('.creation-step').forEach(step => {
                 step.classList.remove('active');
                 step.classList.add('completed');
-                step.querySelector('.step-dot').textContent = '✓';
+                step.querySelector('.step-dot').textContent = '';
             });
             
             document.getElementById('creationProgress').textContent = '100%';
@@ -11373,12 +11462,12 @@ async function updateMemberVouchers(jcId) {
                     </div>
                 </div>
                 <div style="color: #28a745; font-size: 14px;">
-                    💎 ${member.points} welcome points added!
+                    ${member.points} welcome points added!
                 </div>
             `;
             
             const btn = document.getElementById('creationActionBtn');
-            btn.textContent = '🎉 Continue to Dashboard';
+            btn.textContent = 'Continue to Dashboard';
             btn.style.display = 'block';
             btn.style.background = 'linear-gradient(135deg, #00AFF0 0%, #0077b6 100%)';
             btn.onclick = () => {
@@ -11392,7 +11481,7 @@ async function updateMemberVouchers(jcId) {
         function showAccountCreationError(message) {
             document.getElementById('creationSpinner').style.display = 'none';
             document.getElementById('creationIcon').style.display = 'block';
-            document.getElementById('creationIcon').textContent = '❌';
+            document.getElementById('creationIcon').textContent = '';
             document.getElementById('creationTitle').textContent = 'Oops!';
             document.getElementById('creationTitle').style.color = '#dc3545';
             document.getElementById('creationMessage').textContent = message;
@@ -11411,7 +11500,7 @@ async function updateMemberVouchers(jcId) {
         function showAccountAlreadyExists(member) {
             document.getElementById('creationSpinner').style.display = 'none';
             document.getElementById('creationIcon').style.display = 'block';
-            document.getElementById('creationIcon').textContent = '👋';
+            document.getElementById('creationIcon').textContent = '';
             document.getElementById('creationTitle').textContent = 'Welcome Back!';
             document.getElementById('creationTitle').style.color = '#FFD700';
             document.getElementById('creationSteps').style.display = 'none';
@@ -11430,7 +11519,7 @@ async function updateMemberVouchers(jcId) {
             `;
             
             const btn = document.getElementById('creationActionBtn');
-            btn.textContent = '🔐 Login to My Account';
+            btn.textContent = 'Login to My Account';
             btn.style.display = 'block';
             btn.style.background = 'linear-gradient(135deg, #28a745 0%, #20c997 100%)';
             btn.onclick = () => {
@@ -11684,7 +11773,7 @@ async function redeemPoints() {
             <div class="discount-error">
                 <strong>${errorMessage.replace(/\n/g, '<br>')}</strong>
                 <p style="margin-top: 10px; color: #856404;">
-                    💰 Discount limits reset monthly.
+                    Discount limits reset monthly.
                 </p>
             </div>
         `;
@@ -11717,7 +11806,7 @@ async function redeemPoints() {
         // ✅ SHOW SUCCESS FIRST (before notification)
         document.getElementById('discountResult').innerHTML = `
             <div class="discount-success">
-                <strong>✅ Voucher Created Successfully!</strong><br><br>
+                <strong>Voucher Created Successfully!</strong><br><br>
                 
                 <div style="text-align: center; margin: 15px 0;">
                     <div style="background: white; padding: 15px; border-radius: 10px; display: inline-block; border: 2px solid #ddd;">
@@ -11758,7 +11847,7 @@ async function redeemPoints() {
                 
                 <div style="display: flex; gap: 10px; margin-top: 15px;">
                     <button onclick="showVoucherQR('${voucher.code}')" class="btn" style="flex: 1;">
-                        📱 Show QR
+                        Show QR
                     </button>
                 </div>
                 
@@ -11775,23 +11864,23 @@ async function redeemPoints() {
         
         // ✅ TRY TO SEND NOTIFICATION (DON'T LET IT BREAK ANYTHING)
         const darkVoucherMessages = [
-            `🎫 ${clubManager.currentMember.name}, you just created a ${discountPercentage}% OFF voucher! That's like finding money... oh wait, you already spent it.`,
-            `🔖 ${clubManager.currentMember.name}, voucher created! ${discountPercentage}% off your next bad financial decision. We support you.`,
-            `💳 ${clubManager.currentMember.name}, congrats! You've earned the privilege of spending MORE money! ${discountPercentage}% off.`,
+            `${clubManager.currentMember.name}, you just created a ${discountPercentage}% OFF voucher! That's like finding money... oh wait, you already spent it.`,
+            `${clubManager.currentMember.name}, voucher created! ${discountPercentage}% off your next bad financial decision. We support you.`,
+            `${clubManager.currentMember.name}, congrats! You've earned the privilege of spending MORE money! ${discountPercentage}% off.`,
             `🃏 ${clubManager.currentMember.name}, you've unlocked the 'Discount' card. It's like Monopoly, but realer. And sadder. ${discountPercentage}% OFF!`,
-            `🎪 ${clubManager.currentMember.name}, welcome back to the spending circus! Here's ${discountPercentage}% off your next ticket to broke-town.`,
-            `💀 ${clubManager.currentMember.name}, RIP your savings account. But hey, ${discountPercentage}% off your next funeral... I mean, purchase!`,
-            `🤡 ${clubManager.currentMember.name}, another clown joins the discount circus! ${discountPercentage}% off your next questionable decision.`,
-            `📉 ${clubManager.currentMember.name}, your bank account graph goes down, but your discount goes up! ${discountPercentage}% OFF!`,
-            `🍷 ${clubManager.currentMember.name}, poor decisions taste better with a ${discountPercentage}% discount. Cheers to bankruptcy!`,
-            `⚰️ ${clubManager.currentMember.name}, your wallet is officially on life support. Here's ${discountPercentage}% off to pull the plug.`
+            `${clubManager.currentMember.name}, welcome back to the spending circus! Here's ${discountPercentage}% off your next ticket to broke-town.`,
+            `${clubManager.currentMember.name}, RIP your savings account. But hey, ${discountPercentage}% off your next funeral... I mean, purchase!`,
+            `${clubManager.currentMember.name}, another clown joins the discount circus! ${discountPercentage}% off your next questionable decision.`,
+            `${clubManager.currentMember.name}, your bank account graph goes down, but your discount goes up! ${discountPercentage}% OFF!`,
+            `${clubManager.currentMember.name}, poor decisions taste better with a ${discountPercentage}% discount. Cheers to bankruptcy!`,
+            `${clubManager.currentMember.name}, your wallet is officially on life support. Here's ${discountPercentage}% off to pull the plug.`
         ];
         
         const randomVoucherMsg = darkVoucherMessages[Math.floor(Math.random() * darkVoucherMessages.length)];
         
         // ✅ TRY SEND NOTIFICATION - CATCH ERROR SO IT DOESN'T BREAK ANYTHING
         try {
-            sendPushNotification('🎫 Your wallet is crying', randomVoucherMsg);
+            sendPushNotification('Your wallet is crying', randomVoucherMsg);
         } catch (notifError) {
             console.log('⚠️ Notification failed but voucher was created successfully:', notifError.message);
             // Don't show error to user - voucher was already created successfully!
@@ -11831,7 +11920,7 @@ async function redeemPoints() {
     // Show loading state
     const toggleBtn = document.getElementById('newsletterToggle');
     const originalText = toggleBtn.textContent;
-    toggleBtn.textContent = '⏳ Updating...';
+    toggleBtn.textContent = 'Updating...';
     toggleBtn.disabled = true;
     
     const success = await clubManager.toggleNewsletterSubscription(
@@ -11846,10 +11935,10 @@ async function redeemPoints() {
         
         // DIRECT UI UPDATE - THIS IS THE KEY FIX
         if (newStatus) {
-            toggleBtn.textContent = '📧 Unsubscribe from Newsletter';
+            toggleBtn.textContent = 'Unsubscribe from Newsletter';
             toggleBtn.style.background = '#6c757d';
         } else {
-            toggleBtn.textContent = '✉️ Subscribe to Newsletter';
+            toggleBtn.textContent = 'Subscribe to Newsletter';
             toggleBtn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
         }
         
@@ -11857,7 +11946,7 @@ async function redeemPoints() {
         updateMemberDashboard(clubManager.currentMember);
         
         showToast(
-            newStatus ? '✅ Subscribed to newsletter!' : '📧 Unsubscribed from newsletter',
+            newStatus ? 'Subscribed to newsletter!' : 'Unsubscribed from newsletter',
             'success'
         );
     } else {
@@ -11921,7 +12010,7 @@ async function redeemPoints() {
                 if (result.success) {
                     document.getElementById('voucherRedeemResult').innerHTML = `
                         <div class="success-message">
-                            <strong>✅ VOUCHER REDEEMED SUCCESSFULLY!</strong><br>
+                            <strong>VOUCHER REDEEMED SUCCESSFULLY!</strong><br>
                             Member: ${voucher.memberName} (${voucher.memberJCId})<br>
                             Discount: ${voucher.discountPercentage}%<br>
                             Value: ${voucher.pointsUsed * 50} UGX<br>
@@ -11941,7 +12030,7 @@ async function redeemPoints() {
                 } else {
                     document.getElementById('voucherRedeemResult').innerHTML = `
                         <div class="error-message">
-                            <strong>❌ REDEMPTION FAILED</strong><br>
+                            <strong>REDEMPTION FAILED</strong><br>
                             ${result.message}
                         </div>
                     `;
@@ -11950,7 +12039,7 @@ async function redeemPoints() {
             } else {
                 document.getElementById('voucherRedeemResult').innerHTML = `
                     <div class="error-message">
-                        <strong>❌ VOUCHER NOT FOUND</strong><br>
+                        <strong>VOUCHER NOT FOUND</strong><br>
                         Code: ${codeInput}
                     </div>
                 `;
@@ -12364,7 +12453,7 @@ async function saveBirthday() {
     
     // 🔒 BLOCK: If birthday already exists, refuse
     if (clubManager.currentMember && clubManager.currentMember.birthday) {
-        messageDiv.innerHTML = '<div class="error-message">🔒 Your birthday is locked. You can only set it once.</div>';
+        messageDiv.innerHTML = '<div class="error-message">Your birthday is locked. You can only set it once.</div>';
         return;
     }
     
@@ -12377,7 +12466,7 @@ async function saveBirthday() {
     const today = new Date();
     
     // Double confirm — this is permanent
-    if (!confirm("⚠️ IMPORTANT:\n\nYour birthday can only be set ONCE and CANNOT be changed later.\n\nIs " + birthday + " correct?")) {
+    if (!confirm("IMPORTANT:\n\nYour birthday can only be set ONCE and CANNOT be changed later.\n\nIs " + birthday + " correct?")) {
         messageDiv.innerHTML = '<div class="info-message">Cancelled. Birthday not saved.</div>';
         return;
     }
@@ -12397,7 +12486,7 @@ async function saveBirthday() {
             clubManager.currentMember.birthday = freshCheck.birthday;
             localStorage.setItem('jeansClubCurrentMember', JSON.stringify(clubManager.currentMember));
             updateBirthdayDisplay();
-            messageDiv.innerHTML = '<div class="error-message">🔒 Birthday is already set and locked.</div>';
+            messageDiv.innerHTML = '<div class="error-message">Birthday is already set and locked.</div>';
             return;
         }
         
@@ -12420,7 +12509,7 @@ async function saveBirthday() {
         // Update birthday display
         updateBirthdayDisplay();
         
-        messageDiv.innerHTML = '<div class="success-message">✅ Birthday saved! It is now permanently locked.</div>';
+        messageDiv.innerHTML = '<div class="success-message">Birthday saved! It is now permanently locked.</div>';
         
         // Calculate if birthday is soon
         const nextBirthday = new Date(today.getFullYear(), birthDate.getMonth(), birthDate.getDate());
@@ -12431,13 +12520,13 @@ async function saveBirthday() {
         
         if (daysUntilBirthday <= 30) {
             messageDiv.innerHTML += `<div class="info-message" style="margin-top: 10px;">
-                🎉 Only ${daysUntilBirthday} days until your birthday! We'll have a special surprise ready!
+                Only ${daysUntilBirthday} days until your birthday! We'll have a special surprise ready!
             </div>`;
         }
         
         // Send push notification
         try {
-            sendPushNotification('🎂 Birthday Locked!', 
+            sendPushNotification('Birthday Locked!', 
                 `Your birthday is now saved and can't be changed. We'll celebrate you on ${birthDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}!`);
         } catch(e) {}
         
@@ -12481,18 +12570,18 @@ function updateBirthdayDisplay() {
             <div style="background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%); padding: 15px; border-radius: 10px;">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div>
-                        <span style="font-size: 24px;">🎂</span>
+                        <span style="font-size: 24px;"></span>
                         <strong style="margin-left: 10px;">${formattedBirthday}</strong>
                     </div>
                     <div style="background: #ffc107; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: bold;">
-                        ${daysUntilBirthday === 0 ? '🎉 TODAY! 🎉' : `${daysUntilBirthday} days until birthday`}
+                        ${daysUntilBirthday === 0 ? 'TODAY! ' : `${daysUntilBirthday} days until birthday`}
                     </div>
                 </div>
                 <p style="margin: 10px 0 0 0; font-size: 12px; color: #856404;">
-                    ✨ You'll receive a special birthday reward on your special day!
+                    You'll receive a special birthday reward on your special day!
                 </p>
                 <p style="margin: 8px 0 0 0; font-size: 11px; color: #dc3545; font-weight: bold;">
-                    🔒 This birthday is locked and cannot be changed.
+                    This birthday is locked and cannot be changed.
                 </p>
             </div>
         `;
@@ -12506,13 +12595,13 @@ function updateBirthdayDisplay() {
         container.innerHTML = `
             <div style="background: #e7f3ff; padding: 15px; border-radius: 10px;">
                 <p style="margin: 0; color: #2196F3;">
-                    🎂 <strong>We'd love to celebrate your birthday!</strong><br>
-                    <small>Add your birthday to receive special rewards. ⚠️ You can only set it ONCE.</small>
+                    <strong>We'd love to celebrate your birthday!</strong><br>
+                    <small>Add your birthday to receive special rewards. You can only set it ONCE.</small>
                 </p>
             </div>
         `;
         if (birthdayBtn) {
-            birthdayBtn.textContent = '➕ Add Birthday (One-Time Only)';
+            birthdayBtn.textContent = 'Add Birthday (One-Time Only)';
             birthdayBtn.style.display = 'block';
             birthdayBtn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
         }
@@ -12558,8 +12647,8 @@ async function checkAndRewardBirthdays() {
                         })
                         .eq('jc_id', member.jc_id);
                     
-                    sendPushNotification('🎂 HAPPY BIRTHDAY!', 
-                        `🎉 ${bonusPoints} bonus points have been added to your account as a birthday gift! 🎉`);
+                    sendPushNotification('HAPPY BIRTHDAY!', 
+                        `${bonusPoints} bonus points have been added to your account as a birthday gift! `);
                     
                     console.log(`🎂 Birthday reward given to ${member.name} (${member.jc_id})`);
                 }
@@ -12600,7 +12689,7 @@ function showBirthdayPrompt() {
     
     promptDiv.innerHTML = `
         <div style="display: flex; justify-content: space-between; align-items: start;">
-            <span style="font-size: 30px;">🎂</span>
+            <span style="font-size: 30px;"></span>
             <button onclick="this.parentElement.parentElement.remove()" 
                     style="background: none; border: none; font-size: 20px; cursor: pointer;">×</button>
         </div>
@@ -12608,7 +12697,7 @@ function showBirthdayPrompt() {
         <p style="color: #666; margin-bottom: 15px;">Add your birthday to receive special surprises and bonus points on your special day!</p>
         <button onclick="this.parentElement.parentElement.remove(); showBirthdayModal();" 
                 style="background: #667eea; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; width: 100%;">
-            📅 Add My Birthday
+            Add My Birthday
         </button>
     `;
     
@@ -13099,7 +13188,7 @@ async function completeSale(transactionId) {
         }
 
         const pts = data.points_earned;
-        showToast(`✅ Sale complete! +${pts} points added!`, 'success');
+        showToast(`Sale complete! +${pts} points added!`, 'success');
 
         // tell the member's phone (short wait so the message is not cut off)
         await Promise.race([
@@ -13148,7 +13237,7 @@ function showAdminPanel(forceReload) {
     <img class="dl-logo" src="https://elijah787.github.io/jeans-club-logo.png.jpeg" alt="Jeans Club">
     <div style="display:flex;align-items:center;gap:8px;">
         <a href="https://elijah787.github.io/Jeans-Club-fixed-aligned-debugSigned.apk" id="downloadAppLink" class="dl-btn">Download the App</a>
-        <button id="closeBarBtn" title="Close">✕</button>
+        <button id="closeBarBtn" title="Close"></button>
     </div>
 </div>
 
@@ -13518,10 +13607,10 @@ setInterval(() => { if (firstName) greet(); }, 60000);
     const next=TIERS[i+1];
     const pct=next?Math.min(1,Math.max(0,(life-TIERS[i][1])/(next[1]-TIERS[i][1]))):1;
     $('nvArc').style.strokeDashoffset=314*(1-pct);
-    set('nvNext',next?(next[1]-life).toLocaleString()+' more lifetime points to '+next[0]:'Top tier reached 👑');
+    set('nvNext',next?(next[1]-life).toLocaleString()+' more lifetime points to '+next[0]:'Top tier reached ');
 
     const nb=$('newsletterToggle');
-    if(nb) nb.textContent=m.newsletterSubscribed?'📧 Unsubscribe from Newsletter':'✉️ Subscribe to Newsletter';
+    if(nb) nb.textContent=m.newsletterSubscribed?'Unsubscribe from Newsletter':'Subscribe to Newsletter';
 
     const r=$('nvRange'), can=pts>=500;
     r.min=500; r.max=Math.max(pts,500); r.disabled=!can;
@@ -13594,27 +13683,57 @@ setInterval(() => { if (firstName) greet(); }, 60000);
 })();
 </script>
 <script>
+/* ===== BACKGROUND STUDIO v2 ===== */
 (function () {
   const $ = id => document.getElementById(id);
   const CACHE = 'jcBackgroundConfig';
-  const DEFAULT = { type: 'off', urls: [], seconds: 4, dim: 35, fx: 'none', amt: 60, landing: true, dash: true, fxFrom: '', fxTo: '' };
+  const DEFAULT = { type: 'off', urls: [], mobileUrls: [], poster: '', seconds: 4, dim: 35, dimDash: 55, dashStyle: 'calm', restOnUse: true,
+                    fx: 'none', amt: 60, landing: true, dash: true, fxFrom: '', fxTo: '' };
   const KEYS = Object.keys(DEFAULT).sort();
   const st = o => JSON.stringify(o, KEYS);
   const COL = ['#d4a574', '#f3dba5', '#c4506a', '#5a8fe0', '#6fcf97', '#ffffff'];
+  let jcPaused = false, jcEl = 0, jcN = 0, jcI = 0, jcKind = '', jcGo = null;
 
-  const stage = $('bgStage'), layers = [$('bgA'), $('bgB')], vid = $('bgVideo'), dimEl = $('bgDim');
-  const cv = $('bgFx'), cx = cv.getContext('2d');
+  const stage = $('bgStage'), layers = [$('bgA'), $('bgB')], vids = [$('bgVidA'), $('bgVidB')], dimEl = $('bgDim');
+  const cv = $('bgFx'), cx = cv.getContext('2d'), landingEl = $('landing'), dashEl = $('dashboardSection');
   let cfg = Object.assign({}, DEFAULT), saved = Object.assign({}, DEFAULT);
-  let timer = null, idx = 0, front = 0, vidIdx = 0, vidErr = 0, previewing = false, creds = null;
-  let P = [], raf = 0, fxType = 'none';
+  let timer = null, front = 0, vFront = 0, bad = new Set(), ready = false, failed = false, mediaOn = false, fxActive = false;
+  let pv = '', pvLandingHidden = false, creds = null, resting = false, restT = 0, P = [], raf = 0, fxType = 'none', gen = 0;
 
-  const safeUrl = u => {
-    u = String(u || '').trim();
-    if (!u) return '';
-    if (!/^https?:\/\//i.test(u) && /^[a-z][a-z0-9+.-]*:/i.test(u)) return '';
-    return u.replace(/[\s"'()\\]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
-  };
+  /* ---------- links: fix the common mistakes, refuse web pages ---------- */
+  const PAGE_HOSTS = /(^|\.)(youtube\.com|youtu\.be|instagram\.com|tiktok\.com|facebook\.com|fb\.watch|vimeo\.com|pinterest\.com|x\.com|twitter\.com|canva\.com)$/i;
+  function fixLink(raw) {
+    let u = String(raw || '').trim(), m;
+    if (!u) return { url: '' };
+    if (!/^https?:\/\//i.test(u)) {
+      if (/^[a-z][a-z0-9+.-]*:/i.test(u)) return { url: '', err: 'Not a web link.' };
+      return { url: u };                                   // a path in your own site, e.g. videos/denim1.mp4
+    }
+    let host = '';
+    try { host = new URL(u).hostname; } catch (e) { return { url: '', err: 'Not a valid link.' }; }
+    if (PAGE_HOSTS.test(host)) return { url: '', err: 'This is a page on ' + host + ', not a file. Download the video and upload it to your site (e.g. videos/denim1.mp4).' };
+    if (/(^|\.)dropbox\.com$/i.test(host)) {
+      u = u.replace(/([?&])dl=[01]/, '$1raw=1');
+      if (!/[?&]raw=1/.test(u)) u += (u.indexOf('?') > -1 ? '&' : '?') + 'raw=1';
+      return { url: u, note: 'Dropbox link changed to a direct file link.' };
+    }
+    if (host === 'github.com' && (m = u.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/i)))
+      return { url: 'https://raw.githubusercontent.com/' + m[1] + '/' + m[2] + '/' + m[3], note: 'GitHub page link changed to the raw file.' };
+    if (host === 'drive.google.com') {
+      m = u.match(/\/d\/([\w-]+)/) || u.match(/[?&]id=([\w-]+)/);
+      if (m) return { url: 'https://drive.google.com/uc?export=download&id=' + m[1], warn: 'Google Drive is slow and can stop serving the file. Your site\'s videos folder is safer.' };
+      return { url: '', err: 'Could not read this Google Drive link.' };
+    }
+    return { url: u };
+  }
+  const safe = u => String(u || '').replace(/[\s"'()\\]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
+  const clean = arr => (arr || []).map(x => fixLink(x).url).filter(Boolean).map(safe);
 
+  function lite() {
+    try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return true; } catch (e) {}
+    const c = navigator.connection;
+    return !!(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')));
+  }
   function fxOn(c) {
     if (!c.fx || c.fx === 'none') return false;
     const d = new Date();
@@ -13624,70 +13743,187 @@ setInterval(() => { if (firstName) greet(); }, 60000);
     return true;
   }
 
-  /* ---------- apply a config to the page ---------- */
-  function apply(c, force) {
+  /* ---------- apply a config ---------- */
+  function apply(c, isPreview) {
     cfg = Object.assign({}, DEFAULT, c || {});
-    if (!force) saved = Object.assign({}, cfg);
+    if (!isPreview) saved = Object.assign({}, cfg);
+    stopMedia();
+    gen++; ready = false; failed = false; bad = new Set(); front = 0; vFront = 0;
+    const small = innerWidth < 700;
+    let urls = clean(small && cfg.mobileUrls && cfg.mobileUrls.length ? cfg.mobileUrls : cfg.urls);
+    let type = cfg.type;
+    const poster = clean([cfg.poster])[0] || '';
+    if (type === 'video' && lite()) { if (poster) { type = 'photo'; urls = [poster]; } else urls = []; }
+    mediaOn = type !== 'off' && urls.length > 0;
+    if (mediaOn) { type === 'video' ? startVideo(urls, poster) : startImages(urls, type); }
+    fxActive = fxOn(cfg);
+    initFx(fxActive);
+    update();
+  }
 
+  function stopMedia() {
     clearInterval(timer); timer = null;
-    vid.onended = null; vid.onerror = null; vid.pause(); vid.removeAttribute('src'); vid.load(); vid.style.opacity = 0;
-    layers.forEach(l => { l.style.opacity = 0; });
-
-    const urls = (cfg.urls || []).map(safeUrl).filter(Boolean);
-    const media = cfg.type !== 'off' && urls.length > 0;
-    const fx = fxOn(cfg);
-    const L = force || cfg.landing, D = force || cfg.dash;
-
-    stage.dataset.landing = media && L ? 1 : 0;
-    stage.dataset.dash = media && D ? 1 : 0;
-    cv.dataset.landing = fx && L ? 1 : 0;
-    cv.dataset.dash = fx && D ? 1 : 0;
-    dimEl.style.opacity = (cfg.dim || 0) / 100;
-
-    if (media) { cfg.type === 'video' ? startVideo(urls) : startImages(urls); }
-    initFx(fx);
+    vids.forEach(v => {
+      v.onended = v.onerror = v.onplaying = v.onloadeddata = null;
+      v.pause(); v.removeAttribute('src'); v.removeAttribute('poster');
+      try { v.load(); } catch (e) {}
+      v.style.opacity = 0;
+    });
+    layers.forEach(l => { l.style.opacity = 0; l.style.backgroundImage = ''; l.classList.remove('kb'); });
+    jcN = 0; jcI = 0; jcEl = 0; jcKind = ''; jcGo = null;
   }
+  function markReady(g) { if (g === gen && !ready) { ready = true; update(); } }
+  function allBad(g) { if (g === gen) { failed = true; update(); console.warn('Background: no link could be loaded, using the default look'); } }
 
-  function showImg(u) {
-    const n = layers[1 - front], o = layers[front];
-    n.style.backgroundImage = 'url("' + u + '")';
-    n.style.opacity = 1; o.style.opacity = 0; front = 1 - front;
-  }
-
-  function startImages(urls) {
-    urls.forEach(u => { const i = new Image(); i.src = u; });
-    idx = 0; showImg(urls[0]);
-    if (cfg.type === 'slide' && urls.length > 1) {
-      timer = setInterval(() => { idx = (idx + 1) % urls.length; showImg(urls[idx]); }, Math.max(2, cfg.seconds || 4) * 1000);
+  function startImages(urls, type) {
+    const g = gen; let i = 0;
+    jcKind = 'image'; jcN = urls.length;
+    layers.forEach(l => l.classList.add('kb'));
+    const show = u => {
+      const im = new Image();
+      im.onload = () => {
+        if (g !== gen) return;
+        const n = layers[1 - front], o = layers[front];
+        n.style.backgroundImage = 'url("' + u + '")'; n.style.opacity = 1; o.style.opacity = 0; front = 1 - front;
+        jcI = urls.indexOf(u); jcEl = 0;
+        markReady(g);
+      };
+      im.onerror = () => {
+        if (g !== gen) return;
+        bad.add(u);
+        if (bad.size >= urls.length) return allBad(g);
+        i = (i + 1) % urls.length; show(urls[i]);
+      };
+      im.src = u;
+    };
+    show(urls[0]);
+    if (type === 'slide' && urls.length > 1) {
+      jcGo = k => { i = k; jcEl = 0; show(urls[i]); };
+      timer = setInterval(() => {
+        if (document.hidden || stillNow() || jcPaused || bad.size >= urls.length) return;
+        jcEl += 100;
+        if (jcEl < Math.max(2, cfg.seconds || 4) * 1000) return;
+        jcEl = 0;
+        do { i = (i + 1) % urls.length; } while (bad.has(urls[i]));
+        show(urls[i]);
+      }, 100);
     }
   }
 
-  function startVideo(urls) {
-    if (navigator.connection && navigator.connection.saveData) return;
-    vidIdx = 0; vidErr = 0; vid.muted = true; vid.loop = urls.length === 1;
-    const play = () => {
-      vid.src = urls[vidIdx]; vid.style.opacity = 1;
-      const p = vid.play(); if (p && p.catch) p.catch(() => {});
+  function startVideo(urls, poster) {
+    const g = gen; let vi = 0;
+    jcKind = 'video'; jcN = urls.length;
+    vids.forEach(v => { v.muted = true; v.defaultMuted = true; v.playsInline = true; if (poster) v.poster = poster; });
+    const load = k => {
+      const n = vids[1 - vFront], o = vids[vFront];
+      n.loop = urls.length === 1;
+      n.onloadeddata = () => {
+        if (g !== gen) return;
+        if (!ready) { n.style.opacity = 1; o.style.opacity = 0; vFront = vids.indexOf(n); }
+        markReady(g);
+      };
+      n.onplaying = () => {
+        if (g !== gen || vids[vFront] === n) return;
+        n.style.opacity = 1; o.style.opacity = 0; vFront = vids.indexOf(n);
+        setTimeout(() => { if (vids[vFront] !== o) { o.pause(); } }, 1200);
+      };
+      n.onended = () => { if (g === gen) next(); };
+      n.onerror = () => {
+        if (g !== gen) return;
+        bad.add(urls[k]);
+        if (bad.size >= urls.length) return allBad(g);
+        setTimeout(next, 300);
+      };
+      n.src = urls[k];
+      jcI = k;
+      n.playbackRate = 1;
+      const p = n.play(); if (p && p.catch) p.catch(() => {});
     };
-    vid.onended = () => { vidIdx = (vidIdx + 1) % urls.length; play(); };
-    vid.onerror = () => {
-      if (urls.length > 1 && ++vidErr <= urls.length) { vidIdx = (vidIdx + 1) % urls.length; setTimeout(play, 400); }
+    const next = () => {
+      if (urls.length === 1 || bad.size >= urls.length) return;
+      do { vi = (vi + 1) % urls.length; } while (bad.has(urls[vi]));
+      load(vi);
     };
-    play();
+    jcGo = k => { vi = k; load(k); };
+    load(0);
   }
 
-  /* pause the video whenever the background is not on screen */
-  setInterval(() => {
-    if (cfg.type !== 'video' || !vid.getAttribute('src')) return;
-    const visible = stage.offsetWidth > 0;
-    if (visible && vid.paused) { const p = vid.play(); if (p && p.catch) p.catch(() => {}); }
-    if (!visible && !vid.paused) vid.pause();
-  }, 1500);
+  /* ---------- story lines for the landing page ---------- */
+  const jcFrontVid = () => vids.find(v => v.getAttribute('src') && v.style.opacity === '1') || vids[vFront];
+  window.jcBg = {
+    info() {
+      const v = jcFrontVid();
+      const p = jcKind === 'video' ? (v && v.duration ? v.currentTime / v.duration : 0)
+                                   : jcEl / (Math.max(2, cfg.seconds || 4) * 1000);
+      return { n: mediaOn ? jcN : 0, i: jcI, kind: jcKind, paused: jcPaused, p: Math.max(0, Math.min(1, p)),
+               on: stage.classList.contains('on') };
+    },
+    pause() { jcPaused = true; if (jcKind === 'video') { const v = jcFrontVid(); if (v) v.pause(); } },
+    resume() { jcPaused = false; if (jcKind === 'video') { const v = jcFrontVid(); if (v) { const q = v.play(); if (q && q.catch) q.catch(() => {}); } } },
+    go(k) { if (jcGo) { jcGo(k); if (jcPaused) setTimeout(() => this.pause(), 300); } }
+  };
 
-  /* ---------- seasonal effects ---------- */
+  /* ---------- which screen is showing, and placing the background ---------- */
+  function screenNow() {
+    if (pv) return pv;
+    if (landingEl && !landingEl.classList.contains('hidden') && getComputedStyle(landingEl).display !== 'none') return 'landing';
+    if (dashEl && !dashEl.classList.contains('hidden') && dashEl.getClientRects().length) return 'dash';
+    return '';
+  }
+  function stillNow() { return document.body.dataset.bgScreen === 'dash' && cfg.dashStyle === 'still'; }
+
+  function update() {
+    const b = document.body, scr = screenNow();
+    if (b.dataset.bgScreen !== scr) b.dataset.bgScreen = scr;
+    const want = pv ? true : scr === 'landing' ? !!cfg.landing : scr === 'dash' ? !!cfg.dash : false;
+    const showMedia = want && mediaOn && ready && !failed;
+
+    // landing: background lives inside the landing page, under its text and buttons
+    // everywhere else: behind all page content
+    if (scr === 'landing' && landingEl) {
+      const lpIn = landingEl.querySelector('.lp-in');
+      if (stage.parentNode !== landingEl) { landingEl.insertBefore(stage, lpIn); landingEl.insertBefore(cv, lpIn); }
+    } else if (stage.parentNode !== b) {
+      b.insertBefore(cv, b.firstChild); b.insertBefore(stage, b.firstChild);
+    }
+
+    stage.classList.toggle('on', showMedia);
+    cv.classList.toggle('on', want && fxActive);
+    stage.dataset.mode = scr === 'dash' ? (cfg.dashStyle || 'calm') : 'full';
+    b.classList.toggle('bg-media', showMedia);
+    b.classList.toggle('bg-loading', want && mediaOn && !ready && !failed);
+
+    const calmNow = resting && scr === 'dash';
+    const base = (scr === 'dash' ? cfg.dimDash : cfg.dim) || 0;
+    dimEl.style.opacity = Math.min(0.92, base / 100 + (calmNow ? 0.15 : 0));
+    cv.classList.toggle('rest', calmNow);
+
+    const v = vids[vFront];
+    const shouldPlay = showMedia && !document.hidden && !stillNow();
+    vids.forEach(x => {
+      x.playbackRate = calmNow ? 0.35 : 1;
+      if (x !== v || !x.getAttribute('src')) return;
+      if (shouldPlay && x.paused) { const p = x.play(); if (p && p.catch) p.catch(() => {}); }
+      if (!shouldPlay && !x.paused) x.pause();
+    });
+  }
+
+  const mo = new MutationObserver(update);
+  [landingEl, dashEl].forEach(el => el && mo.observe(el, { attributes: true, attributeFilter: ['class', 'style'] }));
+  setInterval(update, 1500);
+
+  /* calm down while a member is using the dashboard */
+  const poke = () => {
+    if (!cfg.restOnUse || document.body.dataset.bgScreen !== 'dash') return;
+    if (!resting) { resting = true; update(); }
+    clearTimeout(restT);
+    restT = setTimeout(() => { resting = false; update(); }, 6000);
+  };
+  ['scroll', 'wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(e => addEventListener(e, poke, { passive: true, capture: true }));
+
+  /* ---------- seasonal effects (drawn behind content) ---------- */
   function size() { cv.width = innerWidth; cv.height = innerHeight; }
   addEventListener('resize', size);
-
   function mk(type, W, H) {
     const r = Math.random;
     if (type === 'snow') return { x: r() * W, y: r() * H, r: 1 + r() * 2.6, s: .5 + r() * 1.4, d: r() * 6 };
@@ -13695,7 +13931,6 @@ setInterval(() => { if (firstName) greet(); }, 60000);
     if (type === 'fire') return { x: r() * W, y: r() * H, r: 1 + r() * 2.2, s: .15 + r() * .4, d: r() * 6 };
     return { x: r() * W, y: H + r() * H * .6, r: 7 + r() * 9, s: .3 + r() * .6, d: r() * 6 };
   }
-
   function initFx(on) {
     cancelAnimationFrame(raf); P = [];
     size(); cx.clearRect(0, 0, cv.width, cv.height);
@@ -13707,29 +13942,28 @@ setInterval(() => { if (firstName) greet(); }, 60000);
     for (let i = 0; i < n; i++) P.push(mk(fxType, cv.width, cv.height));
     raf = requestAnimationFrame(loop);
   }
-
   function loop(t) {
     raf = requestAnimationFrame(loop);
     if (!cv.offsetWidth) return;
-    const W = cv.width, H = cv.height;
+    const W = cv.width, H = cv.height, slow = cv.classList.contains('rest') ? .35 : 1;
     cx.clearRect(0, 0, W, H);
     for (const p of P) {
       if (fxType === 'snow') {
-        p.y += p.s; p.x += Math.sin(t / 900 + p.d) * .5;
+        p.y += p.s * slow; p.x += Math.sin(t / 900 + p.d) * .5;
         cx.fillStyle = 'rgba(255,255,255,.85)'; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill();
         if (p.y > H + 6) { p.y = -6; p.x = Math.random() * W; }
       } else if (fxType === 'confetti') {
-        p.y += p.s; p.x += Math.sin(t / 500 + p.d);
+        p.y += p.s * slow; p.x += Math.sin(t / 500 + p.d);
         cx.save(); cx.translate(p.x, p.y); cx.rotate(t / 400 + p.a);
         cx.fillStyle = p.c; cx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); cx.restore();
         if (p.y > H + 10) { p.y = -10; p.x = Math.random() * W; }
       } else if (fxType === 'fire') {
-        p.y -= p.s; p.x += Math.sin(t / 700 + p.d) * .5;
+        p.y -= p.s * slow; p.x += Math.sin(t / 700 + p.d) * .5;
         cx.globalAlpha = .3 + .7 * Math.abs(Math.sin(t / 600 + p.d));
         cx.fillStyle = '#f3dba5'; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill(); cx.globalAlpha = 1;
         if (p.y < -6) { p.y = H + 6; p.x = Math.random() * W; }
       } else {
-        p.y -= p.s; p.x += Math.sin(t / 1200 + p.d) * .4;
+        p.y -= p.s * slow; p.x += Math.sin(t / 1200 + p.d) * .4;
         cx.fillStyle = 'rgba(255,176,70,.9)'; cx.beginPath(); cx.ellipse(p.x, p.y, p.r * .75, p.r, 0, 0, 6.283); cx.fill();
         cx.fillStyle = 'rgba(255,236,170,.9)'; cx.beginPath(); cx.ellipse(p.x, p.y + p.r * .2, p.r * .35, p.r * .5, 0, 0, 6.283); cx.fill();
         if (p.y < -p.r * 2) { p.y = H + p.r * 2; p.x = Math.random() * W; }
@@ -13739,7 +13973,7 @@ setInterval(() => { if (firstName) greet(); }, 60000);
 
   /* ---------- load the saved setting ---------- */
   async function fetchRemote() {
-    if (previewing || !window.supabaseDbInstance) return;
+    if (pv || !window.supabaseDbInstance) return;
     try {
       const { data, error } = await window.supabaseDbInstance.supabase
         .from('site_settings').select('value').eq('key', 'background').maybeSingle();
@@ -13749,36 +13983,47 @@ setInterval(() => { if (firstName) greet(); }, 60000);
       if (st(remote) !== st(saved)) apply(remote);
     } catch (e) { console.warn('Background load failed', e); }
   }
-
-  try { const c = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (c) apply(c); } catch (e) {}
+  try { const c = JSON.parse(localStorage.getItem(CACHE) || 'null'); apply(c || DEFAULT); } catch (e) { apply(DEFAULT); }
   let tries = 0;
   const wait = setInterval(() => {
     if (window.supabaseDbInstance) { clearInterval(wait); fetchRemote(); }
     else if (++tries > 40) clearInterval(wait);
   }, 300);
   setInterval(fetchRemote, 300000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchRemote(); });
+  document.addEventListener('visibilitychange', () => { update(); if (!document.hidden) fetchRemote(); });
 
   /* ---------- admin Studio ---------- */
+  const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
   function fillForm(c) {
     c = Object.assign({}, DEFAULT, c || {});
     $('bgType').value = c.type;
     $('bgUrls').value = (c.urls || []).join('\n');
+    $('bgMobile').value = (c.mobileUrls || []).join('\n');
+    $('bgPoster').value = c.poster || '';
     $('bgSecs').value = c.seconds || 4;
     $('bgDimR').value = c.dim; $('bgDimV').textContent = c.dim;
+    $('bgDimD').value = c.dimDash; $('bgDimDV').textContent = c.dimDash;
+    const r = document.querySelector('input[name=bgDS][value="' + (c.dashStyle || 'calm') + '"]'); if (r) r.checked = true;
+    $('bgRest').checked = !!c.restOnUse;
     $('bgFxSel').value = c.fx;
     $('bgAmt').value = c.amt; $('bgAmtV').textContent = c.amt;
     $('bgFrom').value = c.fxFrom || ''; $('bgTo').value = c.fxTo || '';
     $('bgOnL').checked = !!c.landing; $('bgOnD').checked = !!c.dash;
+    $('bgCheck').textContent = '';
     bgTypeChanged();
   }
-
   function readForm() {
+    const ds = document.querySelector('input[name=bgDS]:checked');
     return {
       type: $('bgType').value,
-      urls: $('bgUrls').value.split('\n').map(s => s.trim()).filter(Boolean),
+      urls: lines($('bgUrls').value),
+      mobileUrls: $('bgType').value === 'video' ? lines($('bgMobile').value) : [],
+      poster: $('bgType').value === 'video' ? $('bgPoster').value.trim() : '',
       seconds: +$('bgSecs').value || 4,
       dim: +$('bgDimR').value,
+      dimDash: +$('bgDimD').value,
+      dashStyle: ds ? ds.value : 'calm',
+      restOnUse: $('bgRest').checked,
       fx: $('bgFxSel').value,
       amt: +$('bgAmt').value,
       landing: $('bgOnL').checked,
@@ -13787,16 +14032,77 @@ setInterval(() => { if (firstName) greet(); }, 60000);
       fxTo: $('bgTo').value
     };
   }
+  const withFixedLinks = c => Object.assign({}, c, {
+    urls: c.urls.map(x => fixLink(x).url).filter(Boolean),
+    mobileUrls: c.mobileUrls.map(x => fixLink(x).url).filter(Boolean),
+    poster: fixLink(c.poster).url || ''
+  });
 
   window.bgTypeChanged = function () {
     const t = $('bgType').value;
     $('bgSecsWrap').classList.toggle('hidden', t !== 'slide');
+    $('bgVidExtra').classList.toggle('hidden', t !== 'video');
     $('bgUrls').disabled = t === 'off';
     $('bgUrlsLabel').textContent =
       t === 'photo' ? 'Photo link (one link)' :
       t === 'slide' ? 'Slide links (one per line)' :
-      t === 'video' ? 'Video links (one per line, played in a loop)' : 'Links';
+      t === 'video' ? 'Video links (one per line, they play one after another)' : 'Links';
   };
+
+  function testLink(u, kind) {
+    return new Promise(res => {
+      let done = false;
+      const fin = r => { if (done) return; done = true; clearTimeout(t); res(r); };
+      const t = setTimeout(() => fin({ ok: false, msg: 'Took longer than 15 seconds to start. The file may be too big or the host too slow.' }), 15000);
+      if (kind === 'video') {
+        const v = document.createElement('video');
+        v.muted = true; v.preload = 'metadata';
+        v.onloadedmetadata = () => {
+          const w = v.videoWidth, h = v.videoHeight, d = Math.round(v.duration || 0);
+          if (!w) return fin({ ok: false, msg: 'This file has no picture.' });
+          fin({ ok: true, msg: w + '×' + h + (d ? ', ' + d + ' seconds' : ''),
+                warn: (w > 1920 || h > 1920) ? 'Very large picture. 720p plays smoother on phones.' : (d > 60 ? 'Long video. 10 to 20 seconds loads faster.' : '') });
+          v.removeAttribute('src'); v.load();
+        };
+        v.onerror = () => fin({ ok: false, msg: 'Cannot play this. It must be a direct .mp4 (H.264) or .webm file that the host allows other sites to use.' });
+        v.src = u;
+      } else {
+        const im = new Image();
+        im.onload = () => fin({ ok: true, msg: im.naturalWidth + '×' + im.naturalHeight, warn: im.naturalWidth > 3200 ? 'Large photo. About 1920 px wide loads faster.' : '' });
+        im.onerror = () => fin({ ok: false, msg: 'Cannot load this image. Use a direct .jpg, .png or .webp link.' });
+        im.src = u;
+      }
+    });
+  }
+
+  async function checkAll(c) {
+    const out = $('bgCheck'); out.textContent = '';
+    if (c.type === 'off') return true;
+    const kind = c.type === 'video' ? 'video' : 'image';
+    const groups = [['', c.urls, kind], ['Phone: ', c.mobileUrls, kind], ['Still: ', c.poster ? [c.poster] : [], 'image']];
+    const note = document.createElement('div'); note.textContent = 'Checking links…'; out.appendChild(note);
+    let ok = true, any = false;
+    for (const [label, arr, k] of groups) {
+      for (const raw of arr) {
+        any = true;
+        const f = fixLink(raw);
+        const r = f.err ? { ok: false, msg: f.err } : await testLink(safe(f.url), k);
+        const warn = r.ok && (r.warn || f.warn || f.note);
+        if (!r.ok) ok = false;
+        const row = document.createElement('div');
+        row.className = 'ck ' + (!r.ok ? 'bad' : warn ? 'warn' : 'ok');
+        const i = document.createElement('i'); i.textContent = r.ok ? '' : '';
+        const body = document.createElement('div');
+        body.textContent = label + raw;
+        const sm = document.createElement('small');
+        sm.textContent = [r.msg, r.warn, f.warn, f.note].filter(Boolean).join(' · ');
+        body.appendChild(sm); row.append(i, body); out.appendChild(row);
+      }
+    }
+    note.textContent = !any ? 'Add at least one link.' : ok ? 'All links work.' : 'Fix or remove the links marked .';
+    return ok && any;
+  }
+  window.bgCheckLinks = () => checkAll(readForm());
 
   window.showBackgroundStudio = function () {
     if (!clubManager || !clubManager.isAdmin) { showToast('Staff only', 'error'); return; }
@@ -13806,25 +14112,39 @@ setInterval(() => { if (firstName) greet(); }, 60000);
     window.scrollTo(0, 0);
   };
 
-  window.bgPreview = function () {
-    previewing = true;
-    document.body.classList.add('bg-preview');
-    $('bgPreviewBar').style.display = 'flex';
-    apply(readForm(), true);
+  window.bgPreview = function (which) {
+    if (pv) bgClosePreview();
+    pv = which === 'dash' ? 'dash' : 'landing';
+    document.body.classList.add('bg-preview', 'bg-pv-' + pv);
+    if (pv === 'landing' && landingEl) {
+      pvLandingHidden = landingEl.classList.contains('hidden');
+      landingEl.classList.remove('hidden');
+      landingEl.style.pointerEvents = 'none';
+    }
+    $('bgPvMock').style.display = pv === 'dash' ? 'block' : 'none';
+    $('bgPvBar').style.display = 'flex';
+    apply(withFixedLinks(readForm()), true);
   };
-
   window.bgClosePreview = function () {
-    previewing = false;
-    document.body.classList.remove('bg-preview');
-    $('bgPreviewBar').style.display = 'none';
+    if (pv === 'landing' && landingEl) {
+      if (pvLandingHidden) landingEl.classList.add('hidden');
+      landingEl.style.pointerEvents = '';
+    }
+    document.body.classList.remove('bg-preview', 'bg-pv-landing', 'bg-pv-dash');
+    pv = ''; resting = false;
+    $('bgPvBar').style.display = 'none';
     apply(saved);
   };
 
   window.bgReset = function () { fillForm(DEFAULT); showToast('Reset. Tap Save and publish to apply.', 'info'); };
 
   window.bgSave = async function () {
-    const c = readForm();
-    if (c.type !== 'off' && !c.urls.length) { showToast('Add at least one link', 'error'); return; }
+    const form = readForm();
+    if (form.type !== 'off') {
+      showToast('Checking links…', 'info');
+      if (!(await checkAll(form))) { showToast('Not saved: fix the links marked first', 'error'); return; }
+    }
+    const c = withFixedLinks(form);
     if (!creds) {
       const u = prompt('Admin ID:'); if (!u) return;
       const p = prompt('Admin password:'); if (!p) return;
@@ -13839,7 +14159,7 @@ setInterval(() => { if (firstName) greet(); }, 60000);
         return;
       }
       localStorage.setItem(CACHE, JSON.stringify(c));
-      if (previewing) { previewing = false; document.body.classList.remove('bg-preview'); $('bgPreviewBar').style.display = 'none'; }
+      if (pv) bgClosePreview();
       apply(c);
       showToast('Background saved. Live for everyone.', 'success');
     } catch (e) {
@@ -13935,7 +14255,7 @@ function showTransactionCancelled(message) {
     o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20001;';
     o.innerHTML = `
         <div style="background:#14141f;border:2px solid #dc3545;border-radius:18px;padding:32px 24px;max-width:360px;width:100%;text-align:center;color:#f7f3ec;">
-            <div style="font-size:54px;margin-bottom:10px;">✖</div>
+            <div style="font-size:54px;margin-bottom:10px;"></div>
             <h2 style="color:#ff9aa5;margin:0 0 10px;display:block;text-align:center;">Transaction Cancelled</h2>
             <p class="txn-cancel-msg" style="margin:0 0 22px;line-height:1.5;"></p>
             <button class="btn" style="width:100%;">OK</button>
@@ -13956,5 +14276,861 @@ document.addEventListener('visibilitychange', async () => {
     } catch (e) {}
 });
 </script>
+<style>
+/* busy buttons: dimmed, with a small spinner, cannot be tapped again */
+.jc-busy{opacity:.65;pointer-events:none;position:relative}
+.jc-busy::after{content:"";position:absolute;right:14px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:jcspin .7s linear infinite}
+</style>
+<script>
+(function () {
+  /* ---------- one tap, one action ---------- */
+  const lastTap = new WeakMap();
+  let tapped = null, tappedAt = 0;
+  document.addEventListener('click', e => {
+    const el = e.target.closest && e.target.closest('button, .btn, [onclick], a[href^="#"]');
+    if (!el) return;
+    if (el.tagName === 'LABEL' || (e.target.tagName === 'INPUT' && /^(file|checkbox|radio)$/i.test(e.target.type))) return;   // a label passes its tap on to its input: never block that
+    const now = Date.now();
+    if (el.dataset.jcBusy === '1' || now - (lastTap.get(el) || 0) < 700) {
+      e.stopImmediatePropagation(); e.preventDefault(); return;
+    }
+    lastTap.set(el, now); tapped = el; tappedAt = now;
+  }, true);
+
+  function lockWhile(run) {
+    const btn = (tapped && Date.now() - tappedAt < 1500) ? tapped : null;
+    if (btn) { btn.dataset.jcBusy = '1'; btn.classList.add('jc-busy'); btn.setAttribute('aria-busy', 'true'); }
+    let p;
+    try { p = Promise.resolve(run()); } catch (err) { p = Promise.reject(err); }
+    return p.finally(() => {
+      if (btn) { delete btn.dataset.jcBusy; btn.classList.remove('jc-busy'); btn.removeAttribute('aria-busy'); }
+    });
+  }
+  function guardGlobal(name) {
+    const fn = window[name];
+    if (typeof fn !== 'function' || fn.__jcGuard) return;
+    let running = null;
+    const g = function () {
+      if (running) return running;
+      const args = arguments, self = this;
+      running = lockWhile(() => fn.apply(self, args)).finally(() => { running = null; });
+      return running;
+    };
+    g.__jcGuard = true;
+    window[name] = g;
+  }
+  function guardMethod(proto, name) {
+    const fn = proto && proto[name];
+    if (typeof fn !== 'function' || fn.__jcGuard) return;
+    const busy = new WeakMap();
+    const g = function () {
+      if (busy.get(this)) return busy.get(this);
+      const args = arguments, self = this;
+      const p = lockWhile(() => fn.apply(self, args)).finally(() => busy.delete(self));
+      busy.set(this, p);
+      return p;
+    };
+    g.__jcGuard = true;
+    proto[name] = g;
+  }
+  ['completeSale', 'memberConfirmPayment', 'applyVoucher', 'removeVoucher', 'startTransactionWithMember',
+   'redeemPoints', 'requestPasswordReset', 'executePasswordReset', 'recoverJCId', 'sendNewsletter',
+   'saveBirthday', 'bgSave', 'sendToMemberForConfirmation', 'explicitCancelTransaction', 'processVoucherScan',
+   'toggleNewsletter', 'togglePushNotifications'].forEach(guardGlobal);
+  const CMp = typeof ClubManager !== 'undefined' ? ClubManager.prototype : null;
+  ['loginWithJCId', 'signUpWithEmail', 'addPurchase', 'requestPasswordReset', 'executePasswordReset']
+    .forEach(n => guardMethod(CMp, n));
+  if (typeof VoucherSystem !== 'undefined') guardMethod(VoucherSystem.prototype, 'createVoucher');
+  window.jcGuardGlobal = guardGlobal;
+})();
+</script>
+<style>
+/* ================= JEANS CLUB phase 5: redesign ================= */
+/* ---------- while the background loads: calm dark, not the default look ---------- */
+body.bg-loading #landing>.lp-bg{opacity:0!important}
+body.bg-loading #landing{background:#0b0b14}
+body.bg-loading[data-bg-screen=dash]{background:var(--jc-bg)!important}
+
+/* ---------- opening ---------- */
+#jcIntro{position:fixed;inset:0;z-index:9990;background:#0b0b14;color:#f7f3ec;display:flex;flex-direction:column;justify-content:space-between;padding:calc(28px + env(safe-area-inset-top,0px)) 24px calc(32px + env(safe-area-inset-bottom,0px));font-family:Inter,Helvetica,Arial,sans-serif;transition:opacity 1s ease,visibility 1s}
+#jcIntro.done{opacity:0;visibility:hidden}
+#jcIntro .ji-top{display:flex;justify-content:space-between;align-items:center}
+#jcIntro .ji-brand{font:400 20px 'Playfair Display',Georgia,serif;letter-spacing:.02em}
+#jcIntro .ji-skip{background:none;border:0;color:#b9b2a6;font:500 12px Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;min-height:44px;padding:0 4px;cursor:pointer;width:auto}
+#jcIntro .ji-we{font-size:14px;letter-spacing:.24em;text-transform:uppercase;color:#d4a574;margin-bottom:10px}
+#jcIntro .ji-word{font:400 clamp(46px,13vw,76px)/1.04 'Playfair Display',Georgia,serif;letter-spacing:-.01em;min-height:2.1em}
+#jcIntro .ji-word span{display:inline-block;white-space:pre;opacity:0;animation:jiVeil .9s cubic-bezier(.22,.61,.36,1) forwards}
+@keyframes jiVeil{0%{opacity:0;filter:blur(10px);transform:translateY(.18em)}100%{opacity:1;filter:blur(0);transform:none}}
+#jcIntro .ji-bot{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+#jcIntro .ji-line{font-size:12px;color:#b9b2a6;max-width:190px;line-height:1.5}
+#jcIntro .ji-count{font:400 64px/1 'Playfair Display',Georgia,serif;font-variant-numeric:tabular-nums}
+
+/* ---------- landing: hero over the stories, sections below ---------- */
+#landing:not(.hidden){display:block!important}#landing.hidden{display:none!important}#landing{overflow-y:auto;padding:0!important;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#landing::-webkit-scrollbar{display:none}
+#landing>.lp-bg{position:absolute;inset:0;height:100svh}
+#landing .lp-in{min-height:100svh;max-width:none;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;padding:120px 24px calc(30px + env(safe-area-inset-bottom,0px))}
+#landing .lp-in>*{max-width:460px;width:100%;margin-left:auto;margin-right:auto}
+#landing .lp-hero{background:none;-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:currentColor;color:#f7f3ec;font-style:normal;font-size:clamp(40px,11vw,60px);letter-spacing:-.01em}
+#landing .lp-kick{color:#f3dba5;letter-spacing:.24em;font-size:11px}
+#landing .lp-lead{color:#e6e0d6;font-size:15px;line-height:1.55}
+#landing .lp-acts{display:flex;gap:10px;align-items:center}
+#landing .lp-acts .lp-btn{flex:1;margin:0;padding:0;height:50px;border-radius:25px;font:600 15px Inter,sans-serif;letter-spacing:0;box-shadow:none}
+#landing .lp-btn.gold{background:#f7f3ec;color:#0b0b14}
+#landing .lp-btn.ghost{background:rgba(11,11,20,.25);border:1px solid rgba(247,243,236,.7);color:#f7f3ec}
+.jc-round{width:50px;height:50px;flex:none;border-radius:25px;border:1px solid rgba(247,243,236,.45);background:rgba(11,11,20,.3);color:#f7f3ec;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.jc-round svg{width:18px;height:18px}
+#lpTop{position:absolute;z-index:4;top:calc(env(safe-area-inset-top,0px) + 42px);left:20px;right:14px;display:flex;align-items:center;justify-content:space-between;color:#f7f3ec}
+#lpTop .lp-brand{font:400 22px 'Playfair Display',Georgia,serif;letter-spacing:.14em}
+#lpTop .jc-round{width:44px;height:44px}
+#lpBars{position:absolute;z-index:4;top:calc(env(safe-area-inset-top,0px) + 12px);left:16px;right:16px;display:none;gap:6px}
+#lpBars.on{display:flex}
+#lpBars button{flex:1;height:22px;padding:10px 0;border:0;background:none;cursor:pointer;width:auto;min-width:0}
+#lpBars i{display:block;height:2px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+#lpBars b{display:block;height:2px;width:0;background:#f7f3ec}
+.lp-more{position:relative;z-index:3;background:var(--jc-bg);color:var(--jc-ink);padding:48px 24px calc(110px + env(safe-area-inset-bottom,0px));font-family:Inter,Helvetica,Arial,sans-serif}
+.lp-more>div{max-width:560px;margin:0 auto}
+.lp-more .lm-n{font-size:12px;letter-spacing:.22em;color:var(--jc-acc)}
+.lp-more h2{margin:8px 0;font:400 30px/1.12 'Playfair Display',Georgia,serif;color:var(--jc-ink)}
+.lp-more p{margin:0;font-size:15px;line-height:1.6;color:var(--jc-mut)}
+.lp-more hr{border:0;height:1px;background:var(--jc-line);margin:34px 0}
+.lp-more .lm-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:10px;background:none;border:0;padding:0;width:auto;font:500 15px Inter,sans-serif;color:var(--jc-acc);cursor:pointer}
+.lp-more footer{border-top:1px solid var(--jc-line);margin-top:40px;padding-top:24px;display:flex;flex-direction:column;gap:14px}
+.lp-more footer .lm-place{font:400 18px 'Playfair Display',Georgia,serif;color:var(--jc-ink)}
+.lp-more footer a{color:var(--jc-mut);font-size:14px;text-decoration:none}
+.jc-seg{display:inline-flex;gap:4px;padding:4px;border-radius:24px;border:1px solid var(--jc-line);width:fit-content}
+.jc-seg button{height:36px;padding:0 16px;border-radius:18px;border:0;background:transparent;color:var(--jc-ink);font:500 13px Inter,sans-serif;cursor:pointer;width:auto;margin:0}
+.jc-seg button[aria-pressed=true]{background:var(--jc-ink);color:var(--jc-bg)}
+/* the OR line between the form and Google: same look in both themes */
+:is(#signupSection,#loginSection) div[style*="line-height: 0.1em"]{border:0!important;display:flex;align-items:center;gap:14px;line-height:1!important;margin:14px 0 18px!important}
+:is(#signupSection,#loginSection) div[style*="line-height: 0.1em"]::before,:is(#signupSection,#loginSection) div[style*="line-height: 0.1em"]::after{content:"";flex:1;height:1px;background:var(--line,rgba(255,255,255,.16))}
+:is(#signupSection,#loginSection) div[style*="line-height: 0.1em"]>span{background:none!important;color:var(--mut,#b9b2a6)!important;padding:0!important;font:600 11px Inter,sans-serif!important;letter-spacing:.24em;box-shadow:none!important;border:0!important}
+.google-signin-button,.google-login-button{display:flex;justify-content:center;min-height:44px}
+:root{--jc-bg:#0b0b14;--jc-ink:#f7f3ec;--jc-mut:#b9b2a6;--jc-line:rgba(247,243,236,.16);--jc-acc:#d4a574}
+
+/* ---------- words that rise into view as you scroll (Mercedes-Benz style) ---------- */
+.jc-rv{opacity:0;transform:translateY(26px);transition:opacity 1.2s cubic-bezier(.22,.61,.36,1),transform 1.2s cubic-bezier(.22,.61,.36,1)}
+.jc-rv.in{opacity:1;transform:none}
+.jc-lines .jw{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-bottom:-.08em}
+.jc-lines .jw>span{display:inline-block;transform:translateY(105%);transition:transform 1.1s cubic-bezier(.22,.61,.36,1)}
+.jc-lines.in .jw>span{transform:none}
+@media (prefers-reduced-motion:reduce){.jc-rv,.jc-lines .jw>span{transition:opacity .6s ease;transform:none!important}#jcIntro .ji-word span{animation-duration:.01s}}
+
+/* ---------- membership card: 3D tilt ---------- */
+
+.jc-tilt{transform:perspective(1200px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s ease-out;transform-style:flat;touch-action:pan-y;will-change:transform}
+.jc-tilt.rest{transition:transform .6s ease}
+
+/* ---------- tier cards: only reached tiers are revealed ---------- */
+.jc-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:22px 0 6px}
+.jc-mini{position:relative;aspect-ratio:1.586;border-radius:12px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.25),inset 0 0 0 1px rgba(255,255,255,.16);color:#111;font-family:Inter,sans-serif}
+.jc-mini .mn-b{position:absolute;top:10px;left:12px;font:600 9px Inter,sans-serif;letter-spacing:.2em}
+.jc-mini .mn-t{position:absolute;right:12px;bottom:9px;font:italic 700 18px 'Playfair Display',serif}
+.jc-mini .mn-c{position:absolute;left:12px;top:40%;width:26px;height:20px;border-radius:5px;background:linear-gradient(135deg,#f6e3b0,#c89a45 55%,#f0d58f)}
+.jc-mini.locked{background:#15151f!important;color:#f7f3ec;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:8px}
+.jc-mini.locked svg{width:22px;height:22px;stroke:#d4a574}
+.jc-mini.locked b{font:italic 400 16px 'Playfair Display',serif;color:#f7f3ec!important}
+.jc-mini.locked small{font-size:10px;color:#cfc8bd!important;line-height:1.3}
+
+/* ---------- light theme (members; staff screens stay dark) ---------- */
+html[data-theme=light]{--gold:#23395d;--cream:#16141f;--glass:rgba(255,253,249,.94);--glass2:rgba(22,20,31,.045);--line:rgba(22,20,31,.12);--mut:rgba(22,20,31,.6);--txt:#16141f;--txt2:rgba(22,20,31,.82);
+  --jc-bg:#f6f1e8;--jc-ink:#16141f;--jc-mut:#55505c;--jc-line:rgba(22,20,31,.14);--jc-acc:#23395d}
+html[data-theme=light] body{background:#f6f1e8!important;color:#16141f}
+html[data-theme=light] .mercedes-header{background:rgba(246,241,232,.94);border-bottom:1px solid rgba(22,20,31,.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html[data-theme=light] .mercedes-header .menu-toggle span{background:#16141f}
+html[data-theme=light] .mercedes-header :is(.search-icon,.user-icon){color:#16141f}
+html[data-theme=light] .hero-title{background:none;-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:#23395d;color:#23395d;font-family:'Playfair Display',Georgia,serif;font-style:normal;font-weight:400;letter-spacing:.02em;text-shadow:none}
+html[data-theme=light] .btn:not(.secondary){background:#23395d;color:#f6f1e8;box-shadow:0 8px 20px rgba(35,57,93,.18)}
+html[data-theme=light] .btn:not(.secondary):hover{background:#1a2c49}
+html[data-theme=light] :is(#signupSection,#loginSection,#passwordResetSection,#jcIdRecoverySection) a{color:#23395d!important;font-weight:500}
+html[data-theme=light] :is(#signupSection,#loginSection) .section-title{color:#16141f!important;-webkit-text-fill-color:#16141f}
+html[data-theme=light] #nvArc{stroke:#23395d}
+html[data-theme=light] .nv-ring circle:first-child{stroke:rgba(22,20,31,.1)}
+html[data-theme=light] :is(#signupSection,#loginSection,#passwordResetSection,#jcIdRecoverySection,#dashboardSection,.info-page,.tutorial-page,#memberTransactionScreen){border-color:rgba(22,20,31,.1);box-shadow:0 10px 30px rgba(60,40,20,.08)}
+html[data-theme=light] :is(#signupSection,#loginSection,#passwordResetSection,#jcIdRecoverySection,#dashboardSection) :is(input,select,textarea){background:#fff;color:#16141f;border:1px solid rgba(22,20,31,.22)}
+html[data-theme=light] ::placeholder{color:rgba(22,20,31,.45)}
+html[data-theme=light] .btn.secondary{background:#fff;color:#16141f;border:1px solid rgba(22,20,31,.18)}
+html[data-theme=light] :is(.nv-card,.nv-stats>div,.nv-tile){background:#fffdf9;border-color:rgba(22,20,31,.1);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 6px 18px rgba(60,40,20,.06)}
+html[data-theme=light] .nv-tile{color:#16141f}
+html[data-theme=light] .nv-row{border-bottom-color:rgba(22,20,31,.1)}
+html[data-theme=light] .nv-ring circle:first-child{stroke:rgba(22,20,31,.1)}
+html[data-theme=light] #dashboardSection.nv .nv-ringc b{color:#23395d!important}
+html[data-theme=light] .nv-nav{background:rgba(255,253,249,.86);border-color:rgba(22,20,31,.1);box-shadow:0 10px 30px rgba(60,40,20,.12)}
+html[data-theme=light] .nv-nav button{color:rgba(22,20,31,.55)}
+html[data-theme=light] .nv-nav button.on,html[data-theme=light] .nv-nav button.hot{color:#23395d}
+html[data-theme=light] .info-page :is(em,.pg-kicker){color:#23395d!important}
+html[data-theme=light] .info-page h2{color:#23395d!important}
+html[data-theme=light] .info-page .pg-tile{background:#fffdf9;border-color:rgba(138,90,43,.3)}
+html[data-theme=light] .info-page .pg-tile a{color:#23395d!important}
+html[data-theme=light] .info-page .pg-steps li{background:#fffdf9;border-color:rgba(22,20,31,.1)}
+html[data-theme=light] .info-page .pg-row{border-top-color:rgba(22,20,31,.08)}
+html[data-theme=light] .info-page .pg-row:nth-child(even){background:rgba(22,20,31,.03)}
+html[data-theme=light] .jc-v{background:#fffdf9;color:#16141f}
+html[data-theme=light] .jc-vs h3{color:#16141f}
+/* light theme fixes: soft ivory veil over dashboard media, readable small text, tier gallery text */
+html[data-theme=light] body[data-bg-screen=dash] #bgDim{background:#f6f1e8;opacity:.78!important}
+html[data-theme=light] #dashboardSection :is(.nv-sub,.nv-tile span,.nv-ringc span,small){color:rgba(22,20,31,.62)!important}
+html[data-theme=light] #dashboardSection .nv-k{color:#23395d!important}
+#jcGal .jc-mini span{color:inherit!important}
+#jcGal .jc-mini.locked b{color:#f7f3ec!important}
+#jcGal .jc-mini.locked small{color:#cfc8bd!important}
+
+</style>
+
+<div id="jcIntro" class="done" aria-hidden="true">
+  <div class="ji-top"><span class="ji-brand">Jeans Club.</span><button type="button" class="ji-skip" onclick="jcIntroEnd()">Skip</button></div>
+  <div><div class="ji-we">We are</div><div class="ji-word" id="jiWord"></div></div>
+  <div class="ji-bot"><span class="ji-line">The best in denim and everything clothing.</span><span class="ji-count" id="jiCount">000</span></div>
+</div>
+
+<script>
+/* =====================================================================
+   JEANS CLUB phase 5: redesign
+   - "We are…" opening, story lines + pause over the Background Studio media
+   - (01) (02) (03) sections, light / dark / system appearance
+   - 3D tilt on the membership card, locked tier cards
+   ===================================================================== */
+(function () {
+  const $ = id => document.getElementById(id);
+  const ICON = {
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>'
+  };
+
+  /* ---------------- appearance ---------------- */
+  const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+  const mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  const choice = () => store('jcTheme') || 'system';
+  const isStaff = () => { try { return localStorage.getItem('jcSessionKind') === 'staff' || localStorage.getItem('jeansClubIsAdmin') === 'true'; } catch (e) { return false; } };
+  function applyTheme() {
+    const c = choice();
+    const dark = isStaff() || c === 'dark' || (c === 'system' && mq && mq.matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    const tc = document.getElementById('jcThemeColor'); if (tc) tc.content = dark ? '#0b0b14' : '#f6f1e8';
+    document.querySelectorAll('.jc-theme-btn').forEach(b => {
+      b.innerHTML = dark ? ICON.moon : ICON.sun;
+      b.setAttribute('aria-label', 'Appearance: ' + (dark ? 'dark' : 'light') + '. Tap to switch.');
+    });
+    document.querySelectorAll('.jc-seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === c)));
+    drawGoogle(dark);
+  }
+  let googleTheme = '';
+  function drawGoogle(dark) {
+    const want = dark ? 'filled_black' : 'outline';
+    const id = window.google && google.accounts && google.accounts.id;
+    if (!id || want === googleTheme) return;
+    if (!document.querySelector('.google-signin-button > *, .google-login-button > *')) return;   // wait for the app's own first drawing
+    [['.google-signin-button', 'signup_with'], ['.google-login-button', 'signin_with']].forEach(([sel, text]) => {
+      const box = document.querySelector(sel); if (!box) return;
+      try { box.textContent = ''; id.renderButton(box, { theme: want, size: 'large', shape: 'pill', width: 280, text }); } catch (e) {}
+    });
+    googleTheme = want;
+  }
+  setInterval(() => { if (!googleTheme) drawGoogle(document.documentElement.dataset.theme === 'dark'); }, 1500);
+  window.jcSetTheme = v => { store('jcTheme', v); applyTheme(); };
+  window.jcToggleTheme = () => jcSetTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  if (mq) (mq.addEventListener ? mq.addEventListener('change', applyTheme) : mq.addListener(applyTheme));
+  addEventListener('storage', e => { if (e.key === 'jcTheme' || e.key === 'jcSessionKind') applyTheme(); });
+  const segHtml = () => '<div class="jc-seg" role="group" aria-label="Appearance">' +
+    ['system', 'light', 'dark'].map(v => '<button type="button" data-v="' + v + '" aria-pressed="false" onclick="jcSetTheme(\'' + v + '\')">' + v[0].toUpperCase() + v.slice(1) + '</button>').join('') + '</div>';
+
+  /* ---------------- landing: header, story lines, sections ---------------- */
+  const land = $('landing');
+  if (land) {
+    const top = document.createElement('div'); top.id = 'lpTop';
+    top.innerHTML = '<span></span><button type="button" class="jc-round jc-theme-btn" onclick="jcToggleTheme()"></button>';
+    const bars = document.createElement('div'); bars.id = 'lpBars'; bars.setAttribute('role', 'group'); bars.setAttribute('aria-label', 'Stories');
+    land.appendChild(top); land.appendChild(bars);
+
+    const gold = land.querySelector('.lp-btn.gold'), ghost = land.querySelector('.lp-btn.ghost');
+    if (gold && ghost) {
+      gold.textContent = 'Join the Club'; ghost.textContent = 'Log in';
+      const acts = document.createElement('div'); acts.className = 'lp-acts';
+      gold.parentNode.insertBefore(acts, gold);
+      acts.append(gold, ghost);
+    }
+
+    const more = document.createElement('section'); more.className = 'lp-more';
+    more.innerHTML = '<div>' +
+      '<div class="lm-n">(01)</div><h2>We dress Kampala.</h2><p>Denim and semi-formal wear for men, women and children, chosen for fit and made to last.</p><hr>' +
+      '<div class="lm-n">(02)</div><h2>We tailor.</h2><p>The right length, the right taper. Tell us how you want it to sit, and we help you get there.</p><hr>' +
+      '<div class="lm-n">(03)</div><h2>We reward.</h2><p>1 point for every 1,000 UGX. Seven tiers, Pearl to Platinum. Points never expire.</p>' +
+      '<button type="button" class="lm-link" onclick="nvGo(\'showTiers\')">See the tiers <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>' +
+      '<footer><div class="lm-place">Forest Mall Lugogo · Shop BF 09</div><a href="tel:+256772558913">+256 772 558913</a>' + segHtml() + '</footer></div>';
+    land.appendChild(more);
+  }
+
+  let barN = -1;
+  function tickBars() {
+    requestAnimationFrame(tickBars);
+    const bars = $('lpBars'), b = window.jcBg;
+    if (!bars || !b || !land || land.classList.contains('hidden')) return;
+    const inf = b.info();
+    const show = inf.on && inf.n > 1;
+    bars.classList.toggle('on', show);
+    if (!show) return;
+    if (barN !== inf.n) {
+      barN = inf.n; bars.textContent = '';
+      for (let k = 0; k < inf.n; k++) {
+        const btn = document.createElement('button'); btn.type = 'button'; btn.setAttribute('aria-label', 'Story ' + (k + 1) + ' of ' + inf.n);
+        btn.innerHTML = '<i><b></b></i>'; btn.onclick = () => b.go(k); bars.appendChild(btn);
+      }
+    }
+    bars.querySelectorAll('b').forEach((el, k) => { el.style.width = (k < inf.i ? 100 : k > inf.i ? 0 : inf.p * 100) + '%'; });
+  }
+  requestAnimationFrame(tickBars);
+
+  /* ---------------- the "We are…" opening ---------------- */
+  const WORDS = ['denim.', 'tailoring.', 'Kampala.', 'the experts.', 'Jeans Club.'];
+  let introTimer = null;
+  let introGen = 0;
+  window.jcIntroEnd = function () {
+    clearInterval(introTimer); introTimer = null; introGen++;
+    const el = $('jcIntro'); if (el) { el.classList.add('done'); el.setAttribute('aria-hidden', 'true'); }
+    revealHero();
+  };
+  window.jcIntroStart = function () {
+    const el = $('jcIntro'); if (!el || !land || land.classList.contains('hidden')) return;
+    hideHero();
+    if (land) land.scrollTop = 0;
+    el.classList.remove('done'); el.setAttribute('aria-hidden', 'false');
+    const word = $('jiWord'), count = $('jiCount');
+    let c = 0, shown = -1; const g = ++introGen;
+    clearInterval(introTimer);
+    introTimer = setInterval(() => {
+      c += 0.5;
+      const w = Math.min(WORDS.length - 1, Math.floor(c / 22));
+      if (w !== shown) {
+        shown = w; word.textContent = ''; word.setAttribute('aria-label', 'We are ' + WORDS[w]);
+        Array.from(WORDS[w]).forEach((ch, k) => { const sp = document.createElement('span'); sp.textContent = ch; sp.setAttribute('aria-hidden', 'true'); sp.style.animationDelay = (k * 35) + 'ms'; word.appendChild(sp); });
+      }
+      count.textContent = String(Math.min(100, Math.round(c))).padStart(3, '0');
+      if (c >= 112) { clearInterval(introTimer); introTimer = null; setTimeout(() => { if (g === introGen) jcIntroEnd(); }, 1500); }
+    }, 30);
+  };
+
+  /* ---------------- words rise in as they come into view ---------------- */
+  function splitWords(el) {
+    if (!el || el.dataset.jcSplit) return;
+    el.dataset.jcSplit = '1';
+    const words = el.textContent.trim().split(/\s+/);
+    el.setAttribute('aria-label', el.textContent.trim());
+    el.textContent = '';
+    words.forEach((w, k) => {
+      const outer = document.createElement('span'); outer.className = 'jw'; outer.setAttribute('aria-hidden', 'true');
+      const inner = document.createElement('span'); inner.textContent = w; inner.style.transitionDelay = (k * 90) + 'ms';
+      outer.appendChild(inner); el.appendChild(outer);
+      if (k < words.length - 1) el.appendChild(document.createTextNode(' '));
+    });
+    el.classList.add('jc-lines');
+  }
+  const HERO = land ? [land.querySelector('.lp-kick'), land.querySelector('.lp-hero'), land.querySelector('.lp-lead'), land.querySelector('.lp-acts'), land.querySelector('.lp-links')].filter(Boolean) : [];
+  HERO.forEach((el, k) => { if (el.classList.contains('lp-hero')) splitWords(el); else el.classList.add('jc-rv'); el.style.transitionDelay = (k * 220) + 'ms'; });
+  function hideHero() { HERO.forEach(el => el.classList.remove('in')); }
+  function revealHero() { HERO.forEach(el => el.classList.add('in')); }
+  const more = land && land.querySelector('.lp-more');
+  if (more) {
+    more.querySelectorAll('h2').forEach(splitWords);
+    more.querySelectorAll('.lm-n, p, hr, .lm-link, footer').forEach(el => el.classList.add('jc-rv'));
+    more.querySelectorAll('p').forEach(el => el.style.transitionDelay = '250ms');
+    const items = more.querySelectorAll('.jc-rv, .jc-lines');
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }),
+        { root: land, threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
+      items.forEach(el => io.observe(el));
+    } else items.forEach(el => el.classList.add('in'));
+  }
+
+  if (land) {
+    let wasHidden = land.classList.contains('hidden');
+    new MutationObserver(() => {
+      const h = land.classList.contains('hidden');
+      if (wasHidden && !h) jcIntroStart();
+      if (h && !wasHidden) jcIntroEnd();
+      wasHidden = h;
+    }).observe(land, { attributes: true, attributeFilter: ['class'] });
+    if (!land.classList.contains('hidden')) setTimeout(jcIntroStart, 0); else revealHero();
+  }
+
+  /* ---------------- membership card: tilt ---------------- */
+  function setupTilt() {
+    const flip = $('jcFlip'); if (!flip || flip.parentNode.classList.contains('jc-tilt')) return;
+    const t = document.createElement('div'); t.className = 'jc-tilt';
+    flip.parentNode.insertBefore(t, flip); t.appendChild(flip);
+    const rest = () => { t.classList.add('rest'); t.style.setProperty('--rx', '0deg'); t.style.setProperty('--ry', '0deg'); };
+    t.addEventListener('pointermove', e => {
+      const r = t.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      t.classList.remove('rest');
+      t.style.setProperty('--ry', ((x - .5) * 18).toFixed(1) + 'deg');
+      t.style.setProperty('--rx', ((.5 - y) * 12).toFixed(1) + 'deg');
+    });
+    t.addEventListener('pointerleave', rest); t.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') rest(); });
+    t.addEventListener('pointercancel', rest);
+  }
+  setupTilt();
+
+  /* ---------------- tier cards: reveal only reached tiers ---------------- */
+  const TIERS = [['PEARL', 'Pearl', 0], ['BRONZE', 'Bronze', 7500], ['SILVER', 'Silver', 25000], ['RUBY', 'Ruby', 100000],
+                 ['GOLD', 'Gold', 250000], ['SAPPHIRE', 'Sapphire', 500000], ['PLATINUM', 'Platinum', 1000000]];
+  function drawGallery() {
+    const page = $('tiersInfoPage'); if (!page) return;
+    let gal = $('jcGal');
+    if (!gal) {
+      gal = document.createElement('div'); gal.id = 'jcGal'; gal.className = 'jc-gal';
+      const h = document.createElement('h2'); h.className = 'pg-h'; h.textContent = 'The cards';
+      const table = page.querySelector('.pg-table');
+      (table || page.lastElementChild).insertAdjacentElement('beforebegin', h);
+      h.insertAdjacentElement('afterend', gal);
+    }
+    let mine = 0;
+    try {
+      const c = typeof clubManager !== 'undefined' ? clubManager : null; const m = c && c.currentMember && !c.isAdmin ? c.currentMember : null;
+      if (m) mine = Math.max(0, TIERS.findIndex(t => t[0] === String(m.tier || 'PEARL').toUpperCase()));
+      if (c && c.isAdmin) mine = TIERS.length - 1;
+    } catch (e) {}
+    gal.textContent = '';
+    TIERS.forEach((t, k) => {
+      const d = document.createElement('div');
+      if (k <= mine) {
+        const look = (typeof JC_TIERS !== 'undefined' ? JC_TIERS : {})[t[0]] || ['#ddd', '#111'];
+        d.className = 'jc-mini'; d.style.background = look[0]; d.style.color = look[1];
+        d.innerHTML = '<span class="mn-b">JEANS CLUB</span><span class="mn-c"></span><span class="mn-t"></span>';
+        d.querySelector('.mn-t').textContent = t[1];
+        d.setAttribute('role', 'img'); d.setAttribute('aria-label', t[1] + ' card');
+      } else {
+        d.className = 'jc-mini locked';
+        d.innerHTML = ICON.lock + '<b></b><small></small>';
+        d.querySelector('b').textContent = t[1];
+        d.querySelector('small').textContent = 'Unlocks at ' + t[2].toLocaleString() + ' lifetime points';
+      }
+      gal.appendChild(d);
+    });
+  }
+  if (typeof window.showTiers === 'function') {
+    const orig = window.showTiers;
+    window.showTiers = function () { const r = orig.apply(this, arguments); try { drawGallery(); } catch (e) {} return r; };
+  }
+
+  /* ---------------- appearance on the dashboard ---------------- */
+  const topBar = document.querySelector('#dashboardSection .nv-top');
+  if (topBar) {
+    const av = $('nvAv');
+    const wrap = document.createElement('div'); wrap.style.cssText = 'display:flex;gap:10px;align-items:center';
+    const tb = document.createElement('button'); tb.type = 'button'; tb.className = 'jc-round jc-theme-btn';
+    tb.style.cssText = 'width:44px;height:44px;border-color:var(--line);background:transparent;color:var(--txt)';
+    tb.onclick = () => jcToggleTheme();
+    if (av) { av.parentNode.insertBefore(wrap, av); wrap.append(tb, av); } else topBar.appendChild(tb);
+  }
+  const me = $('nv-me');
+  if (me) {
+    const card = document.createElement('div'); card.className = 'nv-card';
+    card.innerHTML = '<span class="nv-k">Appearance</span><p class="nv-sub" style="margin:6px 0 10px">System follows your phone’s setting.</p>' + segHtml();
+    const firstCard = me.querySelector('.nv-card');
+    firstCard ? firstCard.insertAdjacentElement('afterend', card) : me.appendChild(card);
+  }
+
+  /* staff sign in and out: staff screens stay dark */
+  let lastKind = null;
+  setInterval(() => { let k = ''; try { k = (localStorage.getItem('jcSessionKind') || '') + '|' + (localStorage.getItem('jeansClubIsAdmin') || ''); } catch (e) {} if (k !== lastKind) { lastKind = k; applyTheme(); } }, 700);
+  applyTheme();
+})();
+</script>
+
+<style>
+/* ================= JEANS CLUB phase 6: member screens ================= */
+/* card flip works on every phone: no 3D flattening from the tilt layer */
+.jc-tilt{transform-style:flat!important}
+.jc-face{backface-visibility:visible!important;-webkit-backface-visibility:visible!important}
+
+/* line icons in place of emojis */
+.jc-i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.pg-ico .jc-i{width:26px;height:26px;color:var(--gold,#d4a574)}
+.nv-tile i .jc-i{width:24px;height:24px;color:var(--gold,#d4a574)}
+html[data-theme=light] .nv-tile i .jc-i,html[data-theme=light] .pg-ico .jc-i{color:#23395d}
+
+/* ---------- Me: profile ---------- */
+.jp{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:26px 18px 20px!important}
+.jp-av{position:relative;width:104px;height:104px}
+.jp-face{width:104px;height:104px;border-radius:52px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2a2a3c,#151522);color:#f3dba5;font:400 42px 'Playfair Display',Georgia,serif;box-shadow:0 0 0 3px var(--jc-bg,#0b0b14),0 0 0 4px rgba(212,165,116,.55)}
+html[data-theme=light] .jp-face{background:linear-gradient(135deg,#dfe6f2,#c4d0e4);color:#23395d;box-shadow:0 0 0 3px #fffdf9,0 0 0 4px rgba(35,57,93,.35)}
+.jp-face img{width:100%;height:100%;object-fit:cover}
+.jp-cam{position:absolute;right:-2px;bottom:-2px;width:38px;height:38px;border-radius:19px;background:var(--jc-ink,#f7f3ec);color:var(--jc-bg,#0b0b14);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.jp-cam .jc-i{width:18px;height:18px}
+#nv-me .jp-cam,#nv-me .jp-cam svg{color:var(--jc-bg,#0b0b14)!important}
+#nv-me .jp-chip.tier{color:var(--ct,#111)!important}
+#nv-me .jp-face span{color:inherit!important}
+#jcJourney .jj-node,#jcJourney .jj-node svg{color:var(--jj,#d4a574)!important}
+#jcJourney .jj-node.now,#jcJourney .jj-node.now svg{color:var(--jc-bg,#0b0b14)!important}
+#jcJourney .jj-lab em{color:var(--jj,#d4a574)!important}
+#jcJourney .jj-lab b{color:var(--txt)!important}
+#jcJourney .jj-lab small{color:var(--mut)!important}
+#vbTicket,#vbTicket *{color:inherit!important}
+#vbTicket{color:#1a1408!important}
+html[data-theme=light] #vbTicket{color:#f6f1e8!important}
+.jp-name{font:400 28px/1.15 'Playfair Display',Georgia,serif;color:var(--txt,#f7f3ec);margin-top:6px}
+.jp-mail{font-size:13px;color:var(--mut)}
+.jp-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.jp-chip{height:32px;padding:0 14px;border-radius:16px;display:inline-flex;align-items:center;gap:6px;font:600 11px Inter,sans-serif;letter-spacing:.14em;border:1px solid var(--line);color:var(--txt);background:transparent;width:auto;margin:0;cursor:pointer}
+.jp-chip.tier{background:var(--cg,#ddd);color:var(--ct,#111);border:0;cursor:default}
+.jp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+.jp-stats div{display:flex;flex-direction:column;gap:2px}
+.jp-stats div+div{border-left:1px solid var(--line)}
+.jp-stats b{font:400 20px 'Playfair Display',Georgia,serif;color:var(--txt)}
+.jp-stats span{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.jp-rm{background:none;border:0;color:var(--mut);font:12px Inter,sans-serif;text-decoration:underline;min-height:36px;width:auto;margin:0;padding:0 6px;cursor:pointer}
+#nv-me>.nv-hi{display:none}
+#nv-me .nv-help{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#nv-me .nv-help .btn{margin:0;height:46px;font-size:13px}
+#nvAv.jc-has-photo{background-size:cover!important;background-position:center!important;color:transparent!important}
+
+/* ---------- Activity: the journey ---------- */
+.jj-head{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.jj-stat{border:1px solid var(--line);border-radius:14px;padding:12px 10px;background:var(--glass)}
+.jj-stat b{display:block;font:400 22px 'Playfair Display',Georgia,serif;color:var(--txt)}
+.jj-stat span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.jj-goal{margin:0 0 6px;font-size:13px;color:var(--txt2)}
+.jj-bar{height:6px;border-radius:3px;background:var(--glass2);overflow:hidden;margin-bottom:4px}
+.jj-bar i{display:block;height:6px;border-radius:3px;background:var(--jj,#d4a574);width:0;transition:width 1.4s cubic-bezier(.22,.61,.36,1)}
+.jj-map{position:relative;margin-top:10px}
+.jj-map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.jj-route{fill:none;stroke:var(--jj,#d4a574);stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset 2.2s cubic-bezier(.22,.61,.36,1)}
+.jj-ahead{fill:none;stroke:var(--jj,#d4a574);stroke-width:2;stroke-dasharray:2 8;stroke-linecap:round;opacity:.55}
+.jj-node{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:17px;display:flex;align-items:center;justify-content:center;background:var(--jc-bg,#0b0b14);border:2px solid var(--jj,#d4a574);color:var(--jj,#d4a574);opacity:0;transform:scale(.6);transition:opacity .5s ease,transform .5s cubic-bezier(.34,1.56,.64,1)}
+.jj-node .jc-i{width:16px;height:16px}
+.jj-node.now{background:var(--jj,#d4a574);color:var(--jc-bg,#0b0b14)}
+.jj-node.now::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--jj,#d4a574);animation:jjPulse 2s ease-out infinite}
+@keyframes jjPulse{from{opacity:.8;transform:scale(.8)}to{opacity:0;transform:scale(1.6)}}
+.jj-lab{position:absolute;transform:translateY(-50%);opacity:0;transition:opacity .6s ease;font-size:12px;line-height:1.35;color:var(--txt2)}
+.jj-lab b{display:block;font:600 13px Inter,sans-serif;color:var(--txt)}
+.jj-lab em{font-style:normal;color:var(--jj,#d4a574);font-weight:600}
+.jj-lab small{display:block;color:var(--mut);font-size:11px}
+.jj-in .jj-node{opacity:1;transform:none}.jj-in .jj-lab{opacity:1}
+.jj-empty{text-align:center;color:var(--mut);padding:24px 8px;font-size:14px}
+html[data-theme=light] #jcJourney{--jj:#23395d}
+
+/* ---------- Voucher builder ---------- */
+.vb-ticket{position:relative;margin:6px 0 16px;border-radius:16px;padding:20px 22px;background:linear-gradient(135deg,#f3dba5,#d4a574);color:#1a1408;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.3)}
+html[data-theme=light] .vb-ticket{background:linear-gradient(135deg,#2c4a77,#1b2f50);color:#f6f1e8}
+.vb-ticket::before,.vb-ticket::after{content:"";position:absolute;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:11px;background:var(--jc-bg,#0b0b14)}
+html[data-theme=light] .vb-ticket::before,html[data-theme=light] .vb-ticket::after{background:#fffdf9}
+.vb-ticket::before{left:-11px}.vb-ticket::after{right:-11px}
+.vb-k{font:600 10px Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;opacity:.75}
+.vb-val{font:400 40px/1.05 'Playfair Display',Georgia,serif;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.vb-meta{display:flex;justify-content:space-between;font-size:12px;opacity:.85;border-top:1px dashed currentColor;padding-top:10px;margin-top:10px}
+.vb-chips{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.vb-chips button{height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:transparent;color:var(--txt);font:500 13px Inter,sans-serif;width:auto;margin:0;cursor:pointer}
+.vb-chips button.on{background:var(--txt);color:var(--jc-bg,#0b0b14);border-color:var(--txt)}
+#dashboardSection.nv #nvRange{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--vb,#d4a574) var(--fill,0%),rgba(127,127,140,.25) var(--fill,0%))!important;margin:12px 0 16px;outline:none}
+html[data-theme=light] #nvRange{--vb:#23395d}
+#nvRange::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:14px;background:#fff;border:3px solid var(--vb,#d4a574);box-shadow:0 4px 10px rgba(0,0,0,.3);cursor:grab}
+#nvRange::-moz-range-thumb{width:24px;height:24px;border-radius:12px;background:#fff;border:3px solid var(--vb,#d4a574);cursor:grab}
+.vb-keep{font-size:12px;color:var(--mut);margin:-6px 0 10px}
+#nv-rewards .nv-card>.nv-big,#nv-rewards .nv-card>.nv-big+.nv-sub,#nv-rewards .nv-btns .btn.secondary{display:none}
+.vb-pop{animation:vbPop .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes vbPop{0%{transform:scale(1)}40%{transform:scale(1.035)}100%{transform:scale(1)}}
+</style>
+
+<script>
+/* =====================================================================
+   JEANS CLUB phase 6: member screens
+   - line icons, profile photo, activity journey, voucher builder,
+     finishing a sale when the member's phone is off
+   ===================================================================== */
+(function () {
+  const $ = id => document.getElementById(id);
+  const P = {
+    camera: '<path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.4l1.6-2.2h7l1.6 2.2h2.4A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/>',
+    bag: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+    ticket: '<path d="M3 8.5V6h18v2.5a2.5 2.5 0 0 0 0 5V16H3v-2.5a2.5 2.5 0 0 0 0-5z"/><path d="M14 6v10" stroke-dasharray="2 2"/>',
+    users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 19a5.5 5.5 0 0 0-3-4.9"/>',
+    gift: '<rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M3 9h18v-2H3zM12 7v13M12 7C10.5 4 7 4 7 6s3 1 5 1c2 0 5 1 5-1s-3.5-2-5 1"/>',
+    star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 17l-5.2 2.6 1-5.8-4.3-4.1 5.9-.9z"/>',
+    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    note: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v5M12 16h.01"/>',
+    coin: '<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.6 0-2.7.8-2.7 2s1.1 1.7 2.7 2 2.7.9 2.7 2.1-1.2 1.9-2.7 1.9c-1.2 0-2.1-.4-2.6-1.2M12 6.5V8M12 16v1.5"/>',
+    crown: '<path d="M4 17l-1-9 5 4 4-6 4 6 5-4-1 9z"/><path d="M4 20h16"/>',
+    bolt: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+    hash: '<path d="M9 4L7 20M17 4l-2 16M4.5 9h16M3.5 15h16"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    one: '<path d="M10 7l3-2v14"/><path d="M9 19h7"/>',
+    phone: '<path d="M6.5 3.5h3l1.5 4.5-2 1.5a12 12 0 0 0 5.5 5.5l1.5-2 4.5 1.5v3a2 2 0 0 1-2 2A16.5 16.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/>',
+    chat: '<path d="M4 18.5l1.2-3.6A7.5 7.5 0 1 1 8.6 18z"/>',
+    mail: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/>',
+    pin: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+    user: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+    briefcase: '<rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M9 7.5V5.5h6v2M3 12.5h18"/>',
+    cash: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',
+    copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/>'
+  };
+  const HAS_API = typeof window.jcApi === 'function';   // false on the live site until the new database goes live
+  const icon = (n, cls) => '<svg class="jc-i' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (P[n] || P.note) + '</svg>';
+  window.jcIcon = icon;
+  document.querySelectorAll('svg[data-ic]').forEach(el => { el.innerHTML = P[el.dataset.ic] || P.note; });
+
+  const CM = () => (typeof clubManager !== 'undefined' ? clubManager : null);
+  const member = () => { const c = CM(); return (c && c.currentMember && !c.isAdmin) ? c.currentMember : null; };
+  const TIERS = [['PEARL', 0], ['BRONZE', 7500], ['SILVER', 25000], ['RUBY', 100000], ['GOLD', 250000], ['SAPPHIRE', 500000], ['PLATINUM', 1000000]];
+  const tierLook = t => (typeof JC_TIERS !== 'undefined' && JC_TIERS[t]) || ['#ddd', '#111'];
+  const nice = t => String(t || 'PEARL').charAt(0) + String(t || 'PEARL').slice(1).toLowerCase();
+
+  /* ================= Me: profile and photo ================= */
+  const me = $('nv-me');
+  if (me) {
+    const row = $('nvMethod'); if (row && row.closest('.nv-row')) row.closest('.nv-row').remove();
+    const idRow = $('nvJc'); if (idRow && idRow.closest('.nv-row')) idRow.closest('.nv-row').style.display = 'none';
+    const card = document.createElement('div'); card.className = 'nv-card jp';
+    card.innerHTML =
+      '<div class="jp-av"><div class="jp-face" id="jpFace"><span id="jpInit">J</span></div>' +
+      (HAS_API ? '<label class="jp-cam" aria-label="Change profile photo">' + icon('camera') + '<input type="file" id="jpFile" accept="image/*" hidden></label>' : '') + '</div>' +
+      '<div class="jp-name" id="jpName"></div><div class="jp-mail" id="jpMail"></div>' +
+      '<div class="jp-chips"><span class="jp-chip tier" id="jpTier"></span><button type="button" class="jp-chip" id="jpId" aria-label="Copy your JC ID"></button></div>' +
+      '<div class="jp-stats"><div><b id="jpPts">0</b><span>Points</span></div><div><b id="jpLife">0</b><span>Lifetime</span></div><div><b id="jpSince">-</b><span>Member since</span></div></div>' +
+      '<button type="button" class="jp-rm" id="jpRm" hidden>Remove photo</button>';
+    me.insertBefore(card, me.querySelector('.nv-card'));
+    $('jpId').addEventListener('click', () => {
+      const m = member(); if (!m) return;
+      try { navigator.clipboard.writeText(m.jcId); showToast('JC ID copied', 'success'); } catch (e) {}
+    });
+    if (HAS_API) $('jpFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) savePhoto(f); });
+    $('jpRm').addEventListener('click', async () => {
+      if (!confirm('Remove your profile photo?')) return;
+      const r = await jcApi('avatar_set', { img: '' });
+      if (r.ok) { setPhoto(''); showToast('Photo removed', 'success'); }
+    });
+  }
+  const cacheKey = () => { const m = member(); return m ? 'jcAvatar:' + m.jcId : ''; };
+  function setPhoto(src) {
+    const face = $('jpFace'), av = $('nvAv');
+    if (face) {
+      face.querySelectorAll('img').forEach(i => i.remove());
+      const init = $('jpInit');
+      if (src) { const im = new Image(); im.alt = 'Your profile photo'; im.src = src; face.appendChild(im); if (init) init.hidden = true; }
+      else if (init) init.hidden = false;
+    }
+    if (av) {
+      av.classList.toggle('jc-has-photo', !!src);
+      av.style.backgroundImage = src ? 'url("' + src + '")' : '';
+    }
+    const rm = $('jpRm'); if (rm) rm.hidden = !src;
+    try { const k = cacheKey(); if (k) src ? localStorage.setItem(k, src) : localStorage.removeItem(k); } catch (e) {}
+  }
+  let photoFor = '';
+  async function loadPhoto() {
+    const m = member(); if (!HAS_API || !m || photoFor === m.jcId) return;
+    photoFor = m.jcId;
+    let cached = ''; try { cached = localStorage.getItem(cacheKey()) || ''; } catch (e) {}
+    if (cached) setPhoto(cached);
+    const r = await jcApi('avatar_get');
+    if (r.ok) setPhoto(r.avatar || '');
+  }
+  async function savePhoto(file) {
+    if (!/^image\//.test(file.type)) { showToast('Please choose a photo', 'error'); return; }
+    if (file.size > 25 * 1024 * 1024) { showToast('That photo is too large', 'error'); return; }
+    try {
+      const url = URL.createObjectURL(file);
+      const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = url; });
+      const S = 360, c = document.createElement('canvas'); c.width = c.height = S;
+      const k = Math.max(S / img.width, S / img.height), w = img.width * k, h = img.height * k;
+      c.getContext('2d').drawImage(img, (S - w) / 2, (S - h) / 2, w, h);
+      URL.revokeObjectURL(url);
+      let data = c.toDataURL('image/webp', 0.82);
+      if (!/^data:image\/webp/.test(data)) data = c.toDataURL('image/jpeg', 0.84);
+      showToast('Saving your photo...', 'info');
+      const r = await jcApi('avatar_set', { img: data });
+      if (!r.ok) { showToast(r.error === 'network' ? 'No connection. Try again in a moment.' : 'Could not save the photo', 'error'); return; }
+      setPhoto(data); showToast('Profile photo saved', 'success');
+    } catch (e) { showToast('Could not read that photo', 'error'); }
+  }
+  function fillProfile(m) {
+    if (!m || !$('jpName')) return;
+    const set = (id, v) => { const e = $(id); if (e) e.textContent = v; };
+    set('jpName', m.name || ''); set('jpMail', m.email || '');
+    set('jpInit', ((m.name || 'J').trim()[0] || 'J').toUpperCase());
+    set('jpPts', (m.points || 0).toLocaleString()); set('jpLife', (m.lifetimePoints || 0).toLocaleString());
+    const d = new Date(m.joinDate || m.createdAt || m.created_at || m.memberSince || '');
+    set('jpSince', isNaN(d) ? '-' : d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' }));
+    const t = String(m.tier || 'PEARL').toUpperCase(), look = tierLook(t), chip = $('jpTier');
+    if (chip) { chip.textContent = t; chip.style.setProperty('--cg', look[0]); chip.style.setProperty('--ct', look[1]); }
+    const id = $('jpId'); if (id) id.innerHTML = icon('copy') + '<span></span>', id.querySelector('span').textContent = m.jcId || '';
+    loadPhoto();
+  }
+
+  /* ================= Activity: the journey ================= */
+  const actLog = $('activityLog');
+  const box = actLog && actLog.closest('.nv-card');
+  let journey = null;
+  if (box) {
+    journey = document.createElement('div'); journey.id = 'jcJourney';
+    box.parentNode.insertBefore(journey, box); box.style.display = 'none';
+    const h = $('nv-act') && $('nv-act').querySelector('.nv-h'); if (h) h.textContent = 'Your journey';
+  }
+  const kindOf = a => {
+    if ((a.action || a.type) === 'note') return ['note', 'Note'];
+    const s = ((a.action || a.type || '') + ' ' + (a.description || '')).toLowerCase();
+    if (/birthday/.test(s)) return ['gift', 'Birthday bonus'];
+    if (/referr/.test(s)) return ['users', 'Referral'];
+    if (/voucher/.test(s)) return ['ticket', 'Voucher'];
+    if (/purchase|sale|bought/.test(s)) return ['bag', 'Purchase'];
+    if (/tier|upgrade/.test(s)) return ['crown', 'New tier'];
+    if (/join|signup|sign up|welcome|account/.test(s)) return ['flag', 'Joined'];
+    return ['note', 'Update'];
+  };
+  function drawJourney() {
+    const m = member(); if (!journey || !m) return;
+    const life = m.lifetimePoints || 0;
+    let k = 0; while (k < TIERS.length - 1 && life >= TIERS[k + 1][1]) k++;
+    const next = TIERS[k + 1], cur = TIERS[k];
+    const pct = next ? Math.max(0, Math.min(100, (life - cur[1]) / (next[1] - cur[1]) * 100)) : 100;
+    const items = (m.activityLog || []).slice(0, 14);
+    journey.textContent = '';
+    const head = document.createElement('div'); head.className = 'jj-head';
+    [[life.toLocaleString(), 'Lifetime pts'], [(m.points || 0).toLocaleString(), 'To spend'], [String(items.length), 'Stops']].forEach(([v, l]) => {
+      const d = document.createElement('div'); d.className = 'jj-stat'; d.innerHTML = '<b></b><span></span>';
+      d.querySelector('b').textContent = v; d.querySelector('span').textContent = l; head.appendChild(d);
+    });
+    journey.appendChild(head);
+    const goal = document.createElement('div'); goal.className = 'nv-card';
+    goal.innerHTML = '<p class="jj-goal"></p><div class="jj-bar"><i></i></div>';
+    goal.querySelector('.jj-goal').textContent = next ? (next[1] - life).toLocaleString() + ' points to ' + nice(next[0]) + '. Your tier never goes down.' : 'Platinum. You have reached the top.';
+    journey.appendChild(goal);
+    setTimeout(() => { const b = goal.querySelector('i'); if (b) b.style.width = pct + '%'; }, 60);
+
+    const card = document.createElement('div'); card.className = 'nv-card';
+    if (!items.length) { card.innerHTML = '<div class="jj-empty">Your journey starts with your first purchase.</div>'; journey.appendChild(card); return; }
+    const map = document.createElement('div'); map.className = 'jj-map';
+    const W = 320, STEP = 78, TOP = 50;
+    const pts = [{ now: true }].concat(items);
+    const H = TOP + (pts.length - 1) * STEP + 40;
+    map.style.height = H + 'px';
+    const xs = i => (i % 2 === 0 ? 0.09 : 0.25);
+    const coords = pts.map((p, i) => [xs(i) * W, TOP + i * STEP]);
+    let d = 'M' + coords[0][0] + ' ' + coords[0][1];
+    for (let i = 1; i < coords.length; i++) {
+      const [x0, y0] = coords[i - 1], [x1, y1] = coords[i];
+      d += ' C' + x0 + ' ' + (y0 + STEP * 0.55) + ' ' + x1 + ' ' + (y1 - STEP * 0.55) + ' ' + x1 + ' ' + y1;
+    }
+    const ahead = 'M' + coords[0][0] + ' ' + coords[0][1] + ' C' + coords[0][0] + ' ' + (coords[0][1] - 26) + ' ' + (W * 0.2) + ' ' + (coords[0][1] - 40) + ' ' + (W * 0.3) + ' ' + (coords[0][1] - 44);
+    map.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><path class="jj-ahead" d="' + ahead + '"/><path class="jj-route" d="' + d + '"/></svg>';
+    pts.forEach((p, i) => {
+      const [x, y] = coords[i], left = x < W / 2;
+      const n = document.createElement('div'); n.className = 'jj-node' + (p.now ? ' now' : '');
+      n.style.left = (x / W * 100) + '%'; n.style.top = y + 'px'; n.style.transitionDelay = (0.25 + i * 0.12) + 's';
+      const lab = document.createElement('div'); lab.className = 'jj-lab';
+      lab.style.top = y + 'px'; lab.style.transitionDelay = (0.35 + i * 0.12) + 's';
+      lab.style.left = '38%'; lab.style.width = '62%';
+      if (p.now) {
+        n.innerHTML = icon('user');
+        lab.innerHTML = '<b>You are here</b><small></small>';
+        lab.querySelector('small').textContent = nice(m.tier) + (next ? ' · ' + nice(next[0]) + ' ahead' : '');
+      } else {
+        const [ic, title] = kindOf(p);
+        n.innerHTML = icon(ic);
+        const dt = new Date(p.timestamp || p.date || '');
+        lab.innerHTML = '<b></b><span></span><small></small>';
+        lab.querySelector('b').textContent = title;
+        lab.querySelector('span').textContent = String(p.description || '').replace(/^(Purchase|Voucher[a-z ]*):\s*/i, '');
+        if (p.points) { const e = document.createElement('em'); e.textContent = (p.points > 0 ? ' +' : ' \u2212') + Math.abs(p.points).toLocaleString() + ' pts'; lab.querySelector('span').appendChild(e); }
+        lab.querySelector('small').textContent = isNaN(dt) ? '' : dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+      }
+      map.append(n, lab);
+    });
+    card.appendChild(map); journey.appendChild(card);
+    requestAnimationFrame(() => {
+      const route = map.querySelector('.jj-route'); if (!route) return;
+      let len = 1200; try { len = route.getTotalLength() * 1.4; } catch (e) {}
+      route.style.strokeDasharray = len; route.style.strokeDashoffset = len;
+      requestAnimationFrame(() => requestAnimationFrame(() => { route.style.strokeDashoffset = 0; map.classList.add('jj-in'); }));
+    });
+  }
+  if (actLog) new MutationObserver(() => { if ($('nv-act') && $('nv-act').classList.contains('on')) drawJourney(); }).observe(actLog, { childList: true });
+  if (typeof window.nvTab === 'function') {
+    const tab = window.nvTab;
+    window.nvTab = function (t) { const r = tab.apply(this, arguments); try { if (t === 'act') drawJourney(); if (t === 'me') fillProfile(member()); if (t === 'rewards') vbSync(); } catch (e) {} return r; };
+  }
+
+  /* ================= Voucher builder ================= */
+  const range = $('nvRange'), num = $('discountPoints');
+  if (range && num) {
+    const t = document.createElement('div'); t.className = 'vb-ticket'; t.id = 'vbTicket';
+    t.innerHTML = '<div class="vb-k">Jeans Club voucher</div><div class="vb-val" id="vbVal">UGX 25,000</div>' +
+      '<div class="vb-meta"><span id="vbPts">500 points</span><span>Valid 30 days · 1 per sale</span></div>';
+    const chips = document.createElement('div'); chips.className = 'vb-chips'; chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Quick amounts');
+    [['min', 'Minimum'], ['q', 'A quarter'], ['h', 'Half'], ['max', 'Maximum']].forEach(([k, l]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.textContent = l;
+      b.onclick = () => { const lim = limits(); if (lim.max < 500) return;
+        const v = k === 'min' ? 500 : k === 'max' ? lim.max : Math.max(500, Math.round(lim.max * (k === 'q' ? .25 : .5)));
+        num.value = v; window.nvSync('num'); };
+      chips.appendChild(b);
+    });
+    const keep = document.createElement('p'); keep.className = 'vb-keep'; keep.id = 'vbKeep';
+    const parent = range.parentNode;
+    parent.insertBefore(t, range); parent.insertBefore(chips, range); range.insertAdjacentElement('afterend', keep);
+    num.style.display = 'none';
+    const gen = parent.querySelector('.nv-btns .btn:not(.secondary)'); if (gen) gen.id = 'vbGo';
+    const orig = window.nvSync;
+    window.nvSync = function (src) { const r = orig ? orig.apply(this, arguments) : undefined; vbSync(true); return r; };
+  }
+  function limits() {
+    const m = member(); const pts = m ? (m.points || 0) : 0;
+    const tier = m ? String(m.tier || 'PEARL').toUpperCase() : 'PEARL';
+    let each = 25000;
+    try { each = clubManager.voucherSystem.TIER_MONEY_LIMITS[tier].perVoucherMax; } catch (e) {}
+    return { pts, tier, each, max: Math.min(pts, Math.floor(each / 50)) };
+  }
+  let shown = 0, anim = null;
+  function vbSync(bump) {
+    if (!range || !num) return;
+    const lim = limits(), p = Math.max(0, +num.value || 0);
+    const lo = +range.min || 500, hi = +range.max || 500;
+    range.style.setProperty('--fill', (hi > lo ? (Math.min(hi, Math.max(lo, p)) - lo) / (hi - lo) * 100 : 100) + '%');
+    const target = p * 50;
+    cancelAnimationFrame(anim);
+    const from = shown, t0 = performance.now();
+    const step = now => { const k = Math.min(1, (now - t0) / 350); shown = Math.round(from + (target - from) * (1 - Math.pow(1 - k, 3)));
+      const v = $('vbVal'); if (v) v.textContent = 'UGX ' + shown.toLocaleString(); if (k < 1) anim = requestAnimationFrame(step); };
+    anim = requestAnimationFrame(step);
+    const sp = $('vbPts'); if (sp) sp.textContent = p.toLocaleString() + ' points';
+    const kp = $('vbKeep');
+    if (kp) kp.textContent = lim.max < 500 ? 'You need 500 points to make a voucher. You have ' + lim.pts.toLocaleString() + '.'
+      : 'You keep ' + Math.max(0, lim.pts - p).toLocaleString() + ' points. Up to UGX ' + lim.each.toLocaleString() + ' per voucher on ' + nice(lim.tier) + '.';
+    const go = $('vbGo'); if (go) { go.textContent = lim.max < 500 ? 'Not enough points yet' : 'Create UGX ' + target.toLocaleString() + ' voucher'; go.disabled = lim.max < 500; }
+    document.querySelectorAll('.vb-chips button').forEach(b => {
+      const k = b.dataset.k, v = k === 'min' ? 500 : k === 'max' ? lim.max : Math.max(500, Math.round(lim.max * (k === 'q' ? .25 : .5)));
+      b.classList.toggle('on', p === v); b.disabled = lim.max < 500;
+    });
+    if (bump) { const tk = $('vbTicket'); if (tk) { tk.classList.remove('vb-pop'); void tk.offsetWidth; tk.classList.add('vb-pop'); } }
+  }
+
+  /* refresh the new parts whenever the member record is refreshed */
+  if (typeof window.nvRefresh === 'function') {
+    const r0 = window.nvRefresh;
+    window.nvRefresh = function (m) { const r = r0.apply(this, arguments); try { fillProfile(m); vbSync(); if ($('nv-act') && $('nv-act').classList.contains('on')) drawJourney(); } catch (e) {} return r; };
+  }
+  setTimeout(() => { const m = member(); if (m) { fillProfile(m); vbSync(); } }, 800);
+
+  /* ================= staff: the member's phone is off ================= */
+  if (HAS_API) window.completeSaleWithoutPhone = async function () {
+    const t = typeof currentTransaction !== 'undefined' ? currentTransaction : null;
+    if (!t || !t.id) { showToast('No active sale', 'error'); return; }
+    if (t.appliedVoucher) { showToast('A voucher is applied. Vouchers need the member’s own phone. Remove the voucher to finish without it.', 'error'); return; }
+    if (!t.items || !t.items.length) { showToast('Add at least one item first', 'error'); return; }
+    if (!confirm('Finish this sale without the member’s phone? The points still go to ' + (t.memberName || 'the member') + ', and they will see it in their activity.')) return;
+    const r = await jcApi('txn_confirm_by_staff', { id: t.id });
+    if (!r.ok) {
+      const m = { voucher_needs_member: 'A voucher is applied. Remove it first.', empty: 'Add at least one item first.', closed: 'This sale is already closed.', not_found: 'Sale not found.' };
+      showToast(m[r.error] || 'Could not finish the sale', 'error'); return;
+    }
+    t.memberConfirmed = true;
+    return completeSale(t.id);
+  };
+  if (window.jcGuardGlobal) jcGuardGlobal('completeSaleWithoutPhone');
+})();
+</script>
+
 </body>
 </html>
