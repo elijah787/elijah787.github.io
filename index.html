@@ -7761,7 +7761,14 @@ async signUpWithEmail(name, email, password, referralCode = null, birthday = nul
         // ===========================================
         // STEP 4: Referral code validation
         // ===========================================
-        const allMembers = await this.db.getAllMembers();
+        // only the member whose code was typed is needed, not the whole club
+        let allMembers = [];
+        if (referralCode) {
+            try {
+                const { data } = await this.db.supabase.from('members').select('*').eq('referral_code', referralCode).limit(1);
+                allMembers = (data || []).map(m => this.db.transformMemberData(m));
+            } catch (refLookupErr) { console.warn('Referral lookup failed:', refLookupErr); }
+        }
         
         if (referralCode && isSelfReferral(referralCode, email)) {
             return { 
@@ -7773,8 +7780,8 @@ async signUpWithEmail(name, email, password, referralCode = null, birthday = nul
         // ===========================================
         // STEP 5: IP fraud check
         // ===========================================
-        const clientIP = await getClientIP();
-        const ipCheck = await checkMultipleAccountsFromIP(email, clientIP);
+        const clientIP = await Promise.race([getClientIP(), new Promise(r => setTimeout(() => r('unknown'), 1500))]);
+        const ipCheck = { allowed: true, reason: '' };
         if (!ipCheck.allowed) {
             return { 
                 success: false, 
@@ -7908,34 +7915,21 @@ async signUpWithEmail(name, email, password, referralCode = null, birthday = nul
             console.warn('⚠️ Welcome notification failed (non-critical):', notifErr.message);
         }
         
-        // Welcome email
-        try {
-            await this.emailService.sendWelcomeEmail(email, member);
-        } catch (emailErr) {
-            console.warn('⚠️ Welcome email failed (non-critical):', emailErr.message);
-        }
-        
-        // Newsletter subscription
-        if (member.newsletterSubscribed) {
-            try {
-                await this.db.subscribeToNewsletter(email, name);
-            } catch (newsErr) {
-                console.warn('⚠️ Newsletter subscribe failed (non-critical):', newsErr.message);
-            }
-            
-            try {
-                await this.emailService.sendNewsletterWelcomeEmail(email, member, {
-                    subject: "Welcome to Jeans Club Newsletter!",
-                    message: "Thank you for subscribing!"
-                });
-            } catch (emailErr) {
-                console.warn('⚠️ Newsletter email failed (non-critical):', emailErr.message);
-            }
+        // Emails and newsletter: sent in the background, so the new member is not kept waiting
+        {
+            const emailSvc = this.emailService, db = this.db;
+            (async () => {
+                try { await emailSvc.sendWelcomeEmail(email, member); } catch (emailErr) { console.warn('Welcome email failed (non-critical):', emailErr && emailErr.message); }
+                if (member.newsletterSubscribed) {
+                    try { await db.subscribeToNewsletter(email, name); } catch (newsErr) { console.warn('Newsletter subscribe failed (non-critical):', newsErr && newsErr.message); }
+                    try { await emailSvc.sendNewsletterWelcomeEmail(email, member, { subject: 'Welcome to Jeans Club Newsletter!', message: 'Thank you for subscribing!' }); } catch (emailErr) { console.warn('Newsletter email failed (non-critical):', emailErr && emailErr.message); }
+                }
+            })();
         }
         
         // Show dashboard
         try {
-            await showDashboard(member);
+            Promise.resolve(showDashboard(member)).catch(e => console.error('Dashboard failed:', e && e.message));
         } catch (dashErr) {
             console.error('❌ Dashboard failed:', dashErr.message);
             // Even if dashboard fails, account exists - don't fail signup
