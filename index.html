@@ -13914,6 +13914,25 @@ setInterval(() => { if (firstName) greet(); }, 60000);
   [landingEl, dashEl].forEach(el => el && mo.observe(el, { attributes: true, attributeFilter: ['class', 'style'] }));
   setInterval(update, 1500);
 
+  /* ---------- keep the background video moving ---------- */
+  let jcLastT = -1, jcStuck = 0;
+  setInterval(() => {
+    const v = vids[vFront];
+    if (!mediaOn || jcKind !== 'video' || !v || !v.getAttribute('src')) { jcStuck = 0; return; }
+    if (!stage.classList.contains('on') || document.hidden || stillNow() || jcPaused) { jcStuck = 0; jcLastT = -1; return; }
+    if (v.ended && !v.loop && jcN > 1 && jcGo) { jcStuck = 0; jcGo((jcI + 1) % jcN); return; }
+    if (v.paused) { const q = v.play(); if (q && q.catch) q.catch(() => {}); }
+    jcStuck = Math.abs(v.currentTime - jcLastT) < 0.01 ? jcStuck + 1 : 0;
+    jcLastT = v.currentTime;
+    if (jcStuck >= 4) {                       // frozen for about 8 seconds
+      jcStuck = 0;
+      if (jcN > 1 && jcGo) { jcGo((jcI + 1) % jcN); return; }
+      const at = v.currentTime;
+      v.addEventListener('loadedmetadata', () => { try { v.currentTime = at; } catch (e) {} const q = v.play(); if (q && q.catch) q.catch(() => {}); }, { once: true });
+      v.load();
+    }
+  }, 2000);
+
   /* calm down while a member is using the dashboard */
   const poke = () => {
     if (!cfg.restOnUse || document.body.dataset.bgScreen !== 'dash') return;
@@ -13952,7 +13971,7 @@ setInterval(() => { if (firstName) greet(); }, 60000);
     for (const p of P) {
       if (fxType === 'snow') {
         p.y += p.s * slow; p.x += Math.sin(t / 900 + p.d) * .5;
-        cx.fillStyle = LIGHT() ? 'rgba(35,57,93,.5)' : 'rgba(255,255,255,.85)'; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill();
+        cx.fillStyle = 'rgba(255,255,255,.95)'; cx.beginPath(); cx.arc(p.x, p.y, LIGHT() ? p.r * 1.35 : p.r, 0, 6.283); cx.fill(); if (LIGHT()) { cx.strokeStyle = 'rgba(35,57,93,.65)'; cx.lineWidth = 1.2; cx.stroke(); }
         if (p.y > H + 6) { p.y = -6; p.x = Math.random() * W; }
       } else if (fxType === 'confetti') {
         p.y += p.s * slow; p.x += Math.sin(t / 500 + p.d);
@@ -15290,6 +15309,243 @@ html[data-theme=light] #nvRange{--vb:#23395d}
     return completeSale(t.id);
   };
   if (window.jcGuardGlobal) jcGuardGlobal('completeSaleWithoutPhone');
+})();
+</script>
+
+<style>
+/* ================= JEANS CLUB phase 7: legal pages, snow in front on light ================= */
+/* light mode: the snow falls in front of the content (it can't be tapped), so it shows on ivory */
+html[data-theme=light] body[data-bg-screen=dash] #bgFx{z-index:40!important}
+html[data-theme=light] #landing>#bgFx{z-index:5!important}
+
+#jcLegal{position:fixed;inset:0;z-index:9700;background:var(--jc-bg,#0b0b14);color:var(--jc-ink,#f7f3ec);overflow-y:auto;display:none;font-family:Inter,Helvetica,Arial,sans-serif;-webkit-overflow-scrolling:touch}
+#jcLegal.on{display:block}
+#jcLegal .lg-bar{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--jc-bg,#0b0b14);border-bottom:1px solid var(--jc-line);z-index:2}
+#jcLegal .lg-tabs{display:flex;gap:4px;padding:4px;border:1px solid var(--jc-line);border-radius:22px}
+#jcLegal .lg-tabs button{height:36px;padding:0 14px;border-radius:18px;border:0;background:transparent;color:var(--jc-ink);font:500 13px Inter,sans-serif;cursor:pointer;width:auto;margin:0}
+#jcLegal .lg-tabs button[aria-selected=true]{background:var(--jc-ink);color:var(--jc-bg)}
+#jcLegal .lg-x{width:44px;height:44px;border-radius:22px;border:1px solid var(--jc-line);background:transparent;color:var(--jc-ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;margin:0}
+#jcLegal article{max-width:680px;margin:0 auto;padding:26px 22px 80px;line-height:1.65;font-size:15px}
+#jcLegal h1{font:400 34px/1.15 'Playfair Display',Georgia,serif;margin:0 0 6px;color:var(--jc-ink)}
+#jcLegal .lg-date{font-size:12px;color:var(--jc-mut);margin-bottom:22px}
+#jcLegal h2{font:600 17px Inter,sans-serif;margin:28px 0 8px;color:var(--jc-acc)}
+#jcLegal p,#jcLegal li{color:var(--jc-ink)}
+#jcLegal p{margin:0 0 12px}
+#jcLegal ul,#jcLegal ol{margin:0 0 12px;padding-left:22px}
+#jcLegal li{margin:0 0 6px}
+#jcLegal table{width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:14px}
+#jcLegal th,#jcLegal td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--jc-line);color:var(--jc-ink)}
+#jcLegal th{font-weight:600;color:var(--jc-mut);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+#jcLegal a{color:var(--jc-acc)}
+.jc-legal-links{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+.jc-legal-links button{background:none;border:0;padding:0;min-height:36px;width:auto;margin:0;color:var(--jc-mut);font:13px Inter,sans-serif;text-decoration:underline;cursor:pointer}
+.jc-agree{font-size:12px;line-height:1.5;color:var(--mut,#b9b2a6);text-align:center;margin:10px 0 0}
+.jc-agree button{background:none;border:0;padding:0;width:auto;margin:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+</style>
+
+<div id="jcLegal" role="dialog" aria-modal="true" aria-label="Privacy Policy and Terms">
+  <div class="lg-bar">
+    <div class="lg-tabs" role="tablist">
+      <button type="button" role="tab" id="lgTabP" aria-selected="true" onclick="jcShowLegal('privacy')">Privacy Policy</button>
+      <button type="button" role="tab" id="lgTabT" aria-selected="false" onclick="jcShowLegal('terms')">Terms</button>
+    </div>
+    <button type="button" class="lg-x" aria-label="Close" onclick="jcCloseLegal()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+
+  <article id="lgPrivacy">
+    <h1>Privacy Policy</h1>
+    <div class="lg-date">Last updated 15 December 2026</div>
+
+    <h2>Who we are</h2>
+    <p>Jeans Club (U) Ltd runs the Jeans Club membership app and rewards programme, and is responsible for the personal data described here. We sell denim and semi-formal clothing for men, women and children at Forest Mall Lugogo, Shop No. BF 09, Kampala, Uganda.</p>
+    <p>This policy explains what we collect when you join the Jeans Club, earn and spend points, use vouchers, sign up for our newsletter or turn on notifications, and what you can ask us to do with it. It follows Uganda's <a href="https://ulii.org/akn/ug/act/2019/9" target="_blank" rel="noopener">Data Protection and Privacy Act, 2019</a> and its 2021 Regulations.</p>
+
+    <h2>What we collect</h2>
+    <table>
+      <tr><th>Data</th><th>Where it comes from</th><th>Required?</th></tr>
+      <tr><td>Name and email address</td><td>You, when you sign up (or your Google account, if you use Google Sign-In)</td><td>Yes</td></tr>
+      <tr><td>Password</td><td>You</td><td>Yes, unless you use Google Sign-In</td></tr>
+      <tr><td>Birthday</td><td>You</td><td>No</td></tr>
+      <tr><td>Profile photo</td><td>You, if you add one</td><td>No</td></tr>
+      <tr><td>JC ID and referral code</td><td>Created by us when you join</td><td>Yes</td></tr>
+      <tr><td>Who referred you, and who you referred</td><td>You and the people you refer</td><td>No</td></tr>
+      <tr><td>Purchases: items, amounts, points earned, vouchers used</td><td>Created at the till when you shop</td><td>Yes, to give you points</td></tr>
+      <tr><td>Points, lifetime points, tier and vouchers</td><td>Calculated by us from your purchases</td><td>Yes</td></tr>
+      <tr><td>Notification subscription (a device code, device type and browser)</td><td>Your phone, if you turn notifications on</td><td>No</td></tr>
+      <tr><td>Newsletter subscription</td><td>You</td><td>No</td></tr>
+      <tr><td>Location</td><td>You, if you choose to add it</td><td>No</td></tr>
+    </table>
+    <p>We do not collect payment card details, national ID numbers or any special personal data such as health, religion or political views.</p>
+
+    <h2>How we use it</h2>
+    <ul>
+      <li>To run your account: log in, show your JC ID, points, tier and vouchers.</li>
+      <li>To record your purchases, add points and check vouchers at the till.</li>
+      <li>To send service emails: welcome, receipts, vouchers, password reset and JC ID reminders.</li>
+      <li>With your choice: your birthday bonus, referral rewards, our newsletter, notifications on your phone and your profile photo. You can turn these on or off at any time.</li>
+      <li>To keep the service safe and stop fraud and duplicate sales.</li>
+    </ul>
+    <p>When you create an account you agree to the first three uses. We do not sell your personal data, and we do not use it for advertising by anyone else.</p>
+
+    <h2>Who we share it with</h2>
+    <p>We share your data only with the service providers that run parts of the app for us, and only what each one needs. Some of them store data outside Uganda; by creating an account you consent to that, as section 19 of the Act allows.</p>
+    <ul>
+      <li><b>Our database and file storage provider</b>, which stores member accounts, points, purchases, vouchers and profile photos.</li>
+      <li><b>Google</b>, which sends our emails and confirms who you are if you choose Google Sign-In.</li>
+      <li><b>OneSignal</b>, which delivers notifications to your phone if you turn them on.</li>
+      <li><b>GitHub Pages</b>, which hosts the app's web pages (technical connection data only).</li>
+    </ul>
+    <p>Our staff see member details only to serve you at the till and to run the programme. We share data with the police or a court only when the law requires it.</p>
+
+    <h2>How long we keep it and how we protect it</h2>
+    <p>We keep your account for as long as you are a member, and delete it within 30 days of your request to close it. Used and expired vouchers are removed automatically, and a profile photo is deleted as soon as you remove it.</p>
+    <p>We protect your data with reasonable technical and organisational measures: access is limited to the people who need it, connections to the app are encrypted, and we keep improving our security. If a breach puts your data at risk, we will tell the Personal Data Protection Office and you, as section 23 of the Act requires.</p>
+
+    <h2>Your rights</h2>
+    <p>Under the Data Protection and Privacy Act you can ask us, free of charge, to:</p>
+    <ul>
+      <li><b>See</b> the personal data we hold about you.</li>
+      <li><b>Correct</b> anything that is wrong or out of date.</li>
+      <li><b>Delete</b> your data and close your account. Unused points and vouchers are cancelled when the account closes.</li>
+      <li><b>Stop</b> a use you agreed to, such as the newsletter, birthday bonus or notifications. Most of these are switches in the app.</li>
+      <li><b>Object</b> to any use you think is unfair.</li>
+    </ul>
+    <p>To make a request, call us or ask in store, with your JC ID. We will confirm it is you before acting, and reply within 30 days. If you are unhappy with our answer, you can complain to Uganda's <a href="https://pdpo.go.ug" target="_blank" rel="noopener">Personal Data Protection Office</a>.</p>
+
+    <h2>Children</h2>
+    <p>You must be 18 or older to create a Jeans Club account. A parent or guardian can join and shop for their children. We do not knowingly hold an account for anyone under 18; if we learn we have, we delete it.</p>
+
+    <h2>Browser storage</h2>
+    <p>The app saves a few small items on your phone so it works smoothly: your login, your appearance choice and the background settings. We do not use advertising or tracking cookies. Logging out removes your login from the phone.</p>
+
+    <h2>Changes and contact</h2>
+    <p>If we change this policy in a way that affects you, we will tell you in the app or by email before the change takes effect. The date at the top shows the latest version.</p>
+    <p>Jeans Club (U) Ltd, Forest Mall Lugogo, Shop No. BF 09, Kampala, Uganda. Phone <a href="tel:+256772558913">+256 772 558913</a>.</p>
+  </article>
+
+  <article id="lgTerms" hidden>
+    <h1>Membership Terms</h1>
+    <div class="lg-date">Last updated 15 December 2026</div>
+    <p>These terms govern the Jeans Club membership and rewards programme run by Jeans Club (U) Ltd ("we", "us"), Forest Mall Lugogo, Shop No. BF 09, Kampala. By creating an account you agree to them and to our Privacy Policy.</p>
+
+    <h2>1. Joining</h2>
+    <ol>
+      <li>Membership is free and open to anyone aged 18 or over. A parent or guardian may join and shop for their children.</li>
+      <li>One account per person, with your own email address. Accounts cannot be shared, sold or transferred.</li>
+      <li>Keep your JC ID and password private. Anything done with your login is treated as done by you. Tell us straight away if you think someone else has used your account.</li>
+      <li>Give us true details and keep your email address up to date, because receipts, vouchers and reset codes are sent there.</li>
+    </ol>
+
+    <h2>2. Earning points</h2>
+    <ol>
+      <li>You earn <b>1 point for every 1,000 UGX</b> you pay, after any voucher discount. Part amounts below 1,000 UGX do not earn a point.</li>
+      <li>New members start with <b>10 points</b>, or <b>20 points</b> if they join with a valid referral code.</li>
+      <li>Points are added when staff complete the sale on the Jeans Club till. Show your JC ID or QR code before paying; points cannot be added to a sale afterwards unless staff record it for you on the day.</li>
+      <li>If a sale is refunded or an item returned, the points from it are removed.</li>
+      <li>Points have no cash value. They cannot be exchanged for money, transferred to another member or combined across accounts.</li>
+      <li>If our system is briefly offline, your sale still counts and the points are added once it is back.</li>
+    </ol>
+
+    <h2>3. Tiers</h2>
+    <p>Your tier is set by your <b>lifetime points</b>: every point you have ever earned. Spending points on vouchers never lowers your tier, and tiers never go down.</p>
+    <table>
+      <tr><th>Tier</th><th>Lifetime points needed</th></tr>
+      <tr><td>Pearl</td><td>0</td></tr><tr><td>Bronze</td><td>7,500</td></tr><tr><td>Silver</td><td>25,000</td></tr>
+      <tr><td>Ruby</td><td>100,000</td></tr><tr><td>Gold</td><td>250,000</td></tr><tr><td>Sapphire</td><td>500,000</td></tr><tr><td>Platinum</td><td>1,000,000</td></tr>
+    </table>
+    <ol>
+      <li>Your tier rises automatically as soon as your lifetime points reach the next level.</li>
+      <li>Bronze and higher tiers come with <b>exclusive perks</b>, shown in the app or explained in store. We may add, change or withdraw perks at any time; perks you have already been given are honoured.</li>
+      <li>Perks are personal, have no cash value and cannot be transferred.</li>
+    </ol>
+
+    <h2>4. Vouchers</h2>
+    <ol>
+      <li>You can turn points into a discount voucher in the app. Each point is worth <b>50 UGX</b> of discount, and a voucher needs at least <b>500 points</b>.</li>
+      <li>The points are taken from your balance when the voucher is created. Your tier is not affected.</li>
+      <li>How much discount you can create depends on your tier:</li>
+    </ol>
+    <table>
+      <tr><th>Tier</th><th>Most per voucher (UGX)</th><th>Most per month (UGX)</th></tr>
+      <tr><td>Pearl</td><td>25,000</td><td>100,000</td></tr><tr><td>Bronze</td><td>50,000</td><td>250,000</td></tr>
+      <tr><td>Silver</td><td>100,000</td><td>500,000</td></tr><tr><td>Ruby</td><td>200,000</td><td>1,000,000</td></tr>
+      <tr><td>Gold</td><td>400,000</td><td>2,000,000</td></tr><tr><td>Sapphire</td><td>800,000</td><td>4,000,000</td></tr>
+      <tr><td>Platinum</td><td>2,000,000</td><td>10,000,000</td></tr>
+    </table>
+    <ol start="4">
+      <li>A voucher is valid for <b>30 days</b> from creation and can be used once, on one sale, by the member who created it. It cannot be used together with another voucher.</li>
+      <li>The discount cannot be more than the value of the sale, and any unused value is lost. Vouchers cannot be exchanged for cash.</li>
+      <li>Expired vouchers are cancelled automatically, and their points are not returned.</li>
+      <li>Vouchers are applied at the till through the app, and need your own phone to confirm.</li>
+    </ol>
+
+    <h2>5. Birthday bonus and referrals</h2>
+    <ol>
+      <li><b>Birthday bonus:</b> if you add your birthday, you receive <b>100 bonus points</b> on your birthday once a year. The bonus counts towards your tier. Your birthday can be set once; to correct a mistake, ask in store.</li>
+      <li><b>Referrals:</b> share your referral code with friends. A friend who joins with your code starts with 20 points instead of 10.</li>
+      <li>When that friend makes their <b>first purchase</b>, you receive <b>100 points</b>, which also count towards your tier. The reward is paid once per friend.</li>
+      <li>You cannot refer yourself or create extra accounts to use your own code. Referral rewards gained this way are removed.</li>
+    </ol>
+
+    <h2>6. Misuse, changes and closing an account</h2>
+    <ol>
+      <li><b>Misuse.</b> If an account is used for fraud, false sales, duplicate accounts or attempts to break into the app, we may remove points, vouchers or perks gained that way and suspend or close the account.</li>
+      <li><b>Changes to the programme.</b> We may change these terms, the earning rate, tier levels, voucher limits or perks. We will give at least 30 days' notice in the app or by email before a change that reduces your benefits, except where the law or fraud prevention requires faster action. Points you already hold keep their value until the change takes effect.</li>
+      <li><b>Ending the programme.</b> If we close the programme, we will give at least 60 days' notice so you can use your points.</li>
+      <li><b>Points never expire</b> while your account is open.</li>
+      <li><b>Closing your account.</b> You can ask us to close your account at any time in store or by phone. Points and vouchers are cancelled when the account closes.</li>
+      <li><b>Liability.</b> The programme is a free benefit. We are not responsible for points lost through a mistake in the details you gave us, or for a short interruption of the app; we will correct points that our own error left out when you show us the receipt. Nothing here limits your rights under Ugandan consumer law.</li>
+      <li><b>Law.</b> These terms are governed by the laws of Uganda.</li>
+      <li><b>Contact.</b> Jeans Club (U) Ltd, Forest Mall Lugogo, Shop No. BF 09, Kampala. Phone <a href="tel:+256772558913">+256 772 558913</a>.</li>
+    </ol>
+  </article>
+</div>
+
+<script>
+/* =====================================================================
+   JEANS CLUB phase 7: Privacy Policy and Terms inside the app
+   Open with jcShowLegal('privacy' | 'terms'), or a link ending #privacy or #terms
+   ===================================================================== */
+(function () {
+  const $ = id => document.getElementById(id);
+  const box = $('jcLegal'); if (!box) return;
+  let back = null;
+  window.jcShowLegal = function (which) {
+    if (!box.classList.contains('on')) back = document.activeElement;
+    const terms = which === 'terms';
+    $('lgPrivacy').hidden = terms; $('lgTerms').hidden = !terms;
+    $('lgTabP').setAttribute('aria-selected', String(!terms)); $('lgTabT').setAttribute('aria-selected', String(terms));
+    box.classList.add('on'); box.scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+    try { history.replaceState(null, '', '#' + (terms ? 'terms' : 'privacy')); } catch (e) {}
+    setTimeout(() => (terms ? $('lgTabT') : $('lgTabP')).focus(), 30);
+  };
+  window.jcCloseLegal = function () {
+    box.classList.remove('on'); document.body.style.overflow = '';
+    try { if (/^#(privacy|terms)$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    if (back && back.focus) back.focus();
+  };
+  box.addEventListener('keydown', e => { if (e.key === 'Escape') jcCloseLegal(); });
+  const fromHash = () => { const h = location.hash.slice(1); if (h === 'privacy' || h === 'terms') { if (window.jcIntroEnd) jcIntroEnd(); jcShowLegal(h); } };
+  addEventListener('hashchange', fromHash); setTimeout(fromHash, 50);
+
+  const links = () => {
+    const d = document.createElement('div'); d.className = 'jc-legal-links';
+    d.innerHTML = '<button type="button" onclick="jcShowLegal(\'privacy\')">Privacy Policy</button><button type="button" onclick="jcShowLegal(\'terms\')">Terms</button>';
+    return d;
+  };
+  /* landing page footer */
+  const foot = document.querySelector('#landing .lp-more footer'); if (foot) foot.appendChild(links());
+  /* sign-up: a quiet line under the button */
+  const sBtn = document.querySelector('#signupSection .btn:not(.secondary)');
+  if (sBtn) {
+    const p = document.createElement('p'); p.className = 'jc-agree';
+    p.innerHTML = 'By creating an account you agree to our <button type="button" onclick="jcShowLegal(\'terms\')">Terms</button> and <button type="button" onclick="jcShowLegal(\'privacy\')">Privacy Policy</button>.';
+    sBtn.insertAdjacentElement('afterend', p);
+  }
+  /* Me tab: at the bottom */
+  const me = $('nv-me');
+  if (me) { const c = document.createElement('div'); c.className = 'nv-card'; c.innerHTML = '<span class="nv-k">Your data</span>'; c.appendChild(links()); me.appendChild(c); }
 })();
 </script>
 
