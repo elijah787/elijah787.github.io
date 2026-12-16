@@ -4043,11 +4043,16 @@ body.bg-preview #floatingDownloadBar{display:none!important}
       <option value="fire">Fireflies</option>
       <option value="lanterns">Rising lanterns (Eid)</option>
     </select>
-    <div class="bg-hint">Effects now drift behind the cards and buttons instead of over them.</div>
+    <div class="bg-hint">Choose below where it shows. In light mode the snow falls in front of the page so it stays visible.</div>
   </div>
   <div class="form-group">
     <label>Effect amount: <span id="bgAmtV">60</span>%</label>
     <input type="range" id="bgAmt" min="10" max="100" step="5" value="60" oninput="document.getElementById('bgAmtV').textContent=this.value">
+  </div>
+  <div class="form-group">
+    <label style="display:block;margin-bottom:6px">Show the effect on</label>
+    <label><input type="checkbox" id="bgFxL" checked style="margin-right:8px">The landing page</label>
+    <label><input type="checkbox" id="bgFxD" checked style="margin-right:8px">Member dashboards</label>
   </div>
   <div class="bg-row form-group">
     <div><label for="bgFrom">Effect starts (optional)</label><input type="date" id="bgFrom"></div>
@@ -13892,7 +13897,8 @@ setInterval(() => { if (firstName) greet(); }, 60000);
     }
 
     stage.classList.toggle('on', showMedia);
-    cv.classList.toggle('on', want && fxActive);
+    const fxHere = pv ? true : scr === 'landing' ? cfg.fxLanding !== false : scr === 'dash' ? cfg.fxDash !== false : false;   // the effect has its own places
+    cv.classList.toggle('on', fxHere && fxActive);
     stage.dataset.mode = scr === 'dash' ? (cfg.dashStyle || 'calm') : 'full';
     b.classList.toggle('bg-media', showMedia);
     b.classList.toggle('bg-loading', want && mediaOn && !ready && !failed);
@@ -13917,16 +13923,18 @@ setInterval(() => { if (firstName) greet(); }, 60000);
   setInterval(update, 1500);
 
   /* ---------- keep the background video moving ---------- */
-  let jcLastT = -1, jcStuck = 0;
+  let jcLastT = -1, jcLastB = 0, jcStuck = 0;
   setInterval(() => {
     const v = vids[vFront];
     if (!mediaOn || jcKind !== 'video' || !v || !v.getAttribute('src')) { jcStuck = 0; return; }
     if (!stage.classList.contains('on') || document.hidden || stillNow() || jcPaused) { jcStuck = 0; jcLastT = -1; return; }
     if (v.ended && !v.loop && jcN > 1 && jcGo) { jcStuck = 0; jcGo((jcI + 1) % jcN); return; }
     if (v.paused) { const q = v.play(); if (q && q.catch) q.catch(() => {}); }
-    jcStuck = Math.abs(v.currentTime - jcLastT) < 0.01 ? jcStuck + 1 : 0;
-    jcLastT = v.currentTime;
-    if (jcStuck >= 4) {                       // frozen for about 8 seconds
+    let got = 0; try { got = v.buffered.length ? v.buffered.end(v.buffered.length - 1) : 0; } catch (e) {}
+    const moving = Math.abs(v.currentTime - jcLastT) > 0.01 || got > jcLastB + 0.01;   // playing, or still downloading
+    jcStuck = moving ? 0 : jcStuck + 1;
+    jcLastT = v.currentTime; jcLastB = got;
+    if (jcStuck >= 10) {                      // nothing at all for about 20 seconds
       jcStuck = 0;
       if (jcN > 1 && jcGo) { jcGo((jcI + 1) % jcN); return; }
       const at = v.currentTime;
@@ -14029,6 +14037,7 @@ setInterval(() => { if (firstName) greet(); }, 60000);
     const r = document.querySelector('input[name=bgDS][value="' + (c.dashStyle || 'calm') + '"]'); if (r) r.checked = true;
     $('bgRest').checked = !!c.restOnUse;
     $('bgFxSel').value = c.fx;
+    $('bgFxL').checked = c.fxLanding !== false; $('bgFxD').checked = c.fxDash !== false;
     $('bgAmt').value = c.amt; $('bgAmtV').textContent = c.amt;
     $('bgFrom').value = c.fxFrom || ''; $('bgTo').value = c.fxTo || '';
     $('bgOnL').checked = !!c.landing; $('bgOnD').checked = !!c.dash;
@@ -14048,6 +14057,8 @@ setInterval(() => { if (firstName) greet(); }, 60000);
       dashStyle: ds ? ds.value : 'calm',
       restOnUse: $('bgRest').checked,
       fx: $('bgFxSel').value,
+      fxLanding: $('bgFxL').checked,
+      fxDash: $('bgFxD').checked,
       amt: +$('bgAmt').value,
       landing: $('bgOnL').checked,
       dash: $('bgOnD').checked,
@@ -15254,7 +15265,7 @@ html[data-theme=light] #nvRange{--vb:#23395d}
     const box = document.createElement('div'); box.id = 'jcUpBox'; box.className = 'form-group';
     box.innerHTML = '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
       '<label class="btn secondary" style="display:inline-flex;align-items:center;justify-content:center;width:auto;margin:0;cursor:pointer">Upload from this device' +
-      '<input type="file" id="jcUpFile" accept="video/mp4,video/webm,image/jpeg,image/png,image/webp" multiple hidden></label>' +
+      '<input type="file" id="jcUpFile" accept="video/mp4,video/webm,video/quicktime,image/jpeg,image/png,image/webp" multiple hidden></label>' +
       '<button type="button" class="btn secondary" id="jcUpLibBtn" style="width:auto;margin:0">My uploads</button></div>' +
       '<p id="jcUpSt" aria-live="polite" style="margin:8px 0 0;font-size:13px"></p><div id="jcUpLib"></div>';
     urls.closest('.form-group').insertAdjacentElement('beforebegin', box);
@@ -15262,9 +15273,11 @@ html[data-theme=light] #nvRange{--vb:#23395d}
     const addLink = u => { const lines = urls.value.split('\n').map(x => x.trim()).filter(Boolean); if (!lines.includes(u)) lines.push(u); urls.value = lines.join('\n'); urls.dispatchEvent(new Event('input')); };
     $('jcUpFile').addEventListener('change', async e => {
       const files = Array.from(e.target.files || []); e.target.value = '';
-      for (const f of files) {
-        if (!/^(video\/(mp4|webm)|image\/(jpeg|png|webp))$/.test(f.type)) { st.textContent = f.name + ': use MP4, WebM, JPG, PNG or WebP.'; continue; }
-        if (f.size > 30 * 1024 * 1024) { st.textContent = f.name + ' is over 30 MB. Please use a shorter or smaller file.'; continue; }
+      for (const f0 of files) {
+        if (!/^(video\/(mp4|webm|quicktime)|image\/(jpeg|png|webp))$/.test(f0.type)) { st.textContent = f0.name + ': use MP4, WebM, MOV, JPG, PNG or WebP.'; continue; }
+        const f = window.jcPrepareUpload ? await jcPrepareUpload(f0, t => { st.textContent = t; }) : f0;
+        if (!/^(video\/(mp4|webm)|image\/(jpeg|png|webp))$/.test(f.type)) { st.textContent = f.name + ': please save it as MP4 first.'; continue; }
+        if (f.size > 30 * 1024 * 1024) { st.textContent = f.name + ' is still over 30 MB after shrinking. Please use a shorter clip.'; continue; }
         const ext = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[f.type];
         const base = f.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'file';
         const path = 'bg/' + Date.now() + '-' + base + '.' + ext;
@@ -15581,6 +15594,14 @@ html[data-theme=light] #landing>#bgFx{z-index:5!important}
 #jcPending.on{display:flex}
 #jcPending button{width:auto;margin:0;height:40px;padding:0 16px}
 .jc-off-entry{margin-top:10px;background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.6)!important}
+/* no story lines on the landing page: the videos simply play */
+#lpBars{display:none!important}
+/* Background Studio: links as a list you can delete from */
+.jc-links{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.jc-link{display:grid;grid-template-columns:28px minmax(0,1fr) 44px;gap:8px;align-items:center;padding:6px 6px 6px 10px;border:1px solid var(--line,rgba(255,255,255,.16));border-radius:12px}
+.jc-link .jl-n{font:600 12px Inter,sans-serif;color:var(--mut,#b9b2a6)}
+.jc-link .jl-u{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--txt,#f7f3ec)}
+.jc-link button{width:44px;height:40px;margin:0;padding:0;border-radius:10px;border:1px solid rgba(255,120,120,.5);background:transparent;color:#ff8f8f;font-size:18px;cursor:pointer}
 </style>
 
 <div id="jcOff" role="dialog" aria-modal="true" aria-labelledby="ofTitle"><div class="of-box" id="ofBox"></div></div>
@@ -15675,6 +15696,80 @@ html[data-theme=light] #landing>#bgFx{z-index:5!important}
       try { localStorage.setItem('jcScanCam', $('cameraSelect').value); } catch (e) {}
       if (scannerScanning) { stopScanner(); await wait(400); startScanner(); }
     };
+  }
+
+  /* ================= 1b. videos made smaller on the phone before uploading ================= */
+  window.jcShrinkVideo = function (file, onProgress) {
+    return new Promise((resolve, reject) => {
+      if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return reject(new Error('not supported'));
+      const types = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+      const type = types.find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } });
+      if (!type) return reject(new Error('not supported'));
+      const url = URL.createObjectURL(file);
+      const v = document.createElement('video');
+      v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = url;
+      v.onerror = () => { URL.revokeObjectURL(url); reject(new Error('This video could not be read')); };
+      v.onloadedmetadata = async () => {
+        const k = Math.min(1, 1280 / Math.max(v.videoWidth || 1280, v.videoHeight || 720));     // about 720p
+        const W = Math.max(2, Math.round((v.videoWidth || 1280) * k / 2) * 2), H = Math.max(2, Math.round((v.videoHeight || 720) * k / 2) * 2);
+        const c = document.createElement('canvas'); c.width = W; c.height = H;
+        const cx = c.getContext('2d');
+        const limit = Math.min(v.duration || 30, 30);                                         // a background loop needs no more
+        const rec = new MediaRecorder(c.captureStream(30), { mimeType: type, videoBitsPerSecond: 1800000 });
+        const parts = []; rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+        rec.onstop = () => { URL.revokeObjectURL(url); resolve(new Blob(parts, { type: type.split(';')[0] })); };
+        let done = false;
+        const finish = () => { if (done) return; done = true; try { v.pause(); } catch (e) {} rec.stop(); };
+        const draw = () => {
+          if (done) return;
+          cx.drawImage(v, 0, 0, W, H);
+          if (onProgress) onProgress(Math.min(1, v.currentTime / limit));
+          if (v.currentTime >= limit || v.ended) return finish();
+          if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(draw); else requestAnimationFrame(draw);
+        };
+        v.onended = finish;
+        cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H);
+        rec.start(1000);
+        try { await v.play(); } catch (e) { done = true; try { rec.stop(); } catch (x) {} return reject(new Error('could not play')); }
+        draw();
+      };
+    });
+  };
+  window.jcPrepareUpload = async function (f, say) {
+    if (!/^video\//.test(f.type) || f.size <= 15 * 1048576) return f;                        // small enough already
+    try {
+      const blob = await jcShrinkVideo(f, p => say('Making ' + f.name + ' smaller for phones: ' + Math.round(p * 100) + '%. Keep this screen open.'));
+      if (!blob.size || blob.size >= f.size) return f;
+      const ext = blob.type === 'video/mp4' ? 'mp4' : 'webm';
+      return new File([blob], f.name.replace(/\.[^.]+$/, '') + '.' + ext, { type: blob.type });
+    } catch (e) { return f; }                                                                  // this phone can't do it: use the original
+  };
+
+  /* ================= 1c. Background Studio: delete a link with one tap ================= */
+  const urlsBox = $('bgUrls');
+  if (urlsBox && !$('jcLinks')) {
+    const list = document.createElement('div'); list.id = 'jcLinks'; list.className = 'jc-links';
+    urlsBox.insertAdjacentElement('afterend', list);
+    const label = u => { const m = String(u).match(/(?:storage:bg\/|\/bg\/)?(?:\d+-)?([^\/?#]+)(?:[?#].*)?$/); return m ? decodeURIComponent(m[1]) : u; };
+    const drawLinks = () => {
+      const lines = urlsBox.value.split('\n').map(x => x.trim()).filter(Boolean);
+      list.textContent = '';
+      lines.forEach((u, i) => {
+        const row = document.createElement('div'); row.className = 'jc-link';
+        const n = document.createElement('span'); n.className = 'jl-n'; n.textContent = String(i + 1);
+        const t = document.createElement('span'); t.className = 'jl-u'; t.textContent = label(u); t.title = u;
+        const x = document.createElement('button'); x.type = 'button'; x.textContent = '\u00d7'; x.setAttribute('aria-label', 'Remove ' + label(u));
+        x.onclick = () => {
+          const keep = urlsBox.value.split('\n').map(y => y.trim()).filter(Boolean); keep.splice(i, 1);
+          urlsBox.value = keep.join('\n'); urlsBox.dispatchEvent(new Event('input', { bubbles: true }));
+          showToast('Link removed. Press Save to update the background.', 'success');
+        };
+        row.append(n, t, x); list.appendChild(row);
+      });
+    };
+    urlsBox.addEventListener('input', drawLinks);
+    setInterval(() => { if (urlsBox.offsetParent && urlsBox.value !== urlsBox.dataset.jcSeen) { urlsBox.dataset.jcSeen = urlsBox.value; drawLinks(); } }, 700);
+    drawLinks();
   }
 
   /* ================= 2. offline sales (new database only) ================= */
