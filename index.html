@@ -15312,7 +15312,7 @@ html[data-theme=light] #nvRange{--vb:#23395d}
 html[data-theme=light] body[data-bg-screen=dash] #bgFx{z-index:40!important}
 html[data-theme=light] #landing>#bgFx{z-index:5!important}
 
-#jcLegal{position:fixed;inset:0;z-index:9700;background:var(--jc-bg,#0b0b14);color:var(--jc-ink,#f7f3ec);overflow-y:auto;display:none;font-family:Inter,Helvetica,Arial,sans-serif;-webkit-overflow-scrolling:touch}
+#jcLegal{position:fixed;inset:0;z-index:2147482000;background:var(--jc-bg,#0b0b14);color:var(--jc-ink,#f7f3ec);overflow-y:auto;display:none;font-family:Inter,Helvetica,Arial,sans-serif;-webkit-overflow-scrolling:touch}
 #jcLegal.on{display:block}
 #jcLegal .lg-bar{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--jc-bg,#0b0b14);border-bottom:1px solid var(--jc-line);z-index:2}
 #jcLegal .lg-tabs{display:flex;gap:4px;padding:4px;border:1px solid var(--jc-line);border-radius:22px}
@@ -15540,6 +15540,257 @@ html[data-theme=light] #landing>#bgFx{z-index:5!important}
   /* Me tab: at the bottom */
   const me = $('nv-me');
   if (me) { const c = document.createElement('div'); c.className = 'nv-card'; c.innerHTML = '<span class="nv-k">Your data</span>'; c.appendChild(links()); me.appendChild(c); }
+})();
+</script>
+
+<style>
+/* ================= JEANS CLUB phase 8: offline sales, better scanner ================= */
+#jcOff{position:fixed;inset:0;z-index:2147483000;background:rgba(6,6,12,.72);display:none;align-items:flex-end;justify-content:center;font-family:Inter,Helvetica,Arial,sans-serif}
+#jcOff.on{display:flex}
+#jcOff .of-box{width:100%;max-width:520px;max-height:92vh;overflow-y:auto;background:var(--jc-bg,#0b0b14);color:var(--jc-ink,#f7f3ec);border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(0,0,0,.4)}
+@media (min-width:600px){#jcOff{align-items:center}#jcOff .of-box{border-radius:22px}}
+#jcOff h2{margin:0 0 4px;font:400 26px 'Playfair Display',Georgia,serif;color:var(--jc-ink)}
+#jcOff .of-note{margin:0 0 16px;font-size:13px;line-height:1.5;color:var(--jc-mut)}
+#jcOff .of-badge{display:flex;width:fit-content;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;background:rgba(240,90,40,.14);color:#f05a28;font:600 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+#jcOff label{display:block;font-size:12px;color:var(--jc-mut);margin:10px 0 4px}
+#jcOff input{width:100%;box-sizing:border-box;height:46px;border-radius:12px;border:1px solid var(--jc-line);background:transparent;color:var(--jc-ink);padding:0 12px;font:16px Inter,sans-serif}
+#jcOff .of-member{padding:12px 14px;border:1px solid var(--jc-line);border-radius:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#jcOff .of-member b{display:block;font-size:16px;color:var(--jc-ink)}
+#jcOff .of-member small{color:var(--jc-mut);font-size:12px}
+#jcOff .of-row{display:grid;grid-template-columns:minmax(0,1fr) 120px 44px;gap:8px;align-items:center;margin-bottom:8px}
+#jcOff .of-x{width:44px;height:44px;border-radius:12px;border:1px solid var(--jc-line);background:transparent;color:var(--jc-ink);cursor:pointer;margin:0;padding:0}
+#jcOff .of-add{background:none;border:1px dashed var(--jc-line);color:var(--jc-ink);border-radius:12px;height:44px;width:100%;margin:4px 0 0;cursor:pointer;font:500 14px Inter,sans-serif}
+#jcOff .of-total{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0;padding-top:12px;border-top:1px solid var(--jc-line)}
+#jcOff .of-total b{font:400 28px 'Playfair Display',Georgia,serif;color:var(--jc-ink)}
+#jcOff .of-total span{font-size:13px;color:var(--jc-mut)}
+#jcOff .of-go{width:100%;height:52px;border-radius:26px;border:0;background:var(--jc-ink);color:var(--jc-bg);font:600 15px Inter,sans-serif;cursor:pointer;margin:0}
+#jcOff .of-go:disabled{opacity:.45}
+#jcOff .of-cancel{width:100%;height:44px;background:none;border:0;color:var(--jc-mut);font:14px Inter,sans-serif;margin:6px 0 0;cursor:pointer}
+#jcOff .of-done{text-align:center;padding:10px 0}
+#jcOff .of-done svg{display:block;margin:0 auto 6px;width:54px;height:54px;color:#2fae5f}
+#jcPending{display:none;margin:0 0 16px;padding:14px 16px;border-radius:14px;border:1px solid rgba(240,90,40,.45);background:rgba(240,90,40,.08);font-size:14px;align-items:center;justify-content:space-between;gap:12px}
+#jcPending.on{display:flex}
+#jcPending button{width:auto;margin:0;height:40px;padding:0 16px}
+.jc-off-entry{margin-top:10px;background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.6)!important}
+</style>
+
+<div id="jcOff" role="dialog" aria-modal="true" aria-labelledby="ofTitle"><div class="of-box" id="ofBox"></div></div>
+
+<script>
+/* =====================================================================
+   JEANS CLUB phase 8
+   1. Camera scanner that opens the back camera and switches reliably on Android
+   2. Offline sales: when the rewards system can't be reached, the normal
+      scan carries on as an offline sale. The salesperson confirms it, it is
+      kept on this phone, and it syncs by itself once staff are logged in,
+      online and the system is reachable.
+   ===================================================================== */
+(function () {
+  const $ = id => document.getElementById(id);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  /* ================= 1. scanner ================= */
+  const BACK = /back|rear|environment|world|facing back|camera2 0|camera 0/i;
+  function pickCamera(list) {
+    let saved = ''; try { saved = localStorage.getItem('jcScanCam') || ''; } catch (e) {}
+    if (saved && list.some(d => d.deviceId === saved)) return saved;
+    const back = list.filter(d => BACK.test(d.label || ''));
+    if (back.length) return back[0].deviceId;                 // the main back camera is listed first
+    if (list.length > 1) return list[list.length - 1].deviceId;
+    return list[0] ? list[0].deviceId : '';
+  }
+  if (typeof getAvailableCameras === 'function') {
+    window.getAvailableCameras = async function () {
+      try {
+        const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } });
+        s.getTracks().forEach(t => t.stop());                   // let go of the camera at once: many Android phones allow only one
+      } catch (e) { updateScannerStatus('Please allow camera access: ' + e.message, false); }
+      let list = [];
+      try { list = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'); } catch (e) {}
+      scannerCameras = list;
+      const sel = $('cameraSelect'); if (!sel) return;
+      sel.textContent = '';
+      list.forEach((d, i) => { const o = document.createElement('option'); o.value = d.deviceId; o.text = d.label || ('Camera ' + (i + 1)); sel.appendChild(o); });
+      sel.value = pickCamera(list);
+    };
+    window.startScanner = async function () {
+      if (scannerScanning) return;
+      const sel = $('cameraSelect'), id = sel ? sel.value : '';
+      if (scannerStream) { scannerStream.getTracks().forEach(t => t.stop()); scannerStream = null; }
+      const size = { width: { ideal: 1280 }, height: { ideal: 720 } };
+      const tries = [];
+      if (id) tries.push({ video: Object.assign({ deviceId: { exact: id } }, size) });
+      tries.push({ video: Object.assign({ facingMode: { ideal: 'environment' } }, size) });
+      tries.push({ video: true });
+      let stream = null, last = null;
+      for (const c of tries) {
+        for (let k = 0; k < 2 && !stream; k++) {
+          try { stream = await navigator.mediaDevices.getUserMedia(c); }
+          catch (e) { last = e; await wait(450); }               // the previous camera may still be closing
+        }
+        if (stream) break;
+      }
+      if (!stream) {
+        updateScannerStatus('Could not start the camera. Close other apps that use the camera and try again.', false);
+        showToast('Camera error: ' + (last && last.message || 'not available'), 'error');
+        return;
+      }
+      scannerStream = stream;
+      const track = stream.getVideoTracks()[0];
+      try { const got = track.getSettings().deviceId; if (got) { if (sel) sel.value = got; localStorage.setItem('jcScanCam', got); } } catch (e) {}
+      try { await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {}
+      const video = $('cameraVideo');
+      video.setAttribute('playsinline', ''); video.muted = true; video.srcObject = stream;
+      await new Promise(r => { if (video.readyState >= 1) r(); else video.onloadedmetadata = () => r(); });
+      try { await video.play(); } catch (e) {}
+      const canvas = $('cameraCanvas');
+      const k = Math.min(1, 720 / Math.max(video.videoWidth || 640, video.videoHeight || 480));   // a smaller copy reads faster
+      canvas.width = Math.round((video.videoWidth || 640) * k); canvas.height = Math.round((video.videoHeight || 480) * k);
+      if (!scannerCanvasContext) scannerCanvasContext = canvas.getContext('2d', { willReadFrequently: true });
+      $('startScannerBtn').disabled = true; $('stopScannerBtn').disabled = false;
+      scannerScanning = true;
+      updateScannerStatus('Scanner active - point at the QR code', true);
+      scanQRCode();
+    };
+    window.switchScannerCamera = async function () {
+      const sel = $('cameraSelect'), list = scannerCameras || [];
+      if (!sel || list.length < 2) { showToast('This phone has only one camera available', 'info'); return; }
+      const i = list.findIndex(d => d.deviceId === sel.value);
+      sel.value = list[(i + 1) % list.length].deviceId;
+      try { localStorage.setItem('jcScanCam', sel.value); } catch (e) {}
+      if (scannerScanning) stopScanner();
+      await wait(400);
+      startScanner();
+    };
+    window.handleCameraSelectChange = async function () {
+      try { localStorage.setItem('jcScanCam', $('cameraSelect').value); } catch (e) {}
+      if (scannerScanning) { stopScanner(); await wait(400); startScanner(); }
+    };
+  }
+
+  /* ================= 2. offline sales (new database only) ================= */
+  const CAN_QUEUE = typeof window.jcApi === 'function' && typeof jcQueueGet === 'function';
+  if (!CAN_QUEUE) return;
+
+  /* waiting sales, on the staff panel */
+  const panel = $('adminSection');
+  const startCard = panel && panel.querySelector('.quick-scan-btn') && panel.querySelector('.quick-scan-btn').closest('.info-card');
+  if (startCard) {
+    const pend = document.createElement('div'); pend.id = 'jcPending'; pend.setAttribute('role', 'status');
+    pend.innerHTML = '<span id="jcPendTxt"></span><button type="button" class="btn secondary" onclick="jcSyncNow()">Sync now</button>';
+    startCard.insertAdjacentElement('beforebegin', pend);
+    const manual = document.createElement('button'); manual.type = 'button'; manual.className = 'quick-scan-btn jc-off-entry';
+    manual.textContent = 'Offline sale: type the JC ID'; manual.onclick = () => jcOfflineSale(null);
+    startCard.querySelector('.quick-scan-btn').insertAdjacentElement('afterend', manual);
+  }
+  function drawPending() {
+    const n = jcQueueGet().length, box = $('jcPending');
+    if (!box) return;
+    box.classList.toggle('on', n > 0);
+    $('jcPendTxt').textContent = n + ' offline sale' + (n > 1 ? 's' : '') + ' waiting to sync on this phone';
+  }
+  window.jcSyncNow = async function () { await jcFlushQueue(); drawPending(); if (jcQueueGet().length) showToast('Still waiting: the rewards system is not reachable yet', 'info'); };
+  setInterval(drawPending, 3000); setTimeout(drawPending, 500);
+
+  /* the normal scan becomes an offline sale when the system can't be reached */
+  const origStart = window.startTransactionWithMember;
+  window.startTransactionWithMember = async function (parsed) {
+    if (!jcNetOk) return jcOfflineSale(parsed);
+    const r = await origStart.apply(this, arguments);
+    if (!jcNetOk) jcOfflineSale(parsed);
+    return r;
+  };
+
+  let items = [], who = null;
+  const money = n => 'UGX ' + Math.round(n || 0).toLocaleString();
+  const total = () => items.reduce((s, it) => s + (Math.max(0, +it.price || 0)), 0);
+  const box = () => $('ofBox');
+  function draw() {
+    const b = box(); b.textContent = '';
+    const badge = document.createElement('div'); badge.className = 'of-badge'; badge.textContent = 'Offline sale';
+    const h = document.createElement('h2'); h.id = 'ofTitle'; h.textContent = 'Record this sale';
+    const note = document.createElement('p'); note.className = 'of-note';
+    note.textContent = 'The rewards system can’t be reached right now. You confirm this sale; it is kept on this phone and the points are added by themselves once you are logged in, online and the system is back. Vouchers can’t be used offline.';
+    b.append(badge, h, note);
+
+    if (who && who.jcId) {
+      const m = document.createElement('div'); m.className = 'of-member';
+      const l = document.createElement('div'); const nm = document.createElement('b'); nm.textContent = who.name || 'Member';
+      const id = document.createElement('small'); id.textContent = who.jcId; l.append(nm, id);
+      const ch = document.createElement('button'); ch.type = 'button'; ch.className = 'of-x'; ch.style.width = 'auto'; ch.style.padding = '0 12px'; ch.textContent = 'Change';
+      ch.onclick = () => { who = null; draw(); };
+      m.append(l, ch); b.appendChild(m);
+    } else {
+      const lab = document.createElement('label'); lab.htmlFor = 'ofId'; lab.textContent = 'Member’s JC ID (on their card)';
+      const inp = document.createElement('input'); inp.id = 'ofId'; inp.autocomplete = 'off'; inp.placeholder = 'JC';
+      inp.style.textTransform = 'uppercase';
+      inp.oninput = () => { const v = inp.value.trim().toUpperCase(); go.disabled = !/^JC[A-Z0-9]{4,16}$/.test(v) || !items.some(it => +it.price > 0); };
+      b.append(lab, inp);
+    }
+
+    const il = document.createElement('label'); il.textContent = 'Items'; b.appendChild(il);
+    items.forEach((it, i) => {
+      const row = document.createElement('div'); row.className = 'of-row';
+      const n = document.createElement('input'); n.placeholder = 'Item, e.g. Slim jeans'; n.value = it.name; n.setAttribute('aria-label', 'Item ' + (i + 1));
+      const p = document.createElement('input'); p.placeholder = 'Price'; p.inputMode = 'numeric'; p.value = it.price || ''; p.setAttribute('aria-label', 'Price of item ' + (i + 1));
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'of-x'; x.setAttribute('aria-label', 'Remove item'); x.textContent = '×';
+      n.oninput = () => { it.name = n.value; };
+      p.oninput = () => { it.price = +String(p.value).replace(/[^0-9]/g, '') || 0; sum(); };
+      x.onclick = () => { items.splice(i, 1); if (!items.length) items.push({ name: '', price: 0 }); draw(); };
+      row.append(n, p, x); b.appendChild(row);
+    });
+    const add = document.createElement('button'); add.type = 'button'; add.className = 'of-add'; add.textContent = '+ Add another item';
+    add.onclick = () => { items.push({ name: '', price: 0 }); draw(); const rows = b.querySelectorAll('.of-row input'); rows[rows.length - 2].focus(); };
+    b.appendChild(add);
+
+    const t = document.createElement('div'); t.className = 'of-total';
+    const tl = document.createElement('span'); const tv = document.createElement('b'); t.append(tl, tv); b.appendChild(t);
+    const go = document.createElement('button'); go.type = 'button'; go.className = 'of-go'; go.id = 'ofGo';
+    const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'of-cancel'; cancel.textContent = 'Cancel';
+    cancel.onclick = close;
+    b.append(go, cancel);
+    function sum() {
+      const tot = total();
+      tl.textContent = 'Total · ' + Math.floor(tot / 1000).toLocaleString() + ' points';
+      tv.textContent = money(tot);
+      go.textContent = 'Confirm and save ' + money(tot);
+      const idOk = who ? true : /^JC[A-Z0-9]{4,16}$/.test(($('ofId') || {}).value ? $('ofId').value.trim().toUpperCase() : '');
+      go.disabled = !(tot > 0 && idOk);
+    }
+    go.onclick = save;
+    sum();
+  }
+  async function save() {
+    const jcId = who ? who.jcId : String(($('ofId') || {}).value || '').trim().toUpperCase();
+    const tot = total();
+    const named = items.filter(it => +it.price > 0);
+    if (!/^JC[A-Z0-9]{4,16}$/.test(jcId) || tot <= 0) return;
+    if (!confirm('Save this sale of ' + money(tot) + ' for ' + (who && who.name ? who.name + ' (' + jcId + ')' : jcId) + '?')) return;
+    const desc = 'Store purchase (offline): ' + named.map(it => (it.name || 'Item').trim() + ' ' + Math.round(it.price).toLocaleString()).join(', ');
+    const q = jcQueueGet();
+    q.push({ jc_id: jcId, amount: tot, description: desc.slice(0, 300), ref: jcNewRef(), saved_at: new Date().toISOString() });
+    jcQueueSet(q);
+    drawPending();
+    const b = box(); b.textContent = '';
+    const d = document.createElement('div'); d.className = 'of-done';
+    d.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16.5 9"/></svg>';
+    const h = document.createElement('h2'); h.textContent = 'Saved on this phone';
+    const p = document.createElement('p'); p.className = 'of-note';
+    p.textContent = money(tot) + ' for ' + jcId + '. ' + Math.floor(tot / 1000).toLocaleString() + ' points will be added by themselves once the system is back and staff are logged in on this phone. Logging out is fine.';
+    const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'of-go'; ok.textContent = 'Done'; ok.onclick = close;
+    d.append(h, p); b.append(d, ok);
+    ok.focus();
+    jcFlushQueue();                                               // in case the system is already back
+  }
+  function close() { $('jcOff').classList.remove('on'); }
+  window.jcOfflineSale = function (parsed) {
+    try { if (typeof closeCameraScanner === 'function') closeCameraScanner(); } catch (e) {}
+    who = parsed && parsed.jcId ? { jcId: String(parsed.jcId).toUpperCase(), name: parsed.name || '' } : null;
+    items = [{ name: '', price: 0 }];
+    draw();
+    $('jcOff').classList.add('on');
+    setTimeout(() => { const f = $('ofId') || $('ofBox').querySelector('.of-row input'); if (f) f.focus(); }, 50);
+  };
 })();
 </script>
 
