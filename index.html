@@ -13614,9 +13614,9 @@ setInterval(() => { if (firstName) greet(); }, 60000);
     const nb=$('newsletterToggle');
     if(nb) nb.textContent=m.newsletterSubscribed?'Unsubscribe from Newsletter':'Subscribe to Newsletter';
 
-    const r=$('nvRange'), can=pts>=500;
+    const r=$('nvRange'), can=pts>=1000;   // a voucher needs a balance of 1,000 points
     r.min=500; r.max=Math.max(pts,500); r.disabled=!can;
-    set('nvVNote',can?'':'You need at least 500 points to create a voucher.');
+    set('nvVNote','');   // the line under the slider explains the rule
     if(can){ if(!$('discountPoints').value) $('discountPoints').value=500; nvSync('num'); }
   };
 
