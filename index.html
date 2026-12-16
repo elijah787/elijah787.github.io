@@ -3456,7 +3456,7 @@ body.bg-preview #floatingDownloadBar{display:none!important}
             </div>
             <div class="pg-grid">
                 <div class="pg-tile"><em class="pg-ico"><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="cash"></svg></em><h3>50 UGX</h3><p>value of each point</p></div>
-                <div class="pg-tile"><em class="pg-ico"><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="hash"></svg></em><h3>500 points</h3><p>minimum per voucher</p></div>
+                <div class="pg-tile"><em class="pg-ico"><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="hash"></svg></em><h3>1,000 points</h3><p>needed to create a voucher (500 minimum each)</p></div>
                 <div class="pg-tile"><em class="pg-ico"><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="clock"></svg></em><h3>30 days</h3><p>validity after creation</p></div>
                 <div class="pg-tile"><em class="pg-ico"><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="one"></svg></em><h3>1 per sale</h3><p>one voucher per transaction</p></div>
             </div>
@@ -3739,7 +3739,7 @@ body.bg-preview #floatingDownloadBar{display:none!important}
     <div class="nv-grid">
       <button class="nv-tile" id="startTransactionBtn" onclick="showTransactionQR()"><i><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="bag"></svg></i><b>Start shopping</b><span>Show QR at the till</span></button>
       <button class="nv-tile" id="memberScannerBtn" onclick="openMemberScanner()"><i><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="camera"></svg></i><b>Scan QR</b><span>Join a sale</span></button>
-      <button class="nv-tile" onclick="nvTab('rewards')"><i><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="ticket"></svg></i><b>Create voucher</b><span>Min 500 points</span></button>
+      <button class="nv-tile" onclick="nvTab('rewards')"><i><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="ticket"></svg></i><b>Create voucher</b><span>From 1,000 points</span></button>
       <button class="nv-tile" onclick="shareReferral()"><i><svg class="jc-i" viewBox="0 0 24 24" aria-hidden="true" data-ic="users"></svg></i><b>Refer a friend</b><span>Earn 100 points</span></button>
     </div>
   </div>
@@ -11716,6 +11716,10 @@ async function updateMemberVouchers(jcId) {
     return;
 }
             
+            if ((clubManager.currentMember.points || 0) < 1000) {
+                showToast('You need at least 1,000 points to create a voucher. You have ' + (clubManager.currentMember.points || 0).toLocaleString() + '.', 'error');
+                return;
+            }
             if (points > clubManager.currentMember.points) {
                 showToast(`You only have ${clubManager.currentMember.points} points`, 'error');
                 return;
@@ -11742,6 +11746,10 @@ async function redeemPoints() {
     return;
 }
     
+    if ((clubManager.currentMember.points || 0) < 1000) {
+        showToast('You need at least 1,000 points to create a voucher. You have ' + (clubManager.currentMember.points || 0).toLocaleString() + '.', 'error');
+        return;
+    }
     if (points > clubManager.currentMember.points) {
         showToast(`You only have ${clubManager.currentMember.points} points`, 'error');
         return;
@@ -15206,7 +15214,8 @@ html[data-theme=light] #nvRange{--vb:#23395d}
     const tier = m ? String(m.tier || 'PEARL').toUpperCase() : 'PEARL';
     let each = 25000;
     try { each = clubManager.voucherSystem.TIER_MONEY_LIMITS[tier].perVoucherMax; } catch (e) {}
-    return { pts, tier, each, max: Math.min(pts, Math.floor(each / 50)) };
+    const max = pts >= 1000 ? Math.min(pts, Math.floor(each / 50)) : 0;   // vouchers need a balance of 1,000 points
+    return { pts, tier, each, max };
   }
   let shown = 0, anim = null;
   function vbSync(bump) {
@@ -15222,7 +15231,7 @@ html[data-theme=light] #nvRange{--vb:#23395d}
     anim = requestAnimationFrame(step);
     const sp = $('vbPts'); if (sp) sp.textContent = p.toLocaleString() + ' points';
     const kp = $('vbKeep');
-    if (kp) kp.textContent = lim.max < 500 ? 'You need 500 points to make a voucher. You have ' + lim.pts.toLocaleString() + '.'
+    if (kp) kp.textContent = lim.max < 500 ? 'You need at least 1,000 points to create a voucher. You have ' + lim.pts.toLocaleString() + '.'
       : 'You keep ' + Math.max(0, lim.pts - p).toLocaleString() + ' points. Up to UGX ' + lim.each.toLocaleString() + ' per voucher on ' + nice(lim.tier) + '.';
     const go = $('vbGo'); if (go) { go.textContent = lim.max < 500 ? 'Not enough points yet' : 'Create UGX ' + target.toLocaleString() + ' voucher'; go.disabled = lim.max < 500; }
     document.querySelectorAll('.vb-chips button').forEach(b => {
@@ -15455,7 +15464,7 @@ html[data-theme=light] #landing>#bgFx{z-index:5!important}
 
     <h2>4. Vouchers</h2>
     <ol>
-      <li>You can turn points into a discount voucher in the app. Each point is worth <b>50 UGX</b> of discount, and a voucher needs at least <b>500 points</b>.</li>
+      <li>You can turn points into a discount voucher in the app. Each point is worth <b>50 UGX</b> of discount. You need at least <b>1,000 points</b> in your balance to create a voucher, and each voucher uses at least <b>500 points</b>.</li>
       <li>The points are taken from your balance when the voucher is created. Your tier is not affected.</li>
       <li>How much discount you can create depends on your tier:</li>
     </ol>
