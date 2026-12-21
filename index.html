@@ -15091,6 +15091,7 @@ html[data-theme=light] #nvRange{--vb:#23395d}
   const kindOf = a => {
     if ((a.action || a.type) === 'note') return ['note', 'Note'];
     const s = ((a.action || a.type || '') + ' ' + (a.description || '')).toLowerCase();
+    if (/phone/.test(s)) return ['phone', /bonus/.test(s) ? 'Phone bonus' : 'Phone number'];
     if (/birthday/.test(s)) return ['gift', 'Birthday bonus'];
     if (/referr/.test(s)) return ['users', 'Referral'];
     if (/voucher/.test(s)) return ['ticket', 'Voucher'];
@@ -15125,38 +15126,128 @@ html[data-theme=light] #nvRange{--vb:#23395d}
     });
     post.appendChild(stats);
 
-    const map = el('div', 'sj-map');
-    const W = 340, H = 210, n = Math.max(2, Math.min(items.length, 12)) + 1;
+    /* the map: a long road to drag; every stop since joining, then the tiers still ahead */
+    const map = el('div', 'sj-map sj-big');
+    const all = (m.activityLog || []).slice().reverse();          // oldest first
+    const cum = new Array(all.length); let back = life;
+    for (let q = all.length - 1; q >= 0; q--) { cum[q] = back; const p = all[q].points || 0; if (p > 0) back = Math.max(0, back - p); }
+    const startPts = back;
     let seed = 0; for (const ch of String(m.jcId || 'JC')) seed = (seed * 31 + ch.charCodeAt(0)) % 997;
-    const P = [];
-    for (let i = 0; i < n; i++) {
-      const t = i / (n - 1);
-      P.push([26 + t * (W - 96), H * 0.55 + Math.sin(i * 1.25 + seed) * H * 0.24 + Math.cos(i * 0.55 + seed / 7) * H * 0.08]);
+    const H = 230, GAP = 48, K = 2.3;
+    const gapFor = dp => GAP + K * Math.sqrt(Math.max(0, dp));
+    const roadY = x => H * 0.54 + 40 * Math.sin(x / 125 + seed) + 13 * Math.cos(x / 47 + seed / 3);
+    const COL = { bag: '#f05a28', gift: '#d6336c', users: '#2f80ed', ticket: '#8e44ad', crown: '#d4a017', flag: '#2fae5f', phone: '#16a085', note: '#7f8c8d' };
+    let x = 56; const stops = [{ x, pts: startPts, start: true }];
+    all.forEach((a, q) => { x += gapFor(cum[q] - (q ? cum[q - 1] : startPts)); stops.push({ x, pts: cum[q], a, q }); });
+    const meX = x;
+    // tiers: the ones passed sit where the points crossed them, the ones ahead further down the road
+    const marks = [];
+    TIERS.forEach(([t, need], ti) => {
+      if (ti === 0) return;
+      if (need <= life) {
+        let mx = stops[0].x;
+        for (let q = 1; q < stops.length; q++) if (stops[q].pts >= need) { const a0 = stops[q - 1], a1 = stops[q]; mx = a0.x + (a1.x - a0.x) * ((need - a0.pts) / Math.max(1, a1.pts - a0.pts)); break; }
+        if (need <= startPts) mx = stops[0].x;
+        marks.push({ t, need, x: mx, passed: true });
+      } else marks.push({ t, need, x: meX + gapFor(need - life) + 30, passed: false });
+    });
+    const W = Math.max(380, Math.max(meX, ...marks.map(k => k.x)) + 110);
+    const pathOf = (x0, x1) => { let d = 'M' + x0.toFixed(1) + ' ' + roadY(x0).toFixed(1); for (let xx = x0 + 6; xx < x1; xx += 6) d += ' L' + xx.toFixed(1) + ' ' + roadY(xx).toFixed(1); return d + ' L' + x1.toFixed(1) + ' ' + roadY(x1).toFixed(1); };
+    const deco = [];
+    for (let xx = 0; xx < W; xx += 260) {
+      const k2 = (xx / 260 + seed) % 5;
+      deco.push('<ellipse class="sj-park" cx="' + (xx + 70 + (seed % 60)) + '" cy="' + (k2 < 2 ? 38 : H - 40) + '" rx="' + (40 + k2 * 6) + '" ry="24"/>');
+      if (k2 === 3) deco.push('<path class="sj-water" d="M' + xx + ' ' + (H - 22) + ' C' + (xx + 70) + ' ' + (H - 48) + ' ' + (xx + 160) + ' ' + (H - 6) + ' ' + (xx + 260) + ' ' + (H - 28) + ' L' + (xx + 260) + ' ' + H + ' L' + xx + ' ' + H + 'Z"/>');
     }
-    let d = 'M' + P[0][0].toFixed(1) + ' ' + P[0][1].toFixed(1);
-    for (let i = 0; i < P.length - 1; i++) {
-      const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2;
-      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-      d += ' C' + c1.map(v => v.toFixed(1)).join(' ') + ' ' + c2.map(v => v.toFixed(1)).join(' ') + ' ' + p2.map(v => v.toFixed(1)).join(' ');
+    for (let xx = 18; xx < W; xx += 46) deco.push('<path class="sj-road" stroke-width="' + (xx % 3 ? 3 : 6) + '" d="M' + xx + ' 0 L' + (xx + 24) + ' ' + H + '"/>');
+    for (let yy = 22; yy < H; yy += 40) deco.push('<path class="sj-road" stroke-width="' + (yy % 3 ? 3 : 5) + '" d="M0 ' + yy + ' L' + W + ' ' + (yy - 14) + '"/>');
+    const lastX = Math.max(meX + 40, ...marks.map(k => k.x)) + 40;
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:' + W + 'px;height:' + H + 'px" aria-hidden="true">' + deco.join('') +
+      '<path class="sj-ahead" d="' + pathOf(meX, lastX) + '"/>' +
+      '<path class="sj-case" d="' + pathOf(stops[0].x, meX) + '"/><path class="sj-route" d="' + pathOf(stops[0].x, meX) + '"/>';
+    marks.forEach((k, ki) => {
+      const look = tierLook(k.t), y = roadY(k.x);
+      svg += '<g class="sj-tier' + (k.passed ? '' : ' ahead') + '" data-k="' + ki + '"><line x1="' + k.x.toFixed(1) + '" y1="' + (y - 8).toFixed(1) + '" x2="' + k.x.toFixed(1) + '" y2="' + (y - 44).toFixed(1) + '" class="sj-pole"/>' +
+        '<circle cx="' + k.x.toFixed(1) + '" cy="' + (y - 54).toFixed(1) + '" r="15" style="fill:' + (k.passed ? look[0].replace(/linear-gradient\([^,]+,([^,]+),.*$/, '$1') : 'var(--sjbg)') + '" class="sj-medal-c"/>' +
+        '<text x="' + k.x.toFixed(1) + '" y="' + (y - 50.5).toFixed(1) + '" class="sj-medal-t">' + k.t.slice(0, 2) + '</text>' +
+        (k.passed ? '' : '<text x="' + k.x.toFixed(1) + '" y="' + (y - 76).toFixed(1) + '" class="sj-tier-l">' + nice(k.t) + '</text>') +
+        '<circle cx="' + k.x.toFixed(1) + '" cy="' + (y - 40).toFixed(1) + '" r="24" class="sj-hit"/></g>';
+    });
+    svg += '<g class="sj-dot" data-s="0"><circle class="sj-start" r="7" cx="' + stops[0].x + '" cy="' + roadY(stops[0].x).toFixed(1) + '"/><circle cx="' + stops[0].x + '" cy="' + roadY(stops[0].x).toFixed(1) + '" r="18" class="sj-hit"/></g>';
+    stops.slice(1).forEach((st, q) => {
+      const kind = kindOf(st.a)[0], y = roadY(st.x).toFixed(1);
+      svg += '<g class="sj-dot" data-s="' + (q + 1) + '"><circle r="' + (q === stops.length - 2 ? 0 : 6) + '" cx="' + st.x.toFixed(1) + '" cy="' + y + '" style="fill:' + (COL[kind] || COL.note) + '" class="sj-stop2"/>' +
+        '<circle cx="' + st.x.toFixed(1) + '" cy="' + y + '" r="18" class="sj-hit"/></g>';
+    });
+    const meY = roadY(meX);
+    svg += '<circle class="sj-pulse" r="8" cx="' + meX.toFixed(1) + '" cy="' + meY.toFixed(1) + '"/><g class="sj-dot" data-s="' + (stops.length - 1) + '"><circle class="sj-me" r="8" cx="' + meX.toFixed(1) + '" cy="' + meY.toFixed(1) + '"/>' +
+      '<circle cx="' + meX.toFixed(1) + '" cy="' + meY.toFixed(1) + '" r="20" class="sj-hit"/></g>' +
+      '<text x="' + meX.toFixed(1) + '" y="' + (meY + 26).toFixed(1) + '" class="sj-you">You are here</text>' +
+      '<circle class="sj-ring" r="13" cx="-50" cy="-50"/></svg>';
+    const scroller = el('div', 'sj-scroll'), world = el('div', 'sj-world');
+    world.style.width = W + 'px'; world.innerHTML = svg; scroller.appendChild(world); map.appendChild(scroller);
+    const tip = el('div', 'sj-info');
+    const tipIdle = () => {
+      tip.textContent = ''; tip.appendChild(el('span', '', 'Tap a dot to see what happened there, or a medal to see a tier. Drag the map to look back or ahead.'));
+      const key = el('div', 'sj-key');
+      [['bag', 'Purchase'], ['gift', 'Birthday'], ['users', 'Referral'], ['ticket', 'Voucher'], ['phone', 'Phone'], ['flag', 'Start']].forEach(([k3, t3]) => {
+        const it = el('i'); it.appendChild(el('em')); it.firstChild.style.background = COL[k3]; it.appendChild(document.createTextNode(t3)); key.appendChild(it); });
+      tip.appendChild(key);
+    };
+    tipIdle();
+    const money = n => 'UGX ' + Math.round(n).toLocaleString();
+    const ddate = t => { const dt = new Date(t || ''); return isNaN(dt) ? '' : dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
+    const PERK = { PEARL: [25000, 100000], BRONZE: [50000, 250000], SILVER: [100000, 500000], RUBY: [200000, 1000000], GOLD: [400000, 2000000], SAPPHIRE: [800000, 4000000], PLATINUM: [2000000, 10000000] };
+    function showTip(px, py, title, lines, color) {
+      tip.textContent = '';
+      const h = el('b', '', title); h.style.setProperty('--c', color || 'var(--rt)'); tip.appendChild(h);
+      lines.filter(Boolean).forEach(t => tip.appendChild(el('span', '', t)));
+      const ring = world.querySelector('.sj-ring'); ring.setAttribute('cx', px.toFixed(1)); ring.setAttribute('cy', py.toFixed(1)); ring.style.stroke = color || '';
+      ring.classList.remove('on'); void ring.getBoundingClientRect(); ring.classList.add('on');
     }
-    const end = P[P.length - 1], goal = [W - 26, Math.max(30, Math.min(H - 30, end[1] - 40))];
-    const roads = [];
-    for (let x = 18; x < W; x += 46) roads.push('<path class="sj-road" stroke-width="' + (x % 3 ? 3 : 6) + '" d="M' + x + ' 0 L' + (x + 24) + ' ' + H + '"/>');
-    for (let y = 22; y < H; y += 40) roads.push('<path class="sj-road" stroke-width="' + (y % 3 ? 3 : 5) + '" d="M0 ' + y + ' L' + W + ' ' + (y - 14) + '"/>');
-    map.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-      '<path class="sj-water" d="M0 ' + (H - 34) + ' C80 ' + (H - 60) + ' 150 ' + (H - 10) + ' 230 ' + (H - 30) + ' S' + W + ' ' + (H - 50) + ' ' + W + ' ' + (H - 40) + ' L' + W + ' ' + H + ' L0 ' + H + 'Z"/>' +
-      '<ellipse class="sj-park" cx="' + (60 + seed % 120) + '" cy="40" rx="46" ry="26"/><ellipse class="sj-park" cx="' + (W - 70) + '" cy="' + (H - 70) + '" rx="34" ry="22"/>' +
-      roads.join('') +
-      '<path class="sj-ahead" d="M' + end.join(' ') + ' Q' + ((end[0] + goal[0]) / 2) + ' ' + (Math.min(end[1], goal[1]) - 20) + ' ' + goal.join(' ') + '"/>' +
-      '<path class="sj-case" d="' + d + '"/><path class="sj-route" d="' + d + '"/>' +
-      P.slice(1, -1).map(p => '<circle class="sj-stop" r="3.5" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '"/>').join('') +
-      '<circle class="sj-start" r="6" cx="' + P[0][0].toFixed(1) + '" cy="' + P[0][1].toFixed(1) + '"/>' +
-      '<circle class="sj-pulse" r="7" cx="' + end[0].toFixed(1) + '" cy="' + end[1].toFixed(1) + '"/><circle class="sj-me" r="7" cx="' + end[0].toFixed(1) + '" cy="' + end[1].toFixed(1) + '"/>' +
-      '</svg>';
+    function stopTip(si) {
+      const st = stops[si]; if (!st) return;
+      const y = roadY(st.x);
+      if (st.start) return showTip(st.x, y, 'Start', ['You joined Jeans Club' + (isNaN(since) ? '' : ' in ' + since.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })), 'Lifetime points then: ' + st.pts.toLocaleString()], '#2fae5f');
+      const [kind, title] = kindOf(st.a), p = st.a.points || 0;
+      const desc = String(st.a.description || '').replace(/^(Purchase|Voucher[a-z ]*):\s*/i, '');
+      showTip(st.x, y, (si === stops.length - 1 ? 'Latest · ' : '') + title, [ddate(st.a.timestamp || st.a.date), desc, p ? (p > 0 ? '+' : '−') + Math.abs(p).toLocaleString() + ' points' : '', 'Lifetime points after: ' + st.pts.toLocaleString()], COL[kind]);
+    }
+    function tierTip(k) {
+      const y = roadY(k.x) - 54, pk = PERK[k.t] || [0, 0], away = k.need - life;
+      showTip(k.x, y, nice(k.t) + (k.passed ? ' · reached' : ''), [
+        'At ' + k.need.toLocaleString() + ' lifetime points',
+        'Vouchers up to ' + money(pk[0]) + ' each, ' + money(pk[1]) + ' a month',
+        k.passed ? 'You passed this one' : away.toLocaleString() + ' points away · about ' + money(away * 1000) + ' of shopping'], k.passed ? null : '#f05a28');
+    }
+    world.addEventListener('click', ev => {
+      const d = ev.target.closest('.sj-dot'), t = ev.target.closest('.sj-tier');
+      if (d) return stopTip(+d.dataset.s);
+      if (t) return tierTip(marks[+t.dataset.k]);
+      tipIdle(); world.querySelector('.sj-ring').classList.remove('on');
+    });
     const flag = el('div', 'sj-flag'); flag.appendChild(el('i'));
     flag.appendChild(document.createTextNode(next ? 'Next: ' + nice(next[0]) + ' · ' + short(next[1] - life) + ' to go' : 'Top tier reached'));
     map.appendChild(flag);
-    post.appendChild(map);
+    const meBtn = el('button', 'sj-mebtn', 'Back to me'); meBtn.type = 'button'; map.appendChild(meBtn);
+    const goTo = (px, smooth) => scroller.scrollTo({ left: Math.max(0, px - scroller.clientWidth * 0.45), behavior: smooth ? 'smooth' : 'auto' });
+    meBtn.addEventListener('click', () => { goTo(meX, true); stopTip(stops.length - 1); });
+    const seen = () => { const l = scroller.scrollLeft, r = l + scroller.clientWidth; meBtn.classList.toggle('on', meX < l + 20 || meX > r - 20); };
+    scroller.addEventListener('scroll', seen, { passive: true });
+    let hintOff = false; try { hintOff = localStorage.getItem('jcJourneyHint') === '1'; } catch (e) {}
+    if (!hintOff) {
+      const hint = el('div', 'sj-hint', 'Drag the map · tap a dot'); map.appendChild(hint);
+      const off = () => { hint.remove(); try { localStorage.setItem('jcJourneyHint', '1'); } catch (e) {} };
+      setTimeout(() => scroller.addEventListener('scroll', off, { once: true, passive: true }), 800); world.addEventListener('click', off, { once: true });
+    }
+    // drag with a mouse too (fingers scroll by themselves)
+    let drag = null;
+    scroller.addEventListener('pointerdown', ev => { if (ev.pointerType === 'mouse') drag = { x: ev.clientX, l: scroller.scrollLeft, moved: false }; });
+    window.addEventListener('pointermove', ev => { if (drag) { const dx = ev.clientX - drag.x; if (Math.abs(dx) > 4) drag.moved = true; scroller.scrollLeft = drag.l - dx; } });
+    window.addEventListener('pointerup', () => { if (drag && drag.moved) { const stopClick = e => { e.stopPropagation(); }; world.addEventListener('click', stopClick, { capture: true, once: true }); setTimeout(() => world.removeEventListener('click', stopClick, { capture: true }), 50); } drag = null; });
+    window.jcJourneyFocus = q => { const si = all.length - q; if (!stops[si]) return; goTo(stops[si].x, true); setTimeout(() => stopTip(si), 350); map.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+    requestAnimationFrame(() => { goTo(meX, false); seen(); });
+    post.appendChild(map); post.appendChild(tip);
     journey.appendChild(post);
 
     if (!items.length) { const e = el('div', 'sj-card'); e.appendChild(el('div', 'sj-empty', 'Your route starts with your first purchase.')); journey.appendChild(e); return; }
@@ -15189,6 +15280,7 @@ html[data-theme=light] #nvRange{--vb:#23395d}
     items.forEach((a, i) => {
       const [ic, title] = kindOf(a);
       const row = el('div', 'sj-split');
+      row.style.cursor = 'pointer'; row.addEventListener('click', () => { if (window.jcJourneyFocus) window.jcJourneyFocus(i); });
       const ico = el('div'); ico.innerHTML = icon(ic);
       const mid = el('div'); const dt = new Date(a.timestamp || a.date || '');
       mid.append(el('b', '', title), el('small', '', (isNaN(dt) ? '' : fmt(dt) + ' · ') + String(a.description || '').replace(/^(Purchase|Voucher[a-z ]*):\s*/i, '')));
@@ -16105,5 +16197,39 @@ html[data-theme=light] .nv-tile[data-ph="yes"] .jc-ph-badge{color:#1e7a3c;backgr
 })();
 </script>
 
+<style>
+/* ===== journey map: drag it, tap the dots ===== */
+#jcJourney .sj-map.sj-big{height:230px;--sjbg:#fff}
+html[data-theme=dark] #jcJourney .sj-map.sj-big{--sjbg:#232836}
+#jcJourney .sj-scroll{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;cursor:grab;touch-action:pan-x}
+#jcJourney .sj-scroll::-webkit-scrollbar{display:none}
+#jcJourney .sj-world{position:relative;height:230px}
+#jcJourney .sj-map .sj-world>svg{position:absolute;left:0;top:0;right:auto;bottom:auto}
+#jcJourney .sj-hit{fill:transparent;cursor:pointer}
+#jcJourney .sj-stop2{stroke:#fff;stroke-width:2.5}
+html[data-theme=dark] #jcJourney .sj-stop2{stroke:#0b0b14}
+#jcJourney .sj-pole{stroke:#8a8f98;stroke-width:2}
+#jcJourney .sj-medal-c{stroke:#fff;stroke-width:2.5}
+#jcJourney .sj-tier.ahead .sj-medal-c{stroke:var(--rt);stroke-width:2;stroke-dasharray:3 3}
+#jcJourney .sj-medal-t{font:700 10px Inter,sans-serif;text-anchor:middle;fill:#16141f;letter-spacing:.04em}
+html[data-theme=dark] #jcJourney .sj-tier.ahead .sj-medal-t{fill:#f7f3ec}
+#jcJourney .sj-tier-l{font:700 11px Inter,sans-serif;text-anchor:middle;fill:var(--rt)}
+#jcJourney .sj-you{font:700 11px Inter,sans-serif;text-anchor:middle;fill:var(--rt)}
+#jcJourney .sj-info{padding:12px 16px 14px;border-top:1px solid var(--line);min-height:74px;font:13px/1.5 Inter,sans-serif}
+#jcJourney .sj-info b{display:block;font:700 14px Inter,sans-serif;margin-bottom:2px;color:var(--c,var(--rt))!important}
+#jcJourney .sj-info span{display:block;color:var(--mut)!important}
+#jcJourney .sj-info b+span{color:var(--txt)!important}
+#jcJourney .sj-key{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px}
+#jcJourney .sj-key i{font:500 11px Inter,sans-serif;font-style:normal;color:var(--mut)!important;display:flex;align-items:center;gap:5px}
+#jcJourney .sj-key em{width:9px;height:9px;border-radius:5px;display:inline-block}
+#jcJourney .sj-ring{fill:none;stroke:var(--rt);stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:center}
+#jcJourney .sj-ring.on{opacity:1;animation:sjRing .5s ease-out}
+@keyframes sjRing{from{transform:scale(2.2);opacity:0}to{transform:scale(1);opacity:1}}
+#jcJourney .sj-mebtn{position:absolute;right:10px;bottom:10px;z-index:4;width:auto;margin:0;padding:7px 12px;border-radius:20px;border:0;background:var(--rt);color:#fff!important;font:600 12px Inter,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s}
+#jcJourney .sj-mebtn.on{opacity:1;pointer-events:auto}
+#jcJourney .sj-hint{position:absolute;left:10px;bottom:10px;z-index:4;padding:6px 10px;border-radius:9px;background:rgba(22,20,31,.85);color:#fff!important;font:600 11px Inter,sans-serif;pointer-events:none;animation:sjHint 1.6s ease-in-out 3}
+@keyframes sjHint{50%{transform:translateX(8px)}}
+#jcJourney .sj-flag{z-index:4;pointer-events:none}
+</style>
 </body>
 </html>
