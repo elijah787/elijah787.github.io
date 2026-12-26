@@ -3773,7 +3773,7 @@ body.bg-preview #floatingDownloadBar{display:none!important}
             <div class="jc-stripe"></div>
             <div class="jc-sig" id="jcSig">-</div>
             <div class="jc-sigl">AUTHORIZED SIGNATURE</div>
-            <div class="jc-qr"><img id="jcQr" alt="QR"></div>
+            <div class="jc-qr" onclick="event.stopPropagation();jcBigQr()" title="Tap to make the QR code bigger"><img id="jcQr" alt="QR"></div>
             <div class="jc-bk"><b>Raised on Denim</b>Earn 1 pt / 1,000 UGX<br>1 pt = 50 UGX</div>
             <div class="jc-fine">JEANS CLUB · KAMPALA</div>
           </div>
@@ -4596,7 +4596,8 @@ body.bg-preview #floatingDownloadBar{display:none!important}
                         }
                     } catch (e) {}
                     
-                    const parsed = JSON.parse(decodedData);
+                    const bareId = String(decodedData).trim().toUpperCase();
+                    const parsed = /^JC[A-Z0-9]{8}$/.test(bareId) ? { type: 'MEMBER_LOGIN', jcId: bareId, autoJoin: true } : JSON.parse(decodedData);
                     
                     if (parsed.type === 'MEMBER_LOGIN' && parsed.jcId) {
                         if (clubManager.isAdmin) {
@@ -4673,22 +4674,6 @@ body.bg-preview #floatingDownloadBar{display:none!important}
         // ===========================
 
 
-        // A Code 128 barcode of the JC ID under the member QR: the shop till's camera reads it quickly from a normal distance.
-        var C128 = ['212222','222122','222221','121223','121322','131222','122213','122312','132212','221213','221312','231212','112232','122132','122231','113222','123122','123221','223211','221132','221231','213212','223112','312131','311222','321122','321221','312212','322112','322211','212123','212321','232121','111323','131123','131321','112313','132113','132311','211313','231113','231311','112133','112331','132131','113123','113321','133121','313121','211331','231131','213113','213311','213131','311123','311321','331121','312113','312311','332111','314111','221411','431111','111224','111422','121124','121421','141122','141221','112214','112412','122114','122411','142112','142211','241211','221114','413111','241112','134111','111242','121142','121241','114212','124112','124211','411212','421112','421211','212141','214121','412121','111143','111341','131141','114113','114311','411113','411311','113141','114131','311141','411131','211412','211214','211232'];
-        function jcBarcodeSvg(text) {
-            var head = text, tail = '', m = /^(.*?)(\d{4,})$/.exec(text);
-            if (m) { head = m[1]; tail = m[2]; if (tail.length % 2) { head += tail[0]; tail = tail.slice(1); } }
-            var codes = [];
-            if (!head) codes.push(105);
-            else { codes.push(104); for (var i = 0; i < head.length; i++) codes.push(head.charCodeAt(i) - 32); if (tail) codes.push(99); }
-            for (var j = 0; j < tail.length; j += 2) codes.push(Number(tail.substr(j, 2)));
-            var sum = codes[0]; for (var k = 1; k < codes.length; k++) sum += codes[k] * k;
-            codes.push(sum % 103);
-            var w = codes.map(function (c) { return C128[c]; }).join('') + '2331112';
-            var x = 12, bar = true, rects = '';
-            for (var n = 0; n < w.length; n++) { var d = Number(w[n]); if (bar) rects += '<rect x="' + x + '" y="0" width="' + d + '" height="60"/>'; x += d; bar = !bar; }
-            return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (x + 12) + ' 60" preserveAspectRatio="none" style="width:100%;max-width:340px;height:90px;background:#fff;display:block;margin:0 auto" fill="#000">' + rects + '</svg>';
-        }
         // Show transaction QR for member to scan
         function showTransactionQR() {
             if (!clubManager.currentMember) {
@@ -4706,7 +4691,7 @@ body.bg-preview #floatingDownloadBar{display:none!important}
             
             const jsonString = JSON.stringify(memberQRData);
             const encodedData = encodeURIComponent(jsonString);
-            const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&ecc=L&margin=10&data=${encodedData}`;
+            const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&ecc=M&margin=12&data=${encodeURIComponent(clubManager.currentMember.jcId)}`;
             
             const modal = document.createElement('div');
             modal.style.cssText = `
@@ -4730,7 +4715,6 @@ body.bg-preview #floatingDownloadBar{display:none!important}
                     <img src="${qrCodeUrl}" alt="Member QR Code" 
                          style="width: 240px; height: 240px; border: 2px solid #ddd; border-radius: 10px; padding: 10px; margin: 20px 0;">
                     <p style="color: #333; margin-bottom: 10px;"><strong>${clubManager.currentMember.name}</strong></p>
-                    <div style="margin: 0 0 6px;">${jcBarcodeSvg(clubManager.currentMember.jcId)}</div>
                     <p style="color: #666; margin-bottom: 20px;">JC ID: ${clubManager.currentMember.jcId}</p>
                     <p style="color: #28a745; margin-bottom: 20px;">Waiting for salesperson to scan...</p>
                     <button onclick="this.parentElement.parentElement.remove()" 
@@ -13367,9 +13351,21 @@ function updateJcCard(m) {
   }
   const qr = document.getElementById('jcQr');
   if (qr && m.jcId) {
-    qr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' +
-      encodeURIComponent(JSON.stringify({ type: 'MEMBER_LOGIN', jcId: m.jcId, name: m.name, autoJoin: true }));
+    qr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&ecc=M&margin=8&data=' + encodeURIComponent(m.jcId);
   }
+}
+
+// Tap the small QR on the card: show it big so the shop camera reads it easily
+function jcBigQr() {
+  const m = (window.clubManager && clubManager.currentMember) || null;
+  if (!m || !m.jcId) return;
+  const v = document.createElement('div');
+  v.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:10001;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;font-family:inherit;color:#111';
+  v.innerHTML = '<img alt="Member QR code" style="width:min(80vw,60vh);height:min(80vw,60vh);image-rendering:pixelated" src="https://api.qrserver.com/v1/create-qr-code/?size=600x600&ecc=M&margin=8&data=' + encodeURIComponent(m.jcId) + '">' +
+    '<div style="margin-top:14px;font-size:20px;font-weight:700;letter-spacing:1px">' + m.jcId + '</div>' +
+    '<div style="margin-top:6px;color:#555">Show this to the salesperson. Tap anywhere to close.</div>';
+  v.onclick = () => v.remove();
+  document.body.appendChild(v);
 }
 
 function jcShowSide() {
