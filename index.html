@@ -13278,13 +13278,7 @@ function showAdminPanel(forceReload) {
 }
 
 </script>
-<div id="floatingDownloadBar" style="position:fixed;bottom:0;left:0;right:0;z-index:9999;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;">
-    <img class="dl-logo" src="https://elijah787.github.io/jeans-club-logo.png.jpeg" alt="Jeans Club">
-    <div style="display:flex;align-items:center;gap:8px;">
-        <a href="https://elijah787.github.io/Jeans-Club-fixed-aligned-debugSigned.apk" id="downloadAppLink" class="dl-btn">Download the App</a>
-        <button id="closeBarBtn" title="Close"></button>
-    </div>
-</div>
+
 
 
 
@@ -13294,32 +13288,7 @@ function showAdminPanel(forceReload) {
 }
 </style>
 
-<script>
-function isAppInstalled() {
-    var ua = navigator.userAgent || navigator.vendor || window.opera;
-    var isInWebView = (ua.indexOf('wv') > -1) || (ua.indexOf('WebView') > -1);
-    if (isInWebView) {
-        localStorage.setItem('jeansClubAppInstalled', 'true');
-        return true;
-    }
-    return localStorage.getItem('jeansClubAppInstalled') === 'true';
-}
 
-document.getElementById('downloadAppLink').addEventListener('click', function () {
-    document.getElementById('floatingDownloadBar').style.display = 'none';
-});
-
-document.getElementById('closeBarBtn').addEventListener('click', function () {
-    localStorage.setItem('downloadBarClosed', 'true');
-    document.getElementById('floatingDownloadBar').style.display = 'none';
-});
-
-window.addEventListener('load', function () {
-    if (isAppInstalled() || localStorage.getItem('downloadBarClosed') === 'true') {
-        document.getElementById('floatingDownloadBar').style.display = 'none';
-    }
-});
-</script>
 <script>
 // Auto-update copyright year every new year
 (function updateCopyrightYear() {
