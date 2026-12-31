@@ -4059,10 +4059,11 @@ body.bg-preview #floatingDownloadBar{display:none!important}
       <option value="none">None</option>
       <option value="snow">Falling snow (Christmas)</option>
       <option value="confetti">Confetti (New Year, sales)</option>
+      <option value="fireworks">Fireworks (rockets go up, then burst)</option>
       <option value="fire">Fireflies</option>
       <option value="lanterns">Rising lanterns (Eid)</option>
     </select>
-    <div class="bg-hint">Choose below where it shows. In light mode the snow falls in front of the page so it stays visible.</div>
+    <div class="bg-hint">Choose below where it shows. In light mode the snow and fireworks show in front of the page so they stay visible.</div>
   </div>
   <div class="form-group">
     <label>Effect amount: <span id="bgAmtV">60</span>%</label>
@@ -13886,14 +13887,76 @@ setInterval(() => { if (firstName) greet(); }, 60000);
     let n = Math.round((cfg.amt || 60) * (innerWidth < 600 ? 1 : 1.6));
     if (fxType === 'lanterns') n = Math.round(n / 6) + 3;
     if (fxType === 'confetti') n = Math.round(n * .8);
+    if (fxType === 'fireworks') { FW = { rockets: [], sparks: [], next: 0, rate: n }; raf = requestAnimationFrame(loop); return; }
     for (let i = 0; i < n; i++) P.push(mk(fxType, cv.width, cv.height));
     raf = requestAnimationFrame(loop);
+  }
+  /* ---------- fireworks: a rocket climbs with a glowing trail, slows at the top, then bursts into falling sparks ---------- */
+  let FW = null;
+  const FW_DARK = ['#ffd36e', '#ff6b6b', '#6fd3ff', '#9dff8a', '#ff9ef1', '#ffffff', '#d4a574'];
+  const FW_LIGHT = ['#c2410c', '#b91c1c', '#1d4ed8', '#15803d', '#a21caf', '#b45309', '#23395d'];
+  function fwLaunch(W, H) {
+    const r = Math.random, small = W < 600;
+    FW.rockets.push({ x: W * (.15 + r() * .7), y: H + 10, vx: (r() - .5) * .6, vy: -(H * (small ? .0105 : .0095) + r() * 2.2),
+      top: H * (.12 + r() * .33), c: (r() * 7) | 0, trail: [] });
+  }
+  function fwBurst(k, W) {
+    const r = Math.random, n = 46 + ((r() * 30) | 0), sp = (W < 600 ? 3.1 : 4) + r() * 1.4, c2 = r() < .35 ? (r() * 7) | 0 : k.c;
+    const ring = r() < .3;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 6.283 + r() * .2, v = ring ? sp : sp * (.35 + r() * .75);
+      FW.sparks.push({ x: k.x, y: k.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, fade: .009 + r() * .008, c: i % 3 ? k.c : c2, tw: r() * 6 });
+    }
+    FW.sparks.push({ x: k.x, y: k.y, vx: 0, vy: 0, life: 1, fade: .06, c: 5, flash: 1 });   // the bright flash of the burst
+  }
+  function fwFrame(t, W, H, slow) {
+    const pal = LIGHT() ? FW_LIGHT : FW_DARK;
+    if (t > FW.next) {                                          // more rockets for a bigger "amount"
+      fwLaunch(W, H); if (Math.random() < FW.rate / 200) fwLaunch(W, H);
+      FW.next = t + (2600 - Math.min(2200, FW.rate * 18)) * (.6 + Math.random() * .8) / slow;
+    }
+    cx.globalCompositeOperation = LIGHT() ? 'source-over' : 'lighter';
+    for (let i = FW.rockets.length - 1; i >= 0; i--) {
+      const k = FW.rockets[i];
+      k.trail.push([k.x, k.y]); if (k.trail.length > 14) k.trail.shift();
+      k.x += k.vx * slow; k.y += k.vy * slow; k.vy *= Math.pow(.985, slow);     // slows as it climbs
+      for (let j = 0; j < k.trail.length; j++) {
+        const q = k.trail[j], a = j / k.trail.length;
+        cx.globalAlpha = a * .7; cx.fillStyle = LIGHT() ? '#7a4a1e' : '#ffe2a8';
+        cx.beginPath(); cx.arc(q[0], q[1], 1.1 + a * 1.4, 0, 6.283); cx.fill();
+      }
+      cx.globalAlpha = 1; cx.fillStyle = LIGHT() ? '#5a3412' : '#fff6dc';
+      cx.beginPath(); cx.arc(k.x, k.y, 2.4, 0, 6.283); cx.fill();
+      if (k.y <= k.top || k.vy > -1.2) { fwBurst(k, W); FW.rockets.splice(i, 1); }
+    }
+    for (let i = FW.sparks.length - 1; i >= 0; i--) {
+      const s = FW.sparks[i];
+      if (s.flash) {                                             // a soft glow where it bursts
+        const g = cx.createRadialGradient(s.x, s.y, 0, s.x, s.y, 34);
+        g.addColorStop(0, LIGHT() ? 'rgba(212,165,116,' + (.55 * s.life) + ')' : 'rgba(255,246,220,' + (.9 * s.life) + ')');
+        g.addColorStop(1, 'rgba(255,246,220,0)');
+        cx.globalAlpha = 1; cx.fillStyle = g; cx.beginPath(); cx.arc(s.x, s.y, 34, 0, 6.283); cx.fill();
+      } else {
+        const ox = s.x, oy = s.y;
+        s.vx *= Math.pow(.985, slow); s.vy = s.vy * Math.pow(.985, slow) + .045 * slow;   // air slows them, gravity pulls them down
+        s.x += s.vx * slow; s.y += s.vy * slow;
+        const a = Math.min(1, Math.max(0, s.life) * 1.4) * (.8 + .2 * Math.sin(t / 60 + s.tw));
+        cx.globalAlpha = a; cx.strokeStyle = cx.fillStyle = pal[s.c];
+        cx.lineWidth = LIGHT() ? 2.6 : 2.2; cx.lineCap = 'round';
+        cx.beginPath(); cx.moveTo(ox - (s.x - ox) * 1.5, oy - (s.y - oy) * 1.5); cx.lineTo(s.x, s.y); cx.stroke();   // a short streak
+        if (!LIGHT()) { cx.globalAlpha = a * .25; cx.beginPath(); cx.arc(s.x, s.y, 4.5, 0, 6.283); cx.fill(); }      // glow
+      }
+      s.life -= s.fade * slow;
+      if (s.life <= 0 || s.y > H + 20) FW.sparks.splice(i, 1);
+    }
+    cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
   }
   function loop(t) {
     raf = requestAnimationFrame(loop);
     if (!cv.offsetWidth) return;
     const W = cv.width, H = cv.height, slow = cv.classList.contains('rest') ? .35 : 1;
     cx.clearRect(0, 0, W, H);
+    if (fxType === 'fireworks' && FW) { fwFrame(t, W, H, slow); return; }
     for (const p of P) {
       if (fxType === 'snow') {
         p.y += p.s * slow; p.x += Math.sin(t / 900 + p.d) * .5;
