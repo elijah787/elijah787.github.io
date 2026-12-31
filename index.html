@@ -13476,7 +13476,64 @@ function greetBucket() {
   return h < 5 ? 'late' : h < 12 ? 'morning' : h < 17 ? 'afternoon' : h < 21 ? 'evening' : 'night';
 }
 
+/* ===========================================================
+   SPECIAL DAYS: on these days the greeting is for the day,
+   for example "Eid Mubarak, Elisha" or "Merry Christmas, Elisha".
+   Eid follows the Islamic calendar (worked out on the phone each year).
+   =========================================================== */
+let memberBirthday = '';
+function islamicDay(d) {                       // [month, day] in the Islamic calendar, or null on old phones
+  try {
+    const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric', day: 'numeric' });
+    const parts = f.formatToParts(d), m = +parts.find(x => x.type === 'month').value, dd = +parts.find(x => x.type === 'day').value;
+    return m && dd ? [m, dd] : null;
+  } catch (e) { return null; }
+}
+function easterSunday(y) {                     // the date of Easter for a year
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+        g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+        l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31),
+        da = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, mo - 1, da);
+}
+function specialDay(now) {
+  now = now || new Date();
+  const y = now.getFullYear(), mo = now.getMonth() + 1, d = now.getDate();
+  const same = x => x.getFullYear() === y && x.getMonth() === now.getMonth() && x.getDate() === d;
+  // the member's own birthday comes first
+  if (memberBirthday) {
+    const b = String(memberBirthday).slice(5, 10).split('-');
+    if (+b[0] === mo && +b[1] === d) return ['Happy birthday,', ['Your birthday treat is waiting in your rewards.', 'Celebrate in style today.', 'Wishing you a year as good as your favourite denim.']];
+  }
+  const isl = islamicDay(now);
+  if (isl && isl[0] === 10 && isl[1] <= 3) return ['Eid Mubarak,', ['Wishing you and your family a blessed Eid.', 'May this Eid bring you joy, peace and blessings.', 'Celebrate Eid in style.']];
+  if (isl && isl[0] === 12 && isl[1] >= 10 && isl[1] <= 12) return ['Eid Mubarak,', ['Wishing you a blessed Eid al-Adha.', 'May this Eid bring you and your family peace and joy.', 'Celebrate Eid in style.']];
+  if (mo === 1 && d <= 3) return ['Happy New Year,', ['Here is to a stylish ' + y + '.', 'New year, new looks, more rewards.', 'May ' + y + ' be your best year yet.']];
+  if (mo === 12 && d === 31) return ['Happy New Year\'s Eve,', ['Thank you for a wonderful ' + y + ' with us.', 'Step into ' + (y + 1) + ' looking sharp.']];
+  if (mo === 12 && d === 24) return ['Merry Christmas Eve,', ['The perfect outfit for tomorrow is still in store.', 'Wishing you a joyful Christmas.']];
+  if (mo === 12 && d === 25) return ['Merry Christmas,', ['Wishing you and your family a joyful Christmas.', 'May your Christmas be merry and bright.', 'Celebrate in style today.']];
+  if (mo === 12 && d === 26) return ['Happy Boxing Day,', ['Enjoy the holiday with the people you love.', 'Still celebrating? So are we.']];
+  const easter = easterSunday(y), day = 864e5;
+  if (same(new Date(easter.getTime() - 2 * day))) return ['Blessed Good Friday,', ['Wishing you a peaceful Easter weekend.']];
+  if (same(easter)) return ['Happy Easter,', ['Wishing you a joyful and blessed Easter.', 'He is risen. Happy Easter.']];
+  if (same(new Date(easter.getTime() + day))) return ['Happy Easter Monday,', ['Enjoy the holiday with the people you love.']];
+  if (mo === 2 && d === 14) return ['Happy Valentine\'s Day,', ['Love looks good on you.', 'Treat someone special, or yourself.']];
+  if (mo === 5 && d === 1) return ['Happy Labour Day,', ['You work hard. You deserve a treat.']];
+  if (mo === 6 && d === 3) return ['Happy Martyrs Day,', ['Wishing you a peaceful and blessed day.']];
+  if (mo === 6 && d === 9) return ['Happy Heroes Day,', ['Today we celebrate Uganda\'s heroes.']];
+  if (mo === 10 && d === 9) return ['Happy Independence Day,', ['Proudly Ugandan, proudly stylish.', 'Celebrating Uganda today.']];
+  return null;
+}
+window.jcSpecialDay = specialDay;                // for testing
+
 function greet(forceNew) {
+  const sp = specialDay();
+  if (sp) {                                       // a special day: the day's greeting with the member's name
+    if (forceNew || greetPick.key !== 'special:' + sp[0]) greetPick = { key: 'special:' + sp[0], i: Math.floor(Math.random() * sp[1].length) };
+    $('nvHi').textContent = sp[0] + ' ' + (firstName || 'there');
+    $('nvSub').textContent = sp[1][greetPick.i % sp[1].length];
+    return;
+  }
   const key = greetBucket();
   const list = GREETS[key];
 
@@ -13516,6 +13573,7 @@ setInterval(() => { if (firstName) greet(); }, 60000);
     if(!m) return;
     const set=(id,v)=>{const e=$(id); if(e) e.textContent=v;};
     firstName=(m.name||'').trim().split(' ')[0];
+    memberBirthday=m.birthday||'';
     greet();
     set('nvAv',(firstName[0]||'J').toUpperCase());
     const pts=m.points||0, life=m.lifetimePoints||0;
