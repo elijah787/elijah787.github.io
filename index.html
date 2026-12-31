@@ -16244,6 +16244,15 @@ html[data-theme=dark] #jcJourney .sj-tier.ahead .sj-medal-t{fill:#f7f3ec}
   var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var iosOther = ios && /CriOS|FxiOS|EdgiOS/.test(ua);
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  // Android: alerts only work in Chrome. Samsung Internet, other browsers and in-app browsers (WhatsApp, Facebook) do not ask to allow.
+  var android = /Android/i.test(ua);
+  var notChrome = android && !standalone && (!/Chrome\/\d/.test(ua) ||
+      /SamsungBrowser|OPR\/|Opera|EdgA|Edg\/|YaBrowser|UCBrowser|MiuiBrowser|HuaweiBrowser|HeyTapBrowser|VivoBrowser|Firefox|; wv\)|FBAN|FBAV|Instagram|Line\/|DuckDuckGo|Snapchat|GSA\//.test(ua) || !!navigator.brave);
+  function chromeLink() {
+    var here = location.href.replace(/[?&]nc=1/, '');
+    var back = here + (here.indexOf('?') >= 0 ? '&' : '?') + 'nc=1';            // if Chrome is missing, come back here without trying again
+    return 'intent://' + location.host + location.pathname + location.search + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(back) + ';end';
+  }
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -16282,6 +16291,17 @@ html[data-theme=dark] #jcJourney .sj-tier.ahead .sj-medal-t{fill:#f7f3ec}
 
   // ---------- the join screen ----------
   var box = document.getElementById('jcJoin');
+  function openChrome() {
+    var noChrome = /[?&]nc=1/.test(location.search);
+    screen('<img class="l" src="jc-icon-round-192.png" alt=""><h2>' + (name ? 'Hi ' + esc(name) : 'Hello!') + '</h2>' +
+      (noChrome ? '<p class="big">Alerts need Google Chrome.</p><p class="s">Install Chrome from the Play Store, then scan the code again.</p>' +
+                  '<a class="go" style="display:block;text-decoration:none;margin-bottom:10px" href="https://play.google.com/store/apps/details?id=com.android.chrome">Get Chrome</a>'
+                : '<p class="big">Opening in Chrome\u2026</p><p class="s">Alerts work in Chrome. If it does not open by itself, tap below.</p>' +
+                  '<a class="go" id="jjChrome" style="display:block;text-decoration:none;margin-bottom:10px" href="' + esc(chromeLink()) + '">Open in Chrome</a>') +
+      '<div><button class="no" id="jjNoC">Not now</button></div>');
+    document.getElementById('jjNoC').onclick = close;
+    if (!noChrome && !window.jcNoAutoChrome) setTimeout(function () { location.href = chromeLink(); }, 400);
+  }
   function close() { box.hidden = true; document.documentElement.style.overflow = ''; }
   function screen(html) { box.innerHTML = '<div class="w">' + html + '</div>'; box.hidden = false; document.documentElement.style.overflow = 'hidden'; }
   var pts = reward ? reward + ' free JC points' : 'free JC points';
@@ -16355,6 +16375,7 @@ html[data-theme=dark] #jcJourney .sj-tier.ahead .sj-medal-t{fill:#f7f3ec}
   }
 
   function start() {
+    if (code && !get('jcJoinDone:' + code) && notChrome) return openChrome();
     if (code && !get('jcJoinDone:' + code)) {
       if (ios && standalone && allowed()) return go(get('jcJoinPhone') || '');   // added from the guide: just finish
       return first();
@@ -16387,7 +16408,7 @@ html[data-theme=dark] #jcJourney .sj-tier.ahead .sj-medal-t{fill:#f7f3ec}
   setInterval(function () {
     if (!card.hidden || !box.hidden) return;
     var m = member();
-    if (!m || !onCard() || !canPush() || allowed() || blocked()) return;
+    if (!m || !onCard() || !canPush() || allowed() || blocked() || notChrome) return;
     if (get('jcJoinDone:M-' + m.jcId) || Number(get('jcAlertsSnooze') || 0) > Date.now()) return;
     var ib = document.getElementById('jcInstall'); if (ib && !ib.hidden) return;
     showCard();
